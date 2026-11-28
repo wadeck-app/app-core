@@ -24,19 +24,26 @@ const scenarios = defineScenarios([
 ]);
 const importer = async () => ({ default: scenarios });
 
-function renderHost(over: Partial<React.ComponentProps<typeof ScenarioHost>> = {}) {
+function renderHost(over: Partial<Omit<React.ComponentProps<typeof ScenarioHost>, 'children'>> & { page?: React.ReactElement } = {}) {
+  const { page = <Page />, ...props } = over;
   return render(
-    <ScenarioHost moduleId="m" scenariosUrl="/api/modules/m/_lib/scenarios.mjs?v=1" pagePath="/items" importer={importer} {...over}>
-      <Page />
+    <ScenarioHost moduleId="m" scenariosUrl="/api/modules/m/_lib/scenarios.mjs?v=1" pagePath="/items" importer={importer} {...props}>
+      {page}
     </ScenarioHost>,
   );
 }
 
+// The real backend: the spy every test can ask whether it was reached (the page replaces globalThis.fetch while a scenario is chosen).
+let realBackend: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   window.localStorage.clear();
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(['real']), { status: 200 }));
+  realBackend = vi.fn(async () => new Response(JSON.stringify(['real']), { status: 200 }));
+  vi.stubGlobal('fetch', realBackend);
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('ScenarioHost', () => {
   it('renders the page with the real backend while no scenario is chosen', async () => {
@@ -49,7 +56,25 @@ describe('ScenarioHost', () => {
     renderHost();
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Scenario: Two items');
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(realBackend).not.toHaveBeenCalled();
+  });
+
+  it('also answers the plain fetch of a component to a route of the module, and puts the real fetch back when the page goes', async () => {
+    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    function PlainFetchPage(): React.ReactElement {
+      const [text, setText] = React.useState('loading');
+      React.useEffect(() => {
+        void fetch('/api/modules/m/items')
+          .then((res) => res.json())
+          .then((data) => setText(`plain ${JSON.stringify(data)}`));
+      }, []);
+      return <p>{text}</p>;
+    }
+    const view = renderHost({ page: <PlainFetchPage /> });
+    expect(await screen.findByText('plain ["a","b"]')).toBeInTheDocument();
+    expect(globalThis.fetch).not.toBe(realBackend);
+    view.unmount();
+    expect(globalThis.fetch).toBe(realBackend);
   });
 
   it('does not touch a page none of the scenarios applies to', async () => {
@@ -86,6 +111,6 @@ describe('ScenarioHost', () => {
     expect(screen.queryByText('loading')).toBeNull();
     await act(async () => release({ default: scenarios }));
     await waitFor(() => expect(screen.getByText('["a","b"]')).toBeInTheDocument());
-    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(realBackend).not.toHaveBeenCalled();
   });
 });

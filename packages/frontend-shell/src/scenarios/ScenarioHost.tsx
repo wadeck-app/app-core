@@ -5,6 +5,7 @@ import { FetcherContext } from '../fetcherContext.js';
 import { fetcher as realFetcher } from '../fetcher.js';
 import { importScenarioEntry, loadScenarios, type ScenarioImporter } from './loadScenarios.js';
 import { setActiveScenarioFetcher } from './activeScenario.js';
+import { installScenarioFetch } from './scenarioFetch.js';
 import { createScenarioFetcher } from './scenarioFetcher.js';
 
 export interface ScenarioHostProps {
@@ -97,18 +98,32 @@ function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId
       return undefined;
     }
     void round;
-    return createScenarioFetcher({ label: chosen.label, routes: compileRoutes(chosen.create().routes) });
+    const options = { label: chosen.label, routes: compileRoutes(chosen.create().routes) };
+    return { options, fetcher: createScenarioFetcher(options) };
   }, [chosen, round]);
   // The components of the module reach the shell through the SDK: they follow the choice (see sharedGlobals.ts). Cleared when the page goes.
+  // The plain `fetch` of a component, to a route of this module, is answered by the scenario too (see scenarioFetch.ts). It is installed in an
+  // effect, and the effects of the children run before this one: the page is rendered only once it is in place (`ready`), or a component that
+  // fetches when it mounts would reach the real backend first.
+  const [ready, setReady] = useState<typeof active>(undefined);
   useEffect(() => {
-    setActiveScenarioFetcher(active);
-    return () => setActiveScenarioFetcher(undefined);
-  }, [active]);
+    if (active === undefined) {
+      return undefined;
+    }
+    setActiveScenarioFetcher(active.fetcher);
+    const restoreFetch = installScenarioFetch({ moduleId, ...active.options });
+    setReady(active);
+    return () => {
+      setReady(undefined);
+      setActiveScenarioFetcher(undefined);
+      restoreFetch();
+    };
+  }, [active, moduleId]);
   if (chosen === undefined || active === undefined) {
     return <FetcherContext.Provider value={realFetcher}>{children}</FetcherContext.Provider>;
   }
   return (
-    <FetcherContext.Provider value={active}>
+    <FetcherContext.Provider value={active.fetcher}>
       <div role="status" className="mb-2 flex items-center gap-2 rounded border border-warning bg-surface px-3 py-1 text-xs text-content">
         <span className="font-semibold">Scenario: {chosen.label}</span>
         <span className="text-muted">mock data, nothing reaches the real backend</span>
@@ -116,7 +131,7 @@ function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId
           Reset
         </button>
       </div>
-      <React.Fragment key={`${chosen.id}:${round}`}>{children}</React.Fragment>
+      {ready === active ? <React.Fragment key={`${chosen.id}:${round}`}>{children}</React.Fragment> : null}
     </FetcherContext.Provider>
   );
 }
