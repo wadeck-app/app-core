@@ -89,4 +89,29 @@ describe('App: scenarios of the modules', () => {
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
     expect(window.localStorage.getItem('scenario.m.items')).toBe('real');
   });
+
+  it('?scenario=<id> picks the scenario without any click, and remembers it', async () => {
+    settings.scenarios = true;
+    window.history.pushState({}, '', '/modules/m/items?scenario=two-items');
+    render(<App />);
+    expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scenario.m.items')).toBe('two-items');
+  });
+
+  it('?scenario=<unknown> says which ids exist and keeps the real data', async () => {
+    settings.scenarios = true;
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    window.history.pushState({}, '', '/modules/m/items?scenario=nope');
+    render(<App />);
+    expect(await screen.findByText('["real"]')).toBeInTheDocument();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Available: real, two-items'));
+  });
+
+  it('the scenario control is always in the top bar while scenarios are on, with the number of scenarios of the page', async () => {
+    settings.scenarios = true;
+    render(<App />);
+    expect(await screen.findByText('["real"]')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scenarios' })).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-count')).toHaveTextContent('1');
+  });
 });

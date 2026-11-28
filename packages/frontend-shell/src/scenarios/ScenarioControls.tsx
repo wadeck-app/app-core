@@ -5,23 +5,22 @@ import { useAbTest } from '@wadeck-app/dsl-ui';
 import { REAL_SCENARIO_ID } from '@wadeck-app/app-core-sdk/scenarios';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
 import { useDockTests } from '../useDockTests.js';
+import { useScenariosEnabled } from './ScenariosEnabled.js';
 import { useScenarioPanel, type ScenarioPanel } from './scenarioPanel.js';
 
-// The choice of scenario and its reset, as a list. Shared by every placement.
-function ScenarioChoices({ panel }: { panel: ScenarioPanel }): React.ReactElement {
+// The choice of scenario and its reset, one line per scenario: what a scenario does is its tooltip, not a paragraph in the list.
+function ScenarioChoices({ panel }: { panel: ScenarioPanel | undefined }): React.ReactElement {
+  if (panel === undefined) {
+    return <p className="w-56 text-sm text-muted">No scenario for this page.</p>;
+  }
   const active = panel.chosen !== REAL_SCENARIO_ID;
   return (
-    <div className="w-80 max-w-[calc(100vw-2rem)]">
-      <h3 className="mb-1 text-sm font-semibold text-content">Scenarios of {panel.pagePath}</h3>
-      <p className="mb-2 text-xs text-muted">A scenario runs this page on mock data, in this browser. Nothing reaches the real backend while one is chosen.</p>
-      <div role="radiogroup" aria-label="Scenario" className="space-y-1">
+    <div className="w-64 max-w-[calc(100vw-2rem)]">
+      <div role="radiogroup" aria-label="Scenario" className="space-y-0.5">
         {[{ id: REAL_SCENARIO_ID, label: 'Real data', hint: 'The page talks to the real backend, as in production.' }, ...panel.choices].map((choice) => (
-          <label key={choice.id} title={choice.hint} className="flex cursor-pointer items-start gap-2 rounded px-2 py-1 text-sm text-content hover:bg-bg-secondary">
-            <input type="radio" name={`scenario-${panel.moduleId}`} className="mt-1" checked={panel.chosen === choice.id} onChange={() => panel.choose(choice.id)} />
-            <span>
-              {choice.label}
-              <span className="block text-xs text-muted">{choice.hint}</span>
-            </span>
+          <label key={choice.id} title={`${choice.hint} (?scenario=${choice.id})`} data-scenario-id={choice.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm text-content hover:bg-bg-secondary">
+            <input type="radio" name={`scenario-${panel.moduleId}`} checked={panel.chosen === choice.id} onChange={() => panel.choose(choice.id)} />
+            <span className="truncate">{choice.label}</span>
           </label>
         ))}
       </div>
@@ -40,9 +39,12 @@ function ScenarioChoices({ panel }: { panel: ScenarioPanel }): React.ReactElemen
   );
 }
 
-function titleOf(panel: ScenarioPanel): string {
+function titleOf(panel: ScenarioPanel | undefined): string {
+  if (panel === undefined) {
+    return 'Scenarios: none for this page';
+  }
   const chosen = panel.choices.find((choice) => choice.id === panel.chosen);
-  return chosen === undefined ? 'Scenarios: real data' : `Scenario: ${chosen.label} (mock data)`;
+  return chosen === undefined ? `Scenarios: ${panel.choices.length} available, real data` : `Scenario: ${chosen.label} (mock data)`;
 }
 
 type Placement = 'topbar' | 'floating';
@@ -62,15 +64,18 @@ function usePlacement(): Placement {
   return test.value;
 }
 
-// The one control of the scenarios, mounted in the top bar: it shows only when the page on screen has scenarios. Its button is in the top bar
-// ("topbar") or a round button at the bottom right of the window, drawn through a portal ("floating").
+// The one control of the scenarios, mounted in the top bar. It is always there while the scenarios are on (development or --scenarios): a feature
+// that shows only on some pages cannot be found. A discreet number says how many scenarios the page has (none: no number). Its button is in the
+// top bar ("topbar") or a round button at the bottom right of the window, drawn through a portal ("floating").
 export function ScenarioControl(): React.ReactElement | null {
+  const enabled = useScenariosEnabled();
+  return enabled ? <PlacedControl /> : null;
+}
+
+function PlacedControl(): React.ReactElement {
   const placement = usePlacement();
   const panel = useScenarioPanel();
   const [open, setOpen] = useState(false);
-  if (panel === undefined) {
-    return null;
-  }
   if (placement === 'topbar') {
     return (
       <TopBarPopover icon={<ScenarioIcon panel={panel} />} label="Scenarios" title={titleOf(panel)}>
@@ -100,13 +105,21 @@ export function ScenarioControl(): React.ReactElement | null {
   );
 }
 
-// The flask, with a dot in the warning tone while a scenario runs.
-function ScenarioIcon({ panel }: { panel: ScenarioPanel }): React.ReactElement {
-  const active = panel.chosen !== REAL_SCENARIO_ID;
+// The flask, with the number of scenarios of the page as a small badge (warning tone while one of them runs).
+function ScenarioIcon({ panel }: { panel: ScenarioPanel | undefined }): React.ReactElement {
+  const count = panel?.choices.length ?? 0;
+  const active = panel !== undefined && panel.chosen !== REAL_SCENARIO_ID;
   return (
     <span className="relative inline-flex">
       <FlaskConical size={14} aria-hidden="true" />
-      {active ? <span data-testid="scenario-active-dot" className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-warning" /> : null}
+      {count > 0 ? (
+        <span
+          data-testid="scenario-count"
+          className={`absolute -right-2 -top-2 min-w-[0.9rem] rounded-full px-1 text-center text-[9px] font-semibold leading-[0.9rem] ${active ? 'bg-warning text-white' : 'bg-bg-secondary text-muted'}`}
+        >
+          {count}
+        </span>
+      ) : null}
     </span>
   );
 }

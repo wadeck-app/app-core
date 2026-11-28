@@ -88,6 +88,22 @@ function readChoice(key: string): string {
   }
 }
 
+// `?scenario=<id>` on the address of the page picks the scenario (an agent or a link needs no click); "real" is the real backend. An id the page
+// does not have is said loudly with the ids it has, and the stored choice stays.
+export const SCENARIO_URL_PARAM = 'scenario';
+
+function choiceFromAddress(scenarios: readonly ScenarioDefinition[]): string | undefined {
+  const wanted = new URLSearchParams(window.location.search).get(SCENARIO_URL_PARAM);
+  if (wanted === null) {
+    return undefined;
+  }
+  if (wanted === REAL_SCENARIO_ID || scenarios.some((scenario) => scenario.id === wanted)) {
+    return wanted;
+  }
+  console.error(`[app-core] ?${SCENARIO_URL_PARAM}=${wanted}: this page has no such scenario. Available: ${[REAL_SCENARIO_ID, ...scenarios.map((scenario) => scenario.id)].join(', ')}.`);
+  return undefined;
+}
+
 function writeChoice(key: string, id: string): void {
   try {
     window.localStorage.setItem(key, id);
@@ -99,7 +115,14 @@ function writeChoice(key: string, id: string): void {
 function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId: string; pagePath: string; scenarios: readonly ScenarioDefinition[]; children: React.ReactNode }): React.ReactElement {
   // The choice is kept in this browser, per page; the scenario control of the top bar reads and changes it through the published panel.
   const storageKey = `scenario.${moduleId}.${pageSlug(pagePath)}`;
-  const [chosenId, setChosenId] = useState<string>(() => readChoice(storageKey));
+  const [chosenId, setChosenId] = useState<string>(() => {
+    const fromAddress = choiceFromAddress(scenarios);
+    if (fromAddress === undefined) {
+      return readChoice(storageKey);
+    }
+    writeChoice(storageKey, fromAddress);
+    return fromAddress;
+  });
   const choose = useCallback(
     (id: string) => {
       setChosenId(id);
