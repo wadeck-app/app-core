@@ -4,8 +4,13 @@ import { appRegistry } from './registry.js';
 import { useFetcher } from './fetcherContext.js';
 
 // A page that reads the error of a source itself (`$ctx.$sourceErrors.<source>`, to show its own inline notice) gets no second, generic
-// "Could not load the data" toast for that source. A page that does not read it keeps the toast: no failure is ever left unseen.
+// "Could not load the data" toast for that source; so does a page that hands the whole `$ctx.$sourceErrors` to a component (that component
+// answers for every source). A page that does not read it keeps the toast: no failure is ever left unseen.
 export function pageReadsSourceError(rawYaml: string, source: string | undefined): boolean {
+  // The whole object, not followed by a key.
+  if (/\$sourceErrors(?![A-Za-z0-9_.[])/.test(rawYaml)) {
+    return true;
+  }
   if (source === undefined) {
     return false;
   }

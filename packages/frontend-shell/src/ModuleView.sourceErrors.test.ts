@@ -20,4 +20,10 @@ describe('pageReadsSourceError: a page that shows the error of a source itself g
     expect(pageReadsSourceError(yaml, undefined)).toBe(false);
     expect(pageReadsSourceError('$type: Badge\nlabel: x\n', 'sessions')).toBe(false);
   });
+
+  it('is true for every source when the page hands the whole $ctx.$sourceErrors to a component', () => {
+    const whole = '$type: machine:CandidaciesTable\nsourceErrors: $ctx.$sourceErrors\n';
+    expect(pageReadsSourceError(whole, 'candidacies')).toBe(true);
+    expect(pageReadsSourceError(whole, undefined)).toBe(true);
+  });
 });

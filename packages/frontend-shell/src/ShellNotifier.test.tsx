@@ -23,7 +23,7 @@ const fire = (notification: Parameters<ReturnType<typeof useNotifier>>[0]) =>
 describe('ShellNotifier', () => {
   it('a failed source (transient) is an error toast that leaves by itself', () => {
     fire({ kind: 'error', message: 'relay unreachable', status: 502, transient: true });
-    expect(toast.error).toHaveBeenCalledWith('The action failed (HTTP 502): relay unreachable', { autoDismiss: true });
+    expect(toast.error).toHaveBeenCalledWith('relay unreachable (HTTP 502)', { autoDismiss: true });
   });
 
   it('a failed action stays until it is clicked away', () => {

@@ -32,7 +32,7 @@ Anything fails: see [Troubleshooting](#troubleshooting).
 
 ## Failed sources: the toast and your own notice
 
-A `$sources` entry that fails raises the generic "Could not load the data" toast. A page that reads the error of that source itself (`$ctx.$sourceErrors.<source>`, for its own inline notice) gets no toast for it: the shell checks the text of the view. A source whose error the page does not read keeps the toast, so no failure goes unseen. The toast of a failed source leaves by itself after a few seconds (a failed action waits for a click); the message stays in `$ctx.$sourceErrors.<source>`.
+A `$sources` entry that fails raises the generic "Could not load the data" toast. A page that reads the error of that source itself (`$ctx.$sourceErrors.<source>` written in the view, for its own inline notice) gets no toast for it, and so does a page that hands the whole `$ctx.$sourceErrors` to a component (it answers for every source): the shell checks the text of the view, not what the component does with it. A source whose error the page does not read keeps the toast, so no failure goes unseen. The toast of a failed source leaves by itself after a few seconds (a failed action waits for a click); the message stays in `$ctx.$sourceErrors.<source>`.
 
 ## Layout and workflow
 

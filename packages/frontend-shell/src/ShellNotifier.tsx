@@ -8,6 +8,10 @@ export function describeNotification(n: Notification): string {
   if (n.kind === 'success') {
     return n.message;
   }
+  // A failed source (transient) already says what failed ("Could not load the data: ..."): it is not an action.
+  if (n.transient === true) {
+    return `${n.message}${n.status === undefined ? '' : ` (HTTP ${n.status})`}`;
+  }
   const what = n.action === undefined ? 'The action failed' : `Action "${n.action}" failed`;
   return `${what}${n.status === undefined ? '' : ` (HTTP ${n.status})`}: ${n.message}`;
 }
