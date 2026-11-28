@@ -1,5 +1,6 @@
 import { elevate } from './auth/elevation.js';
 import { fetcher } from './fetcher.js';
+import { getActiveScenarioFetcher } from './scenarios/activeScenario.js';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -11,8 +12,14 @@ declare global {
 export const APP_CORE_SHELL_GLOBAL = '__APP_CORE_SHELL__';
 
 // Gives the shell's own `elevate` and `fetcher` to the dsl-lib components; ensureSharedGlobals() does it before any bundle is imported.
+// While a page runs on a scenario (mock backend in the browser), its components get the scenario's fetcher and `elevate` unlocks nothing: no request
+// reaches the real backend, so there is no sensitive route to unlock and no PIN dialog to open. Read at each call: the choice changes while the page lives.
 export function installShellApi(): void {
-  Reflect.set(globalThis, APP_CORE_SHELL_GLOBAL, { elevate, fetcher });
+  Reflect.set(globalThis, APP_CORE_SHELL_GLOBAL, {
+    elevate: (): Promise<void> => (getActiveScenarioFetcher() === undefined ? elevate() : Promise.resolve()),
+    fetcher: (url: string, params?: Record<string, string>, body?: unknown, extraHeaders?: Record<string, string>): Promise<unknown> =>
+      Promise.resolve((getActiveScenarioFetcher() ?? fetcher)(url, params, body, extraHeaders)),
+  });
 }
 
 let pending: Promise<void> | undefined;

@@ -4,6 +4,7 @@ import { useAbTest, useRegisterAbTests } from '@wadeck-app/dsl-ui';
 import { FetcherContext } from '../fetcherContext.js';
 import { fetcher as realFetcher } from '../fetcher.js';
 import { importScenarioEntry, loadScenarios, type ScenarioImporter } from './loadScenarios.js';
+import { setActiveScenarioFetcher } from './activeScenario.js';
 import { createScenarioFetcher } from './scenarioFetcher.js';
 
 export interface ScenarioHostProps {
@@ -98,6 +99,11 @@ function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId
     void round;
     return createScenarioFetcher({ label: chosen.label, routes: compileRoutes(chosen.create().routes) });
   }, [chosen, round]);
+  // The components of the module reach the shell through the SDK: they follow the choice (see sharedGlobals.ts). Cleared when the page goes.
+  useEffect(() => {
+    setActiveScenarioFetcher(active);
+    return () => setActiveScenarioFetcher(undefined);
+  }, [active]);
   if (chosen === undefined || active === undefined) {
     return <FetcherContext.Provider value={realFetcher}>{children}</FetcherContext.Provider>;
   }
