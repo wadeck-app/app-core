@@ -52,6 +52,9 @@ export interface LoadedModuleSummary {
   version: string;
   extensionPoints: ResolvedExtensionPoint[];
   dslLib?: ModuleDslLib;
+  // Where the browser file of the module's scenarios (mock backends of its pages) is served from; absent when it ships none.
+  // Fetched only in development or with `--scenarios`.
+  scenariosUrl?: string;
   // From the manifest's `showInNav`: false keeps the module out of the top bar and the dashboard menu. Absent means true.
   showInNav?: boolean;
   // From the manifest's `title`: the display name. Absent means the shell derives one from the id.

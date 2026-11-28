@@ -178,6 +178,7 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
         ...(m.manifest.optionalRequires === undefined ? {} : { optionalRequires: m.manifest.optionalRequires }),
         ...(m.manifest.expose?.slots === undefined ? {} : { exposedSlots: Object.keys(m.manifest.expose.slots) }),
         dslLib: m.dslLib,
+        ...(m.scenariosUrl === undefined ? {} : { scenariosUrl: m.scenariosUrl }),
         // Always present for the shell (the manifest field is optional and means true when absent).
         showInNav: m.manifest.showInNav ?? true,
         // Only when the manifest names the module; the shell derives a title from the id otherwise.

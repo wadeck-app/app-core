@@ -16,7 +16,7 @@ import {
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
 import { resolveHookTimeoutMs, runWithTimeout } from './hookTimeout.js';
 import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest.js';
-import { checkSharedRanges, resolveDslLib, type DslLibUrls, type SharedVersions } from './dslLib.js';
+import { checkSharedRanges, resolveDslLib, resolveScenarios, type DslLibUrls, type SharedVersions } from './dslLib.js';
 import { resolveView, resolveRawYaml } from './viewResolver.js';
 import type { RegistryEntry } from './registry.js';
 import { ModuleRouteRegistry } from './moduleRoutes.js';
@@ -84,6 +84,8 @@ export interface LoadedModule {
   resolvedViews: Array<{ kind: string; slot: string; label?: string; view: unknown; rawYaml: string; order?: number; path?: string; width?: number; height?: number }>;
   // Cache-busted URLs of the module's runtime-loaded components (served from /api/modules/<id>/_lib/).
   dslLib?: DslLibUrls;
+  // Cache-busted URL of the module's scenarios (mock backends for its pages), served like the dsl-lib files; absent when it has none.
+  scenariosUrl?: string;
   // <configDir>/data/<id>/, the module's own persistent data (never deleted by app-core).
   dataDir: string;
   // What migrate receives; its teardown gets the same fields plus the reason and `instance`.
@@ -344,6 +346,7 @@ export class ModuleManager {
     // Everything that can be checked without side effects (dsl-lib files and ranges, view YAML) is
     // done before the running instance is replaced: a bad update must not take down a working module.
     const dslLib = this.checkDslLib(entry.id, manifest, manifestDir);
+    const scenariosUrl = resolveScenarios(entry.id, manifest, manifestDir);
     const resolvedViews = manifest.extensionPoints.map((ep) => ({
       kind: ep.kind,
       slot: ep.slot,
@@ -450,6 +453,7 @@ export class ModuleManager {
         moduleContext,
         resolvedViews,
         dslLib,
+        ...(scenariosUrl === undefined ? {} : { scenariosUrl }),
         dataDir,
         hookContext,
         instance,

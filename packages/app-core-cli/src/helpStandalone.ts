@@ -30,6 +30,7 @@ Options
                                 the version only). APP_CORE_CLI_NO_UPDATE=1 does the same, for a launcher that cannot add a flag.
                                 "app-core-cli update" still updates when it is run on purpose.
   --ab-tests                    Shows the A/B test dock; off in a production build.
+  --scenarios                   Turns the scenarios of the modules (mock backends run in the browser) on; off in a production build.
 
 Shipping it as a command of the module's package
   - dependencies: "@wadeck-app/app-core-cli"; files: include "dist-module" (and the bin script).

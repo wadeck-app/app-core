@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export interface ServeOptions {
   publicDir?: string;
   abTests?: boolean;
+  scenarios?: boolean;
   // An application made of one module (`--module`): its manifest or built folder. No dashboard, only this module and what it requires.
   module?: string;
   // Where a standalone application keeps its registry and data (`--config-dir`).
@@ -43,7 +44,7 @@ export async function runServe(opts: ServeOptions = {}): Promise<ServedApp> {
     if (opts.configDir !== undefined) {
       throw new Error('--config-dir only applies to --module: the global app-core keeps its state in APP_CORE_CONFIG_DIR (or ~/.config/app-core).');
     }
-    return startServer({ publicDir, abTests: opts.abTests, port: opts.port, update: opts.update });
+    return startServer({ publicDir, abTests: opts.abTests, scenarios: opts.scenarios, port: opts.port, update: opts.update });
   }
   const defaultConfigDir = opts.defaultStandaloneConfigDir;
   const plan = prepareStandalone(opts.module, {
@@ -55,6 +56,6 @@ export async function runServe(opts: ServeOptions = {}): Promise<ServedApp> {
       }),
   });
   writeStandaloneRegistry(plan);
-  const running = await startServer({ publicDir, abTests: opts.abTests, configDir: plan.configDir, standalone: { moduleId: plan.moduleId }, port: opts.port, update: opts.update });
+  const running = await startServer({ publicDir, abTests: opts.abTests, scenarios: opts.scenarios, configDir: plan.configDir, standalone: { moduleId: plan.moduleId }, port: opts.port, update: opts.update });
   return { ...running, configDir: plan.configDir, moduleId: plan.moduleId };
 }

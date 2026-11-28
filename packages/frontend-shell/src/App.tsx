@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PinPromptHost } from './auth/PinPromptHost.js';
 import { AbExperiments, RouterProvider, ToastProvider, useConfirmDialog } from '@wadeck-app/dsl-ui';
 import { ConfirmProvider } from '@wadeck-app/dsl-renderer';
+import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
 import { AbTestsPage } from './AbTestsPage.js';
 import { ModulesPage } from './ModulesPage.js';
 import { AbTestsSeenRecorder } from './abTestsSeen.js';
@@ -54,7 +55,10 @@ function StandaloneHome({ modules, moduleId, loaded }: { modules: LoadedModuleSu
 
 export default function App(): React.ReactElement {
   const { data, error } = useModules();
-  const { abTests, standalone } = useShellSettings();
+  const { abTests, scenarios, standalone } = useShellSettings();
+  // The mock backends the modules ship are loaded in development (Vite dev server) or when app-core was started with `--scenarios`, never otherwise.
+  const developing = import.meta.env.MODE === 'development';
+  const scenariosOn = scenarios || developing;
   const modules = data?.modules ?? NO_MODULES;
   const failedModules = data?.failed ?? [];
   const libStatuses = useModuleLibs(modules);
@@ -75,11 +79,13 @@ export default function App(): React.ReactElement {
       {/* Provides UrlParamContext/RouterContext: module views bind components to URL params (e.g. Pagination `urlParam`). */}
       {/* The one A/B dock (development builds, or `serve --ab-tests`): the shell's own tests and the AbTest nodes of module views share it. */}
       {/* Not `enabled={false}`: that would switch the dock off in development too. */}
-      <AbExperiments enabled={abTests ? true : undefined}>
+      {/* `viewTests`: the AbTest nodes of module views get a row only where A/B tests are on (development, or `--ab-tests`): `--scenarios` alone shows the Scenario rows and nothing else. */}
+      <AbExperiments enabled={abTests || scenarios ? true : undefined} viewTests={abTests || developing}>
       {/* Keeps where each A/B test was seen (dock on), for the A/B tests page. */}
       <AbTestsSeenRecorder />
       {/* The stored dark palette, put on <html> for the whole app (the picker is next to the theme button). */}
       <PaletteApplier />
+      <ScenariosEnabledContext.Provider value={scenariosOn}>
       <RouterProvider>
         <ToastProvider>
           <ConfirmProvider confirm={confirm}>
@@ -146,6 +152,7 @@ export default function App(): React.ReactElement {
           </ConfirmProvider>
         </ToastProvider>
       </RouterProvider>
+      </ScenariosEnabledContext.Provider>
       </AbExperiments>
       </DateSettingsProvider>
     </BrowserRouter>

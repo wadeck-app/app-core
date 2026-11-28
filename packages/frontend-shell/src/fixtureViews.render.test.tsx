@@ -141,6 +141,10 @@ function stubbedResponse(url: string): unknown {
   if (url === 'GET /api/modules/module-d/count') {
     return { count: 42 };
   }
+  // The fixture that ships scenarios: its real backend answers one item.
+  if (url === 'GET /api/modules/scn-demo/items') {
+    return { items: [{ id: 'r1', name: 'Real item', status: 'real' }] };
+  }
   throw new Error(`The test fetcher has no stub for "${url}": add one to stubbedResponse() with realistic data.`);
 }
 

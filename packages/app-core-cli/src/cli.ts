@@ -199,6 +199,7 @@ async function main(): Promise<void> {
         links: args.links,
         reset: args.reset,
         abTests: args.abTests,
+        scenarios: args.scenarios,
         previousVersion: args.previousVersion,
         onRebuild: (result) => {
           if (result.ok) {
@@ -215,6 +216,9 @@ async function main(): Promise<void> {
       console.log(`app-core-cli dev: ${handle.url} (config dir ${handle.configDir}, kept between runs; --reset wipes it)`);
       if (args.abTests) {
         console.log('  --ab-tests: A/B test dock enabled; it is off without the flag');
+      }
+      if (args.scenarios) {
+        console.log('  --scenarios: scenarios (mock backends of the modules) enabled; they are off without the flag');
       }
       if (handle.resetPerformed) {
         console.log(`  --reset: wiped ${handle.configDir} before starting`);
@@ -261,9 +265,10 @@ async function main(): Promise<void> {
 
   if (command === 'serve') {
     const args = [target, ...rest].filter((arg): arg is string => arg !== undefined);
-    warnUnknownArgs(args, ['--no-tray', '--no-update', '--ab-tests', '--module', '--config-dir', '--port'], 'serve', new Set(['--module', '--config-dir', '--port']));
+    warnUnknownArgs(args, ['--no-tray', '--no-update', '--ab-tests', '--scenarios', '--module', '--config-dir', '--port'], 'serve', new Set(['--module', '--config-dir', '--port']));
     try {
       const abTests = args.includes('--ab-tests');
+      const scenarios = args.includes('--scenarios');
       const valueOf = (flag: string, example: string): string | undefined => {
         const at = args.indexOf(flag);
         if (at === -1) {
@@ -287,6 +292,7 @@ async function main(): Promise<void> {
       let restartServer: (() => void) | undefined;
       const { port, stop, configDir: servedConfigDir, moduleId } = await runServe({
         abTests,
+        scenarios,
         module: moduleArg,
         configDir: configDirArg,
         port: portNumber,
@@ -307,6 +313,9 @@ async function main(): Promise<void> {
       console.log(`app-core-cli serve: listening on http://127.0.0.1:${port}`);
       if (abTests) {
         console.log('app-core-cli serve: A/B test dock enabled (--ab-tests); it is off without the flag');
+      }
+      if (scenarios) {
+        console.log('app-core-cli serve: scenarios enabled (--scenarios); off without the flag');
       }
       let tray: Awaited<ReturnType<typeof startTray>> | null = null;
       const shutdown = (): void => {

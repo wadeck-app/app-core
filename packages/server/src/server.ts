@@ -28,6 +28,8 @@ export interface BuildServerOptions {
   publicDir?: string;
   // Turns the A/B test dock on in the served shell (it is off outside development). `app-core-cli serve --ab-tests`.
   abTests?: boolean;
+  // Turns the scenarios (mock backends of the modules, run in the browser) on in the served shell (they are off outside development). `app-core-cli serve --scenarios`.
+  scenarios?: boolean;
   // An application made of one module: the shell shows no dashboard and opens on the first page of that module (`app-core-cli serve --module`).
   standalone?: { moduleId: string };
   // Host names (without port) the server may be addressed by besides 127.0.0.1, localhost and [::1]; APP_CORE_ALLOWED_HOSTS adds more.
@@ -164,7 +166,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   await server.register(modulesRoutes, { modulesDir, manager, registerGuard: createRegisterGuard({ configDir, token: cliToken, mode: registerProtection, now: opts.authClock }) });
   await server.register(slotsRoutes, { manager });
   // What the shell cannot know from its build: settings of this server process, read once per page load.
-  server.get('/api/shell-settings', { onSend: etagHook }, async () => ({ abTests: opts.abTests === true, ...(opts.standalone === undefined ? {} : { standalone: { moduleId: opts.standalone.moduleId } }) }));
+  server.get('/api/shell-settings', { onSend: etagHook }, async () => ({ abTests: opts.abTests === true, scenarios: opts.scenarios === true, ...(opts.standalone === undefined ? {} : { standalone: { moduleId: opts.standalone.moduleId } }) }));
   // The A/B tests the installed modules declare, over all their pages (see abTestScan.ts for what is exact and what is estimated).
   server.get('/api/ab-tests', { onSend: etagHook }, async () => {
     const inventory = await inventoryAbTests(manager.list());
@@ -176,7 +178,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   server.get('/api/modules/:id/_lib/*', async (req, reply) => {
     const params = req.params as Record<string, string>;
     const mod = manager.get(params['id'] ?? '');
-    const file = mod?.dslLib === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
+    const file = mod?.dslLib === undefined && mod?.scenariosUrl === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
     if (file === undefined) {
       return reply.code(404).send({ error: 'not-found' });
     }

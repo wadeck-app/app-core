@@ -36,6 +36,8 @@ export const VERSIONS = {
   // Built before the contributors (see packageOrder), which are checked against its dist-module.
   'app-module-menu-provider': '1.0.0',
   'app-module-minimal': '1.0.0',
+  // Ships scenarios (mock backends in the browser: src/dsl-scenarios), for the end-to-end checks of the feature.
+  'app-module-scenarios': '1.0.0',
   // One route declared sensitive (the PIN protection).
   'app-module-sensitive': '1.0.0',
   'app-module-slot-contributor-a': '1.0.0',

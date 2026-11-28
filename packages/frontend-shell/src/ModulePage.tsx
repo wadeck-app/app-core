@@ -4,6 +4,8 @@ import { PageContent } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
 import { PageErrorBoundary } from './PageErrorBoundary.js';
 import { ModuleLibGate } from './useModuleLibs.js';
+import { ScenarioHost } from './scenarios/ScenarioHost.js';
+import { useScenariosEnabled } from './scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
 export interface PageTarget {
@@ -20,6 +22,7 @@ export interface PageTarget {
 export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]; target?: PageTarget }): React.ReactElement {
   const { moduleId: paramModuleId, index } = useParams<{ moduleId: string; index: string }>();
   const moduleId = target?.moduleId ?? paramModuleId;
+  const scenariosEnabled = useScenariosEnabled();
   const mod = modules.find((m) => m.id === moduleId);
   const ep =
     target === undefined
@@ -37,12 +40,22 @@ export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]
   // absent): the frame then adds no cap of its own, or a `maxWidth: full` view would still stop at the frame's "xl". Any other root has
   // no width of its own and keeps the default frame.
   const viewDecidesWidth = ep.view?.['$type'] === 'PageContent';
+  const view = <ModuleView rawYaml={ep.rawYaml} />;
   return (
     <ModuleLibGate moduleId={mod.id}>
       <PageContent maxWidth={viewDecidesWidth ? 'full' : undefined} sections={
           // A page that throws shows its error here, and the menu and the top bar stay (see PageErrorBoundary).
           <PageErrorBoundary key={pageKey} moduleId={mod.id} pageLabel={ep.label ?? ep.path ?? `#${index}`}>
-            <ModuleView rawYaml={ep.rawYaml} />
+            {
+              // The mock backends of the module run the page instead of the real one, only in development or with `--scenarios`.
+              scenariosEnabled && mod.scenariosUrl !== undefined ? (
+                <ScenarioHost moduleId={mod.id} scenariosUrl={mod.scenariosUrl} pagePath={ep.path ?? `/nav/${index}`}>
+                  {view}
+                </ScenarioHost>
+              ) : (
+                view
+              )
+            }
           </PageErrorBoundary>
         }
       />

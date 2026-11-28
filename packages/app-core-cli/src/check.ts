@@ -36,12 +36,13 @@ export interface CheckResult {
   manifest?: SourceManifest;
 }
 
-export const SRC_DIRS = ['backend', 'dsl-views', 'dsl-components', 'commons'] as const;
+export const SRC_DIRS = ['backend', 'dsl-views', 'dsl-components', 'dsl-scenarios', 'commons'] as const;
 type SrcDir = (typeof SRC_DIRS)[number];
 
 export const TYPES_OUTPUT = 'types/index.d.ts';
 export const BACKEND_ENTRY = 'src/backend/index.ts';
 export const DSL_COMPONENTS_ENTRY = 'src/dsl-components/index.ts';
+export const DSL_SCENARIOS_ENTRY = 'src/dsl-scenarios/index.ts';
 const VIEWS_DIR = 'src/dsl-views';
 
 const ROOT_DIRS = new Set(['src', OUTPUT_DIR, 'node_modules']);
@@ -54,9 +55,10 @@ const NODE_BUILTINS = new Set(builtinModules);
 
 // Dependencies the forbidden-import rules guard: which source folder may not import which.
 const FORBIDDEN_FOLDER_IMPORTS: Record<SrcDir, SrcDir[]> = {
-  backend: ['dsl-components'],
-  commons: ['backend', 'dsl-components'],
-  'dsl-components': ['backend'],
+  backend: ['dsl-components', 'dsl-scenarios'],
+  commons: ['backend', 'dsl-components', 'dsl-scenarios'],
+  'dsl-components': ['backend', 'dsl-scenarios'],
+  'dsl-scenarios': ['backend'],
   'dsl-views': [],
 };
 
@@ -171,6 +173,13 @@ function checkSourceFile(moduleDir: string, folder: SrcDir, abs: string, scanned
         fix: 'Move the code that needs Node to src/backend, or remove the import.',
       });
     }
+    if (folder === 'dsl-scenarios' && isNodeSpecifier(spec)) {
+      issues.push({
+        file: rel,
+        problem: `imports the Node builtin "${spec}", which is not allowed in src/dsl-scenarios (it runs in the browser)`,
+        fix: 'Keep the mock backend free of Node: plain objects and the browser APIs only. Shared types and data go through src/commons.',
+      });
+    }
     if (spec.startsWith('.')) {
       const target = srcFolderOf(moduleDir, path.resolve(path.dirname(abs), spec));
       if (target !== undefined && FORBIDDEN_FOLDER_IMPORTS[folder].includes(target)) {
@@ -181,6 +190,14 @@ function checkSourceFile(moduleDir: string, folder: SrcDir, abs: string, scanned
         });
       }
     }
+  }
+
+  if (rel === DSL_SCENARIOS_ENTRY && !scanned.exports.includes('default')) {
+    issues.push({
+      file: rel,
+      problem: 'the scenarios entry has no default export',
+      fix: "Add `export default defineScenarios([...])` (defineScenarios comes from '@wadeck-app/app-core-sdk/scenarios'): app-core loads the default export.",
+    });
   }
 
   if (rel === BACKEND_ENTRY && !scanned.exports.includes('default')) {
@@ -347,6 +364,14 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
       file: DSL_COMPONENTS_ENTRY,
       problem: 'manifest.json declares dslLib but the dsl-components entry is missing',
       fix: `Create ${DSL_COMPONENTS_ENTRY} default-exporting the ComponentRegistryEntry[], or remove dslLib from manifest.json.`,
+    });
+  }
+  const scenariosDir = path.join(moduleDir, 'src', 'dsl-scenarios');
+  if (fs.existsSync(scenariosDir) && listFiles(scenariosDir).length > 0 && !fs.existsSync(path.join(moduleDir, DSL_SCENARIOS_ENTRY))) {
+    issues.push({
+      file: DSL_SCENARIOS_ENTRY,
+      problem: 'src/dsl-scenarios has files but its entry is missing, so they would not be packaged',
+      fix: `Create ${DSL_SCENARIOS_ENTRY} default-exporting defineScenarios([...]) (from '@wadeck-app/app-core-sdk/scenarios'), or delete src/dsl-scenarios.`,
     });
   }
   if (manifest.dslLib === undefined && hasComponents) {

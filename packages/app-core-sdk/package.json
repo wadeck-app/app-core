@@ -25,6 +25,11 @@
       "import": "./dist/shell.bundle.js",
       "default": "./dist/shell.bundle.js"
     },
+    "./scenarios": {
+      "types": "./dist/scenarios.bundle.d.ts",
+      "import": "./dist/scenarios.bundle.js",
+      "default": "./dist/scenarios.bundle.js"
+    },
     "./violations": {
       "types": "./dist/violations.bundle.d.ts",
       "import": "./dist/violations.bundle.js",
@@ -37,6 +42,7 @@
       "register": ["dist/register.bundle.d.ts"],
       "indicators": ["dist/indicators.bundle.d.ts"],
       "shell": ["dist/shell.bundle.d.ts"],
+      "scenarios": ["dist/scenarios.bundle.d.ts"],
       "violations": ["dist/violations.bundle.d.ts"]
     }
   },
@@ -49,6 +55,8 @@
     "dist/indicators.bundle.d.ts",
     "dist/shell.bundle.js",
     "dist/shell.bundle.d.ts",
+    "dist/scenarios.bundle.js",
+    "dist/scenarios.bundle.d.ts",
     "dist/violations.bundle.js",
     "dist/violations.bundle.d.ts",
     "README.md",

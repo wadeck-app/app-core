@@ -85,24 +85,24 @@ function isInside(parent: string, child: string): boolean {
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
-function libDirOf(manifestDir: string): string {
+function libDirOf(manifestDir: string, declaredBy = 'dslLib'): string {
   const libDir = path.resolve(manifestDir, DSL_LIB_DIR);
   if (!fs.existsSync(libDir)) {
-    throw new Error(`the manifest declares dslLib but the folder ${libDir} does not exist.`);
+    throw new Error(`the manifest declares ${declaredBy} but the folder ${libDir} does not exist.`);
   }
   return fs.realpathSync(libDir);
 }
 
-function describeLibFile(moduleId: string, version: string, libDir: string, declared: string, field: string, manifestDir: string): string {
+function describeLibFile(moduleId: string, version: string, libDir: string, declared: string, field: string, manifestDir: string, owner = 'dslLib'): string {
   const resolved = path.resolve(manifestDir, declared);
   let real: string;
   try {
     real = fs.realpathSync(resolved);
   } catch {
-    throw new Error(`dslLib.${field} "${declared}" does not exist (looked for ${resolved}).`);
+    throw new Error(`${owner}.${field} "${declared}" does not exist (looked for ${resolved}).`);
   }
   if (!isInside(libDir, real)) {
-    throw new Error(`dslLib.${field} "${declared}" resolves outside ${DSL_LIB_DIR}/.`);
+    throw new Error(`${owner}.${field} "${declared}" resolves outside ${DSL_LIB_DIR}/.`);
   }
   const { mtimeMs, size } = fs.statSync(real);
   const relative = path.relative(libDir, real).split(path.sep).map(encodeURIComponent).join('/');
@@ -122,6 +122,15 @@ export function resolveDslLib(moduleId: string, manifest: Manifest, manifestDir:
     urls.cssUrl = describeLibFile(moduleId, manifest.version, libDir, manifest.dslLib.css, 'css', manifestDir);
   }
   return urls;
+}
+
+// The cache-busted URL of the scenarios entry of a module (its mock backends, loaded by the shell in development or with --scenarios), or
+// undefined when the module has none. The file must exist inside dsl-lib/.
+export function resolveScenarios(moduleId: string, manifest: Manifest, manifestDir: string): string | undefined {
+  if (manifest.scenarios === undefined) {
+    return undefined;
+  }
+  return describeLibFile(moduleId, manifest.version, libDirOf(manifestDir, 'scenarios'), manifest.scenarios.entry, 'entry', manifestDir, 'scenarios');
 }
 
 // Maps a request path (already URL-decoded by the router) to a real file strictly inside the

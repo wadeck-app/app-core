@@ -1,0 +1,25 @@
+$sources:
+  items:
+    url: GET /api/modules/scn-demo/items
+$actions:
+  approve:
+    url: POST /api/modules/scn-demo/items/approve
+    reloadSources: [items]
+    successMessage: Approved
+$type: VerticalStack
+items:
+  - $type: PageHeader
+    title: Items
+  - $type: ActionButton
+    label: Approve all
+    action: approve
+  - $type: DataTable
+    rows: $sources.items.items
+    emptyMessage: No items
+    columns:
+      - key: id
+        label: Id
+      - key: name
+        label: Name
+      - key: status
+        label: Status

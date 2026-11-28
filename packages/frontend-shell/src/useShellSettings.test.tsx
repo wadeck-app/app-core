@@ -34,6 +34,30 @@ describe('useShellSettings', () => {
   });
 });
 
+describe('useShellSettings: scenarios', () => {
+  it('is off until the server says it was started with --scenarios', async () => {
+    answer(200, { abTests: false, scenarios: true });
+    const { result } = renderHook(() => useShellSettings());
+    expect(result.current.scenarios).toBe(false);
+    await waitFor(() => expect(result.current.scenarios).toBe(true));
+  });
+
+  it('is off for a server that does not know scenarios (no "scenarios" in its answer)', async () => {
+    answer(200, { abTests: true });
+    const { result } = renderHook(() => useShellSettings());
+    await waitFor(() => expect(result.current.abTests).toBe(true));
+    expect(result.current.scenarios).toBe(false);
+  });
+
+  it('says so in the console when "scenarios" is not a boolean, and stays off', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    answer(200, { abTests: false, scenarios: 'yes' });
+    const { result } = renderHook(() => useShellSettings());
+    await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('"scenarios" is not a boolean')));
+    expect(result.current.scenarios).toBe(false);
+  });
+});
+
 describe('useShellSettings: standalone', () => {
   it('is null for a server that was not started with --module, and follows the server when it was', async () => {
     answer(200, { abTests: false });

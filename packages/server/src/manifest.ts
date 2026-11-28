@@ -283,6 +283,10 @@ const DslLibFileSchema = z
     message: `must be a path inside ${DSL_LIB_DIR}/ (e.g. "./${DSL_LIB_DIR}/entries.mjs")`,
   });
 
+// The mock backends of the module's pages (src/dsl-scenarios, built by `package`): a browser file the shell loads only in development or with
+// `--scenarios`. The server announces and serves it, never imports it. It lives in dsl-lib/ so it is served by the same route.
+const ScenariosSchema = z.object({ entry: DslLibFileSchema }).strict();
+
 const DslLibSchema = z.object({
   entry: DslLibFileSchema,
   css: DslLibFileSchema.optional(),
@@ -353,6 +357,7 @@ export const ManifestSchema = z.object({
   backendEntryPath: z.string().min(1),
   extensionPoints: z.array(ExtensionPointSchema).min(1),
   dslLib: DslLibSchema.optional(),
+  scenarios: ScenariosSchema.optional(),
   requires: RequiresSchema.optional(),
   optionalRequires: RequiresSchema.optional(),
   expose: ExposeSchema.optional(),

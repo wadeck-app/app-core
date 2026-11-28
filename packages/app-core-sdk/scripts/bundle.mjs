@@ -23,8 +23,9 @@ const external = ['zod', 'fastify'];
 // runner that checks manifest.json with the same schemas).
 // The `indicators` subpath is browser code (components of a page): React stays the shell's, it is external.
 // The `shell` subpath is browser code too (the PIN-aware fetcher and dialog of the shell): it imports nothing.
-const browserEntries = ['indicators', 'shell'];
-for (const entry of ['index', 'register', 'violations', 'indicators', 'shell']) {
+// The `scenarios` subpath is browser code too (the mock backends of a module's pages): it imports nothing.
+const browserEntries = ['indicators', 'shell', 'scenarios'];
+for (const entry of ['index', 'register', 'violations', 'indicators', 'shell', 'scenarios']) {
   await build({
     entryPoints: [path.join(root, `dist/${entry}.js`)],
     bundle: true,
@@ -32,7 +33,7 @@ for (const entry of ['index', 'register', 'violations', 'indicators', 'shell']) 
     target: browserEntries.includes(entry) ? 'es2022' : 'node24',
     format: 'esm',
     outfile: path.join(root, `dist/${entry}.bundle.js`),
-    external: entry === 'indicators' ? ['react'] : entry === 'shell' ? [] : external,
+    external: entry === 'indicators' ? ['react'] : entry === 'shell' || entry === 'scenarios' ? [] : external,
     logLevel: 'warning',
   });
   console.log(`Bundled dist/${entry}.bundle.js`);
@@ -82,6 +83,7 @@ await bundleTypes('register');
 await bundleTypes('violations');
 await bundleTypes('indicators');
 await bundleTypes('shell');
+await bundleTypes('scenarios');
 
 // app-core-sdk is the "base" package every app-module depends on -- it must have
 // ZERO internal cross-package references in what actually gets published, runtime
@@ -115,6 +117,8 @@ function assertNoInternalReferences() {
     'dist/indicators.bundle.d.ts',
     'dist/shell.bundle.js',
     'dist/shell.bundle.d.ts',
+    'dist/scenarios.bundle.js',
+    'dist/scenarios.bundle.d.ts',
   ].map((f) => path.join(root, f));
 
   for (const file of publishedFiles) {

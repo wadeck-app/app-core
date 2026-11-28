@@ -6,7 +6,7 @@ import semver from 'semver';
 import type { Manifest, SourceManifest } from '@wadeck-app/app-core-sdk';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { appCoreShared } from './appCoreShared.js';
-import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
+import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { validateManifestFile } from './validate.js';
 
@@ -32,6 +32,7 @@ const VIEWS_OUTPUT_DIR = 'dsl-frontend';
 const VIEWS_SOURCE_DIR = 'src/dsl-views';
 const DSL_LIB_OUTPUT_DIR = 'dsl-lib';
 const DSL_LIB_ENTRY_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/entries.mjs`;
+const SCENARIOS_ENTRY_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/scenarios.mjs`;
 const DSL_LIB_CSS_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/style.css`;
 const DSL_LIB_CSS_SOURCE = 'src/dsl-components/style.css';
 
@@ -144,12 +145,13 @@ async function buildHooks(moduleDir: string, outDir: string, manifest: SourceMan
   return Object.keys(lifecycle).length === 0 ? undefined : lifecycle;
 }
 
-async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: boolean }> {
+// The dsl-lib and the scenarios are browser code built the same way.
+async function buildBrowserEntry(moduleDir: string, outDir: string, what: string, entry: string, output: string): Promise<void> {
   try {
     await build({
       absWorkingDir: moduleDir,
-      entryPoints: [DSL_COMPONENTS_ENTRY],
-      outfile: path.join(outDir, DSL_LIB_ENTRY_OUTPUT),
+      entryPoints: [entry],
+      outfile: path.join(outDir, output),
       bundle: true,
       platform: 'browser',
       target: 'es2022',
@@ -162,8 +164,21 @@ async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: bo
       logLevel: 'silent',
     });
   } catch (err) {
-    throw describeBuildFailure(`Building the dsl-lib (${DSL_COMPONENTS_ENTRY})`, err);
+    throw describeBuildFailure(`Building ${what} (${entry})`, err);
   }
+}
+
+// Builds the mock backends of the module's pages when it has src/dsl-scenarios (check guarantees the entry then); the module needs no dslLib for it.
+async function buildScenarios(moduleDir: string, outDir: string): Promise<boolean> {
+  if (!fs.existsSync(path.join(moduleDir, DSL_SCENARIOS_ENTRY))) {
+    return false;
+  }
+  await buildBrowserEntry(moduleDir, outDir, 'the scenarios', DSL_SCENARIOS_ENTRY, SCENARIOS_ENTRY_OUTPUT);
+  return true;
+}
+
+async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: boolean }> {
+  await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT);
   // Copied as built: compiling CSS (e.g. Tailwind) would be a new dependency of the CLI.
   const cssSource = path.join(moduleDir, DSL_LIB_CSS_SOURCE);
   if (!fs.existsSync(cssSource)) {
@@ -267,6 +282,10 @@ export function validatePackagedOutput(outDir: string): void {
     }
   }
 
+  if (manifest.scenarios !== undefined) {
+    referenced.push({ field: 'scenarios.entry', value: manifest.scenarios.entry });
+  }
+
   const realOut = fs.realpathSync(outDir);
   for (const { field, value } of referenced) {
     const resolved = path.resolve(outDir, value);
@@ -307,6 +326,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
   await buildBackendFile(moduleDir, outDir, 'the backend', BACKEND_ENTRY, BACKEND_OUTPUT);
   const lifecycle = await buildHooks(moduleDir, outDir, manifest);
   const lib = manifest.dslLib === undefined ? undefined : await buildDslLib(moduleDir, outDir);
+  const hasScenarios = await buildScenarios(moduleDir, outDir);
   const extensionPoints = emitViews(moduleDir, outDir, manifest, warnings);
   const expose = emitTypes(moduleDir, outDir, manifest);
 
@@ -321,6 +341,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     ...(manifest.showInNav === undefined ? {} : { showInNav: manifest.showInNav }),
     ...(manifest.title === undefined ? {} : { title: manifest.title }),
     extensionPoints,
+    ...(hasScenarios ? { scenarios: { entry: `./${SCENARIOS_ENTRY_OUTPUT}` } } : {}),
     ...(manifest.dslLib === undefined || lib === undefined
       ? {}
       : {
