@@ -122,4 +122,19 @@ describe('App: scenarios of the modules', () => {
     expect(await screen.findByRole('button', { name: 'Scenarios' })).toBeInTheDocument();
     expect(screen.getByTestId('scenario-count')).toHaveTextContent('0');
   });
+
+  it('while a scenario runs the flask is in the warning tone (the badge is not), no banner takes room in the page, and "Back to real data" returns to the real backend', async () => {
+    settings.scenarios = true;
+    window.localStorage.setItem('scenario.m.items', 'two-items');
+    render(<App />);
+    expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    const count = screen.getByTestId('scenario-count');
+    expect(count.className).not.toContain('warning');
+    expect(count.parentElement?.querySelector('svg')?.getAttribute('class') ?? '').toContain('text-warning');
+    fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to real data' }));
+    expect(await screen.findByText('["real"]')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scenario.m.items')).toBe('real');
+  });
 });

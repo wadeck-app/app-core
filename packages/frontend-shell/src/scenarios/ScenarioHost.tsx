@@ -177,13 +177,6 @@ function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId
   }
   return (
     <FetcherContext.Provider value={active.fetcher}>
-      <div role="status" className="mb-2 flex items-center gap-2 rounded border border-warning bg-surface px-3 py-1 text-xs text-content">
-        <span className="font-semibold">Scenario: {chosen.label}</span>
-        <span className="text-muted">mock data, nothing reaches the real backend</span>
-        <button type="button" className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-bg-secondary" onClick={reset}>
-          Reset
-        </button>
-      </div>
       {ready === active ? <React.Fragment key={`${chosen.id}:${round}`}>{children}</React.Fragment> : null}
     </FetcherContext.Provider>
   );

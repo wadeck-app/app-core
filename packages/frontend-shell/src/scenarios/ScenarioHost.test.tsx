@@ -4,6 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
 import { useFetcher } from '../fetcherContext.js';
 import { ScenarioHost } from './ScenarioHost.js';
+import { useScenarioPanel } from './scenarioPanel.js';
+
+// What the control of the top bar would show and do, for the page under test.
+function PanelProbe(): React.ReactElement {
+  const panel = useScenarioPanel();
+  return (
+    <div>
+      <p data-testid="chosen">{panel?.chosen ?? 'none'}</p>
+      <button type="button" onClick={panel?.reset}>
+        restart
+      </button>
+    </div>
+  );
+}
 
 // The page of the test asks its fetcher what the list is, and shows it: the real fetcher or the one of the chosen scenario.
 function Page(): React.ReactElement {
@@ -27,9 +41,12 @@ const importer = async () => ({ default: scenarios });
 function renderHost(over: Partial<Omit<React.ComponentProps<typeof ScenarioHost>, 'children'>> & { page?: React.ReactElement } = {}) {
   const { page = <Page />, ...props } = over;
   return render(
-    <ScenarioHost moduleId="m" scenariosUrl="/api/modules/m/_lib/scenarios.mjs?v=1" pagePath="/items" importer={importer} {...props}>
-      {page}
-    </ScenarioHost>,
+    <>
+      <ScenarioHost moduleId="m" scenariosUrl="/api/modules/m/_lib/scenarios.mjs?v=1" pagePath="/items" importer={importer} {...props}>
+        {page}
+      </ScenarioHost>
+      <PanelProbe />
+    </>,
   );
 }
 
@@ -51,11 +68,11 @@ describe('ScenarioHost', () => {
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
   });
 
-  it('runs the page against the scenario chosen with the scenario control (stored as scenario.<module>.<page>), and says so', async () => {
+  it('runs the page against the scenario chosen with the scenario control (stored as scenario.<module>.<page>), and publishes it', async () => {
     window.localStorage.setItem('scenario.m.items', 'two-items');
     renderHost();
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Scenario: Two items');
+    expect(screen.getByTestId('chosen')).toHaveTextContent('two-items');
     expect(realBackend).not.toHaveBeenCalled();
   });
 
@@ -94,13 +111,13 @@ describe('ScenarioHost', () => {
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
   });
 
-  it('starts the data of the scenario again on Reset (a fresh instance), the page asks again', async () => {
+  it('starts the data of the scenario again on restart (a fresh instance), the page asks again', async () => {
     window.localStorage.setItem('scenario.m.items', 'counting');
     let created = 0;
     const counting = defineScenarios([{ id: 'counting', label: 'Counting', create: () => ((created += 1), { routes: { 'GET /api/modules/m/items': () => ({ body: [`instance ${created}`] }) } }) }]);
     renderHost({ importer: async () => ({ default: counting }) });
     expect(await screen.findByText('["instance 1"]')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'restart' }));
     expect(await screen.findByText('["instance 2"]')).toBeInTheDocument();
   });
 
