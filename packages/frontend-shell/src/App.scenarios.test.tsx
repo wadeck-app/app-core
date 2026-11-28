@@ -114,4 +114,12 @@ describe('App: scenarios of the modules', () => {
     expect(screen.getByRole('button', { name: 'Scenarios' })).toBeInTheDocument();
     expect(screen.getByTestId('scenario-count')).toHaveTextContent('1');
   });
+
+  it('shows 0 on a page without scenarios, the icon staying in the top bar', async () => {
+    settings.scenarios = true;
+    window.history.pushState({}, '', '/');
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Scenarios' })).toBeInTheDocument();
+    expect(screen.getByTestId('scenario-count')).toHaveTextContent('0');
+  });
 });
