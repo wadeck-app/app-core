@@ -16,7 +16,7 @@ function ScenarioChoices({ panel }: { panel: ScenarioPanel | undefined }): React
   const active = panel.chosen !== REAL_SCENARIO_ID;
   return (
     <div className="w-64 max-w-[calc(100vw-2rem)]">
-      <div role="radiogroup" aria-label="Scenario" className="space-y-0.5">
+      <div role="radiogroup" aria-label="Scenario" className="max-h-[60vh] space-y-0.5 overflow-y-auto">
         {[{ id: REAL_SCENARIO_ID, label: 'Real data', hint: 'The page talks to the real backend, as in production.' }, ...panel.choices].map((choice) => (
           <label key={choice.id} title={`${choice.hint} (?scenario=${choice.id})`} data-scenario-id={choice.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm text-content hover:bg-bg-secondary">
             <input type="radio" name={`scenario-${panel.moduleId}`} checked={panel.chosen === choice.id} onChange={() => panel.choose(choice.id)} />

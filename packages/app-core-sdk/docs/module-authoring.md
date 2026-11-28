@@ -30,6 +30,10 @@ Install the CLI once: `npm install -g @wadeck-app/app-core-cli`.
 
 Anything fails: see [Troubleshooting](#troubleshooting).
 
+## Failed sources: the toast and your own notice
+
+A `$sources` entry that fails raises the generic "Could not load the data" toast. A page that reads the error of that source itself (`$ctx.$sourceErrors.<source>`, for its own inline notice) gets no toast for it: the shell checks the text of the view. A source whose error the page does not read keeps the toast, so no failure goes unseen. Auto-dismissal of the toast is dsl-ui's, not the shell's.
+
 ## Layout and workflow
 
 An app-module is a package named `app-module-<name>` (e.g. `app-module-queue`):
