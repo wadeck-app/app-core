@@ -46,15 +46,15 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('a page of a module that ships scenarios', () => {
-  it('runs on the scenario chosen in the dock when scenarios are enabled', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+  it('runs on the scenario chosen with the scenario control when scenarios are enabled', async () => {
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     renderPage(withScenarios, true);
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
     expect(importer).toHaveBeenCalledWith('/api/modules/m/_lib/scenarios.mjs?v=1');
   });
 
   it('never requests the scenarios file, and ignores a stored choice, when they are not enabled', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     renderPage(withScenarios, false);
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
     expect(importer).not.toHaveBeenCalled();

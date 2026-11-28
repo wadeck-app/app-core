@@ -51,8 +51,8 @@ describe('ScenarioHost', () => {
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
   });
 
-  it('runs the page against the scenario chosen in the dock (stored as ab.scenario.<module>.<page>), and says so', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+  it('runs the page against the scenario chosen with the scenario control (stored as scenario.<module>.<page>), and says so', async () => {
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     renderHost();
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Scenario: Two items');
@@ -60,7 +60,7 @@ describe('ScenarioHost', () => {
   });
 
   it('also answers the plain fetch of a component to a route of the module, and puts the real fetch back when the page goes', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     function PlainFetchPage(): React.ReactElement {
       const [text, setText] = React.useState('loading');
       React.useEffect(() => {
@@ -95,7 +95,7 @@ describe('ScenarioHost', () => {
   });
 
   it('starts the data of the scenario again on Reset (a fresh instance), the page asks again', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'counting');
+    window.localStorage.setItem('scenario.m.items', 'counting');
     let created = 0;
     const counting = defineScenarios([{ id: 'counting', label: 'Counting', create: () => ((created += 1), { routes: { 'GET /api/modules/m/items': () => ({ body: [`instance ${created}`] }) } }) }]);
     renderHost({ importer: async () => ({ default: counting }) });
@@ -105,7 +105,7 @@ describe('ScenarioHost', () => {
   });
 
   it('holds the page back until the scenarios are known, so it never asks the real backend first', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     let release: (value: unknown) => void = () => undefined;
     renderHost({ importer: () => new Promise((resolve) => (release = resolve)) });
     expect(screen.queryByText('loading')).toBeNull();

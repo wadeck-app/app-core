@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,27 +53,40 @@ afterEach(() => {
 
 // Tests run in mode "test", which is not development: scenarios are on only when the server was started with --scenarios.
 describe('App: scenarios of the modules', () => {
-  it('does not request the scenarios file nor show the dock in a production-like build without the flag', async () => {
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+  it('does not request the scenarios file nor show the scenario control in a production-like build without the flag', async () => {
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     render(<App />);
     expect(await screen.findByText('["real"]')).toBeInTheDocument();
     expect(importer).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('ab-dock')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Scenarios' })).not.toBeInTheDocument();
   });
 
-  it('with --scenarios: shows the dock with the Scenario row, and runs the page on the stored choice', async () => {
+  it('with --scenarios: shows the scenario control in the top bar (no row in the A/B dock), and runs the page on the stored choice', async () => {
     settings.scenarios = true;
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     render(<App />);
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
-    expect(screen.getByTestId('ab-dock')).toBeInTheDocument();
-    expect(screen.getByText('Scenario (/items)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Scenarios' })).toBeInTheDocument();
+    expect(screen.queryByText('Scenario (/items)')).not.toBeInTheDocument();
   });
 
   it('in development: loads the scenarios without any flag', async () => {
     vi.stubEnv('MODE', 'development');
-    window.localStorage.setItem('ab.scenario.m.items', 'two-items');
+    window.localStorage.setItem('scenario.m.items', 'two-items');
     render(<App />);
     expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
+  });
+
+  it('the control of the top bar chooses the scenario, remembers it, and goes back to the real data', async () => {
+    settings.scenarios = true;
+    render(<App />);
+    expect(await screen.findByText('["real"]')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Two items/ }));
+    expect(await screen.findByText('["a","b"]')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scenario.m.items')).toBe('two-items');
+    fireEvent.click(screen.getByRole('radio', { name: /Real data/ }));
+    expect(await screen.findByText('["real"]')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scenario.m.items')).toBe('real');
   });
 });

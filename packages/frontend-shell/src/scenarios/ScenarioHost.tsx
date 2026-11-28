@@ -1,12 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { compileRoutes, REAL_SCENARIO_ID, type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
-import { useAbTest, useRegisterAbTests } from '@wadeck-app/dsl-ui';
 import { FetcherContext } from '../fetcherContext.js';
 import { fetcher as realFetcher } from '../fetcher.js';
 import { importScenarioEntry, loadScenarios, type ScenarioImporter } from './loadScenarios.js';
 import { setActiveScenarioFetcher } from './activeScenario.js';
 import { installScenarioFetch } from './scenarioFetch.js';
 import { createScenarioFetcher } from './scenarioFetcher.js';
+import { publishScenarioPanel } from './scenarioPanel.js';
 
 export interface ScenarioHostProps {
   moduleId: string;
@@ -32,8 +32,8 @@ export function pageSlug(pagePath: string): string {
   return slug === '' ? 'home' : slug;
 }
 
-// The page of a module that ships scenarios (mock backends running in the browser, see @wadeck-app/app-core-sdk/scenarios): it loads them, puts a
-// "Scenario" row in the A/B dock, and, when one is chosen, runs the page against its in-memory routes instead of the real backend. Mounted by
+// The page of a module that ships scenarios (mock backends running in the browser, see @wadeck-app/app-core-sdk/scenarios): it loads them, publishes
+// its choices to the scenario control of the top bar, and, when one is chosen, runs the page against its in-memory routes instead of the real backend. Mounted by
 // ModulePage only in development or with `--scenarios`; elsewhere the entry file is never requested.
 export function ScenarioHost({ moduleId, scenariosUrl, pagePath, importer = importScenarioEntry, children }: ScenarioHostProps): React.ReactElement {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' });
@@ -80,18 +80,48 @@ export function ScenarioHost({ moduleId, scenariosUrl, pagePath, importer = impo
   );
 }
 
+function readChoice(key: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? REAL_SCENARIO_ID;
+  } catch {
+    return REAL_SCENARIO_ID;
+  }
+}
+
+function writeChoice(key: string, id: string): void {
+  try {
+    window.localStorage.setItem(key, id);
+  } catch (err) {
+    console.warn(`[app-core] the scenario choice cannot be kept in this browser: ${String(err)}`);
+  }
+}
+
 function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId: string; pagePath: string; scenarios: readonly ScenarioDefinition[]; children: React.ReactNode }): React.ReactElement {
-  const options = useMemo(() => {
-    const entries: Record<string, { label: string; hint: string }> = { [REAL_SCENARIO_ID]: { label: 'Real data', hint: 'The page talks to the real backend, as in production.' } };
-    for (const scenario of scenarios) {
-      entries[scenario.id] = { label: scenario.label, hint: scenario.hint ?? `The page runs on the mock data of "${scenario.label}": nothing is sent to the real backend.` };
-    }
-    return entries;
-  }, [scenarios]);
-  const test = useAbTest<string>({ id: `scenario.${moduleId}.${pageSlug(pagePath)}`, label: `Scenario (${pagePath})`, initial: REAL_SCENARIO_ID, options });
-  useRegisterAbTests([test]);
+  // The choice is kept in this browser, per page; the scenario control of the top bar reads and changes it through the published panel.
+  const storageKey = `scenario.${moduleId}.${pageSlug(pagePath)}`;
+  const [chosenId, setChosenId] = useState<string>(() => readChoice(storageKey));
+  const choose = useCallback(
+    (id: string) => {
+      setChosenId(id);
+      writeChoice(storageKey, id);
+    },
+    [storageKey],
+  );
   const [round, setRound] = useState(0);
-  const chosen = scenarios.find((scenario) => scenario.id === test.value);
+  // A stored id of a scenario the module no longer has just means "real data".
+  const chosen = scenarios.find((scenario) => scenario.id === chosenId);
+  const reset = useCallback(() => setRound((n) => n + 1), []);
+  useEffect(() => {
+    publishScenarioPanel({
+      moduleId,
+      pagePath,
+      choices: scenarios.map((scenario) => ({ id: scenario.id, label: scenario.label, hint: scenario.hint ?? `The page runs on the mock data of "${scenario.label}": nothing is sent to the real backend.` })),
+      chosen: chosen === undefined ? REAL_SCENARIO_ID : chosen.id,
+      choose,
+      reset,
+    });
+    return () => publishScenarioPanel(undefined);
+  }, [moduleId, pagePath, scenarios, chosen, choose, reset]);
   // A new instance each time the scenario is picked or reset: its in-memory data starts again.
   const active = useMemo(() => {
     if (chosen === undefined) {
@@ -127,7 +157,7 @@ function ScenarioSession({ moduleId, pagePath, scenarios, children }: { moduleId
       <div role="status" className="mb-2 flex items-center gap-2 rounded border border-warning bg-surface px-3 py-1 text-xs text-content">
         <span className="font-semibold">Scenario: {chosen.label}</span>
         <span className="text-muted">mock data, nothing reaches the real backend</span>
-        <button type="button" className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-bg-secondary" onClick={() => setRound((n) => n + 1)}>
+        <button type="button" className="ml-auto rounded border border-border px-2 py-0.5 hover:bg-bg-secondary" onClick={reset}>
           Reset
         </button>
       </div>
