@@ -1,6 +1,6 @@
 import React from 'react';
 import { FlaskConical, RotateCcw, Undo2 } from 'lucide-react';
-import { ButtonAction } from '@wadeck-app/dsl-ui';
+import { ButtonAction, RadioGroup } from '@wadeck-app/dsl-ui';
 import { REAL_SCENARIO_ID } from '@wadeck-app/app-core-sdk/scenarios';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
 import { useScenariosEnabled } from './ScenariosEnabled.js';
@@ -14,14 +14,12 @@ function ScenarioChoices({ panel }: { panel: ScenarioPanel | undefined }): React
   const active = panel.chosen !== REAL_SCENARIO_ID;
   return (
     <div className="w-64 max-w-[calc(100vw-2rem)]">
-      <div role="radiogroup" aria-label="Scenario" className="max-h-[60vh] space-y-0.5 overflow-y-auto">
-        {[{ id: REAL_SCENARIO_ID, label: 'Real data', hint: 'The page talks to the real backend, as in production.' }, ...panel.choices].map((choice) => (
-          <label key={choice.id} title={`${choice.hint} (?scenario=${choice.id})`} data-scenario-id={choice.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm text-content hover:bg-bg-secondary">
-            <input type="radio" name={`scenario-${panel.moduleId}`} checked={panel.chosen === choice.id} onChange={() => panel.choose(choice.id)} />
-            <span className="truncate">{choice.label}</span>
-          </label>
-        ))}
-      </div>
+      <RadioGroup
+        label="Scenario"
+        options={[{ value: REAL_SCENARIO_ID, label: 'Real data' }, ...panel.choices.map((choice) => ({ value: choice.id, label: choice.label }))]}
+        value={panel.chosen}
+        onChange={panel.choose}
+      />
       <div className="mt-2 flex justify-end gap-2">
         <ButtonAction
           label="Restart scenario"

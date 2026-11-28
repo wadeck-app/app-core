@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PinPromptHost } from './auth/PinPromptHost.js';
-import { AbExperiments, RouterProvider, ToastProvider, useConfirmDialog } from '@wadeck-app/dsl-ui';
+import { AbExperiments, NativeControlGuard, RouterProvider, ToastProvider, useConfirmDialog } from '@wadeck-app/dsl-ui';
 import { ConfirmProvider } from '@wadeck-app/dsl-renderer';
 import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
 import { AbTestsPage } from './AbTestsPage.js';
@@ -85,6 +85,8 @@ export default function App(): React.ReactElement {
       <AbTestsSeenRecorder />
       {/* The stored dark palette, put on <html> for the whole app (the picker is next to the theme button). */}
       <PaletteApplier />
+      {/* Development guard: a native control (button, input...) with unreadable text on its background is named in the console, with the component to use. */}
+      <NativeControlGuard enabled={developing || abTests || scenarios} />
       <ScenariosEnabledContext.Provider value={scenariosOn}>
       <RouterProvider>
         <ToastProvider>
