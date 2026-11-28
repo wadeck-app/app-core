@@ -16,6 +16,17 @@ export function describeNotification(n: Notification): string {
 // ToastProvider, above every page and widget: without it each runner shows its own inline banner.
 export function ShellNotifier({ children }: { children: React.ReactNode }): React.ReactElement {
   const toast = useToast();
-  const notify = useCallback((n: Notification) => (n.kind === 'success' ? toast.success(describeNotification(n)) : toast.error(describeNotification(n))), [toast]);
+  // A failed source (`transient`) is also shown by the page, which can read it in `$ctx.$sourceErrors`: its toast leaves by itself. A failed action
+  // waits for a click, as before.
+  const notify = useCallback(
+    (n: Notification) => {
+      if (n.kind === 'success') {
+        toast.success(describeNotification(n));
+        return;
+      }
+      toast.error(describeNotification(n), n.transient === true ? { autoDismiss: true } : undefined);
+    },
+    [toast],
+  );
   return <NotifierProvider notify={notify}>{children}</NotifierProvider>;
 }
