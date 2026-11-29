@@ -601,7 +601,7 @@ function TimePickerWithContext({ node, ctx }: RegistryRenderProps) {
 }
 
 export const ActionButtonEntry: ComponentRegistryEntry = {
-	name: 'ActionButton', category: 'atomic', tags: ["button","action"],
+	name: 'ActionButton', category: 'atomic', tags: ["button","action","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ActionButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, ctx }: RegistryRenderProps) => {
@@ -702,7 +702,7 @@ export const DeleteButtonEntry: ComponentRegistryEntry = {
 }
 
 export const IconButtonEntry: ComponentRegistryEntry = {
-	name: 'IconButton', category: 'atomic', tags: ["button","icon"],
+	name: 'IconButton', category: 'atomic', tags: ["button","icon","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['IconButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, registry, ctx }: RegistryRenderProps) => {
@@ -749,7 +749,7 @@ export const RadioGroupEntry: ComponentRegistryEntry = {
 }
 
 export const RefreshButtonEntry: ComponentRegistryEntry = {
-	name: 'RefreshButton', category: 'atomic', tags: ["refresh","button"],
+	name: 'RefreshButton', category: 'atomic', tags: ["refresh","button","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['RefreshButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, ctx }: RegistryRenderProps) => {
@@ -1091,7 +1091,7 @@ export const TimeSeriesChartEntry: ComponentRegistryEntry = {
 }
 
 export const ButtonCancelEntry: ComponentRegistryEntry = {
-	name: 'ButtonCancel', category: 'atomic', tags: ["button","form-specific"],
+	name: 'ButtonCancel', category: 'atomic', tags: ["button","form-specific","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonCancelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, ctx }: RegistryRenderProps) => {
@@ -1611,7 +1611,7 @@ export const BreadcrumbEntry: ComponentRegistryEntry = {
 }
 
 export const ButtonLinkEntry: ComponentRegistryEntry = {
-	name: 'ButtonLink', category: 'atomic', tags: ["link","navigation","button"],
+	name: 'ButtonLink', category: 'atomic', tags: ["link","navigation","button","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonLinkNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, registry, ctx }: RegistryRenderProps) => {
@@ -1760,7 +1760,7 @@ export const DialogEntry: ComponentRegistryEntry = {
 }
 
 export const DialogButtonEntry: ComponentRegistryEntry = {
-	name: 'DialogButton', category: 'atomic', tags: ["button","dialog-action"],
+	name: 'DialogButton', category: 'atomic', tags: ["button","dialog-action","action-bar-item"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DialogButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, ctx }: RegistryRenderProps) => {
@@ -2190,7 +2190,7 @@ FormMessagesEntry.requiresContext = ["FormContext"];
 TimePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","disabled","is12Hour","minuteStep","onOpenChange","open","placeholder"] : [];
 UnsavedBadgeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["hasChanges"] : [];
 UnsavedBadgeEntry.requiresContext = ["FormContext"];
-ActionBarEntry.allowedChildren = {"items":["button"]};
+ActionBarEntry.allowedChildren = {"items":["action-bar-item"]};
 ActionBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 ActionBarEntry.providesContext = ["ButtonContext"];
 CardEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
@@ -2232,7 +2232,7 @@ TreeViewEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["defaultExpan
 ConfirmDialogEntry.allowedChildren = {"message":["content"]};
 ConfirmDialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["confirmLabel","confirmVariant","message","onConfirm","onOpenChange","open","title"] : [];
 ContextMenuEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","items","onOpenChange","open","side","trigger"] : [];
-DialogEntry.allowedChildren = {"titleContent":["atomic","composite"],"trigger":["button"],"items":["atomic","composite","disposition"],"actions":["button"]};
+DialogEntry.allowedChildren = {"titleContent":["atomic","composite"],"trigger":["button"],"items":["atomic","composite","disposition"],"actions":["action-bar-item"]};
 DialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","items","onOpenChange","open","size","title","titleContent","trigger"] : [];
 DialogEntry.providesContext = ["DialogCloseContext"];
 DialogButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","body","closesDialog","disabled","disabledReason","label","onAction","params","variant"] : [];
