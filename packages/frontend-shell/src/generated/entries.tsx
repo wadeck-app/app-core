@@ -11,6 +11,7 @@ import { CheckboxGroup } from '@wadeck-app/dsl-ui/dist/components/controls/Check
 import { ChipButton } from '@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js'
 import { ColorPicker } from '@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js'
 import { CompactSelect } from '@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js'
+import { CopyButton } from '@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js'
 import { DeleteButton } from '@wadeck-app/dsl-ui/dist/components/controls/DeleteButton.js'
 import { IconButton } from '@wadeck-app/dsl-ui/dist/components/controls/IconButton.js'
 import { LiveToggle } from '@wadeck-app/dsl-ui/dist/components/controls/LiveToggle.js'
@@ -613,13 +614,14 @@ export const ActionButtonEntry: ComponentRegistryEntry = {
 		const iconOnly = coerceProp(resolveExpressionValue(node['iconOnly'], ctx), 'ActionButton.iconOnly', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['iconOnly']
 		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ActionButton.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['variant']
 		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ActionButton.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['size']
+		const sizeOverrideReason = coerceProp(resolveExpressionValue(node['sizeOverrideReason'], ctx), 'ActionButton.sizeOverrideReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['sizeOverrideReason']
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'ActionButton.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['ariaLabel']
 		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ActionButton.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['disabled']
 		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ActionButton.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['disabledReason']
 		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'ActionButton.onAction', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['onAction']
 		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'ActionButton.actionPending', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['actionPending']
 		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'ActionButton.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ActionButton.js').ActionButtonProps['loadingStyle']
-		return <ActionButton action={action} label={label} params={params} body={body} icon={icon} iconOnly={iconOnly} variant={variant} size={size} ariaLabel={ariaLabel} disabled={disabled} disabledReason={disabledReason} onAction={onAction} actionPending={actionPending} loadingStyle={loadingStyle} />
+		return <ActionButton action={action} label={label} params={params} body={body} icon={icon} iconOnly={iconOnly} variant={variant} size={size} sizeOverrideReason={sizeOverrideReason} ariaLabel={ariaLabel} disabled={disabled} disabledReason={disabledReason} onAction={onAction} actionPending={actionPending} loadingStyle={loadingStyle} />
 	},
 }
 
@@ -632,6 +634,7 @@ export const ButtonActionEntry: ComponentRegistryEntry = {
 		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ButtonAction.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['variant']
 		const icon = node['icon'] as unknown[] | undefined
 		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ButtonAction.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['size']
+		const sizeOverrideReason = coerceProp(resolveExpressionValue(node['sizeOverrideReason'], ctx), 'ButtonAction.sizeOverrideReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['sizeOverrideReason']
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'ButtonAction.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['ariaLabel']
 		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'ButtonAction.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['onClick']
 		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ButtonAction.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['disabled']
@@ -643,7 +646,7 @@ export const ButtonActionEntry: ComponentRegistryEntry = {
 		const ariaControls = coerceProp(resolveExpressionValue(node['ariaControls'], ctx), 'ButtonAction.ariaControls', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['ariaControls']
 		const underline = coerceProp(resolveExpressionValue(node['underline'], ctx), 'ButtonAction.underline', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['underline']
 		const autoFocus = coerceProp(resolveExpressionValue(node['autoFocus'], ctx), 'ButtonAction.autoFocus', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['autoFocus']
-		return <ButtonAction label={label} variant={variant} icon={icon ? renderChildren(icon, registry, ctx) : null} size={size} ariaLabel={ariaLabel} onClick={onClick} disabled={disabled} disabledReason={disabledReason} loading={loading} type={type} form={form} ariaExpanded={ariaExpanded} ariaControls={ariaControls} underline={underline} autoFocus={autoFocus} />
+		return <ButtonAction label={label} variant={variant} icon={icon ? renderChildren(icon, registry, ctx) : null} size={size} sizeOverrideReason={sizeOverrideReason} ariaLabel={ariaLabel} onClick={onClick} disabled={disabled} disabledReason={disabledReason} loading={loading} type={type} form={form} ariaExpanded={ariaExpanded} ariaControls={ariaControls} underline={underline} autoFocus={autoFocus} />
 	},
 }
 
@@ -690,6 +693,20 @@ export const CompactSelectEntry: ComponentRegistryEntry = {
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CompactSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: (props: RegistryRenderProps) => <CompactSelectWithContext {...props} />,
+}
+
+export const CopyButtonEntry: ComponentRegistryEntry = {
+	name: 'CopyButton', category: 'atomic', tags: ["button","copy","clipboard"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CopyButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'CopyButton.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js').CopyButtonProps['text']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'CopyButton.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js').CopyButtonProps['label']
+		const copiedLabel = coerceProp(resolveExpressionValue(node['copiedLabel'], ctx), 'CopyButton.copiedLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js').CopyButtonProps['copiedLabel']
+		const resetAfterMs = coerceProp(resolveExpressionValue(node['resetAfterMs'], ctx), 'CopyButton.resetAfterMs', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js').CopyButtonProps['resetAfterMs']
+		const failureLabel = coerceProp(resolveExpressionValue(node['failureLabel'], ctx), 'CopyButton.failureLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js').CopyButtonProps['failureLabel']
+		return <CopyButton text={text} label={label} copiedLabel={copiedLabel} resetAfterMs={resetAfterMs} failureLabel={failureLabel} />
+	},
 }
 
 export const DeleteButtonEntry: ComponentRegistryEntry = {
@@ -914,7 +931,8 @@ export const MarkdownEntry: ComponentRegistryEntry = {
 		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Markdown.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['maxHeight']
 		const collapsed = coerceProp(resolveExpressionValue(node['collapsed'], ctx), 'Markdown.collapsed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['collapsed']
 		const allowImages = coerceProp(resolveExpressionValue(node['allowImages'], ctx), 'Markdown.allowImages', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['allowImages']
-		return <Markdown text={text} maxHeight={maxHeight} collapsed={collapsed} allowImages={allowImages} />
+		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'Markdown.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['maxChars']
+		return <Markdown text={text} maxHeight={maxHeight} collapsed={collapsed} allowImages={allowImages} maxChars={maxChars} />
 	},
 }
 
@@ -2013,6 +2031,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	ChipButtonEntry,
 	ColorPickerEntry,
 	CompactSelectEntry,
+	CopyButtonEntry,
 	DeleteButtonEntry,
 	IconButtonEntry,
 	LiveToggleEntry,
@@ -2113,13 +2132,14 @@ export const allEntries: ComponentRegistryEntry[] = [
 
 // ─── Auto-detected metadata (allowedChildren, providesContext, requiresContext) ─
 // Generated from @slot JSDoc tags and createContext/useContext calls in component sources.
-ActionButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","ariaLabel","body","disabled","disabledReason","icon","iconOnly","label","loadingStyle","onAction","params","size","variant"] : [];
-ButtonActionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaExpanded","ariaLabel","autoFocus","disabled","disabledReason","form","icon","label","loading","onClick","size","type","underline","variant"] : [];
+ActionButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","ariaLabel","body","disabled","disabledReason","icon","iconOnly","label","loadingStyle","onAction","params","size","sizeOverrideReason","variant"] : [];
+ButtonActionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaExpanded","ariaLabel","autoFocus","disabled","disabledReason","form","icon","label","loading","onClick","size","sizeOverrideReason","type","underline","variant"] : [];
 CheckboxGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options","orientation"] : [];
 ChipButtonEntry.allowedChildren = {"items":["atomic"]};
 ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","color","disabled","disabledReason","emphasis","items","onClick","shape","title"] : [];
 ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options"] : [];
 CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
+CopyButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copiedLabel","failureLabel","label","resetAfterMs","text"] : [];
 DeleteButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 IconButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-label","icon","size","tooltip"] : [];
 LiveToggleEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["live","onChange","urlParam"] : [];
@@ -2142,7 +2162,7 @@ DateTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["dateStyle","
 FetchSpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["loading"] : [];
 FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["field","maxHeight","row"] : [];
-MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","collapsed","maxHeight","text"] : [];
+MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","collapsed","maxChars","maxHeight","text"] : [];
 NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","showLessLabel","showMoreLabel","variant"] : [];
 PageHeaderEntry.allowedChildren = {"headerActions":["button","action"]};
 PageHeaderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["headerActions","icon","placement","size","subtitle","title"] : [];
