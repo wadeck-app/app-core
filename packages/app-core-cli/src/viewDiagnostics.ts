@@ -8,6 +8,8 @@ import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' }
 // this CLI serves) and the host contexts that shell provides (`providedContexts` of its build-info.json).
 export interface ViewCheckContext {
   providedContexts: string[];
+  // The dsl-ui version of that shell (`dslUi` of its build-info.json): a module built with a newer one is refused (see dslVersion.ts).
+  dslUi?: string;
 }
 
 export interface ViewProblem {
@@ -29,11 +31,14 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
   if (file === undefined) {
     throw new Error(`The build-info.json of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the views cannot be checked against the host contexts it provides. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }
-  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown };
+  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown };
   if (!Array.isArray(info.providedContexts) || !info.providedContexts.every((name) => typeof name === 'string')) {
     throw new Error(`${file} has no "providedContexts" list (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
-  return { providedContexts: info.providedContexts };
+  if (typeof info.dslUi !== 'string') {
+    throw new Error(`${file} has no "dslUi" version (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
+  }
+  return { providedContexts: info.providedContexts, dslUi: info.dslUi };
 }
 
 // Findings of the DSL compiler for one parsed view that stop a module from shipping: every error, and the two warnings that mean a context

@@ -10,6 +10,7 @@ import { tabContributionsOf } from '@wadeck-app/app-core-server/manifest';
 import { OUTPUT_DIR } from './outputDir.js';
 import { findProvider, type Links } from './providers.js';
 import { validateSourceManifestFile } from './validate.js';
+import { checkDslUiVersion } from './dslVersion.js';
 import { loadViewCheckContext, viewProblems, type ViewCheckContext } from './viewDiagnostics.js';
 
 export { OUTPUT_DIR };
@@ -608,7 +609,10 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   checkRoot(moduleDir, issues);
   const scanned = await checkSrc(moduleDir, issues);
   const manifestWarnings: string[] = [];
-  const manifest = checkManifest(moduleDir, issues, manifestWarnings, options.viewCheck ?? loadViewCheckContext());
+  const viewCheck = options.viewCheck ?? loadViewCheckContext();
+  const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck);
+  // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.
+  issues.push(...checkDslUiVersion(moduleDir, viewCheck.dslUi));
   checkPublishing(moduleDir, issues);
   let warnings: string[] = manifestWarnings;
   if (manifest !== undefined) {
