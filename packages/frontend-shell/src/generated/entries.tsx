@@ -31,6 +31,7 @@ import { DateText } from '@wadeck-app/dsl-ui/dist/components/display/DateText.js
 import { FetchSpinner } from '@wadeck-app/dsl-ui/dist/components/display/FetchSpinner.js'
 import { FigureRow } from '@wadeck-app/dsl-ui/dist/components/display/FigureRow.js'
 import { JsonViewer } from '@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js'
+import { LogPane } from '@wadeck-app/dsl-ui/dist/components/display/LogPane.js'
 const MarkdownLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').then(m => ({ default: m.Markdown })))
 const Markdown = (props: React.ComponentProps<typeof MarkdownLazy>) => <LazyBoundary><MarkdownLazy {...props} /></LazyBoundary>
 import { Notice } from '@wadeck-app/dsl-ui/dist/components/display/Notice.js'
@@ -42,10 +43,12 @@ import { SparklineView } from '@wadeck-app/dsl-ui/dist/components/display/Sparkl
 import { Spinner } from '@wadeck-app/dsl-ui/dist/components/display/Spinner.js'
 import { Tag } from '@wadeck-app/dsl-ui/dist/components/display/Tag.js'
 import { Text } from '@wadeck-app/dsl-ui/dist/components/display/Text.js'
+import { ThresholdValue } from '@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js'
 const TimeBrushLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').then(m => ({ default: m.TimeBrush })))
 const TimeBrush = (props: React.ComponentProps<typeof TimeBrushLazy>) => <LazyBoundary><TimeBrushLazy {...props} /></LazyBoundary>
 const TimeSeriesChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').then(m => ({ default: m.TimeSeriesChart })))
 const TimeSeriesChart = (props: React.ComponentProps<typeof TimeSeriesChartLazy>) => <LazyBoundary><TimeSeriesChartLazy {...props} /></LazyBoundary>
+import { VerticalTimeline } from '@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js'
 import { ButtonCancel } from '@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js'
 import { ButtonSave } from '@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js'
 import { ButtonSubmit } from '@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js'
@@ -922,6 +925,29 @@ export const JsonViewerEntry: ComponentRegistryEntry = {
 	},
 }
 
+export const LogPaneEntry: ComponentRegistryEntry = {
+	name: 'LogPane', category: 'composite', tags: ["log","console","lines","follow","search","tail"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['LogPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const lines = coerceProp(resolveExpressionValue(node['lines'], ctx), 'LogPane.lines', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['lines']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'LogPane.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLabel']
+		const ariaLive = coerceProp(resolveExpressionValue(node['ariaLive'], ctx), 'LogPane.ariaLive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLive']
+		const follow = coerceProp(resolveExpressionValue(node['follow'], ctx), 'LogPane.follow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['follow']
+		const defaultFollow = coerceProp(resolveExpressionValue(node['defaultFollow'], ctx), 'LogPane.defaultFollow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['defaultFollow']
+		const onFollowChange = coerceProp(resolveExpressionValue(node['onFollowChange'], ctx), 'LogPane.onFollowChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onFollowChange']
+		const search = coerceProp(resolveExpressionValue(node['search'], ctx), 'LogPane.search', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['search']
+		const searchMode = coerceProp(resolveExpressionValue(node['searchMode'], ctx), 'LogPane.searchMode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['searchMode']
+		const fillHeight = coerceProp(resolveExpressionValue(node['fillHeight'], ctx), 'LogPane.fillHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillHeight']
+		const fillOffset = coerceProp(resolveExpressionValue(node['fillOffset'], ctx), 'LogPane.fillOffset', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillOffset']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'LogPane.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['height']
+		const scrollToLine = coerceProp(resolveExpressionValue(node['scrollToLine'], ctx), 'LogPane.scrollToLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['scrollToLine']
+		const stripAnsi = coerceProp(resolveExpressionValue(node['stripAnsi'], ctx), 'LogPane.stripAnsi', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['stripAnsi']
+		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'LogPane.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['maxLines']
+		return <LogPane lines={lines} ariaLabel={ariaLabel} ariaLive={ariaLive} follow={follow} defaultFollow={defaultFollow} onFollowChange={onFollowChange} search={search} searchMode={searchMode} fillHeight={fillHeight} fillOffset={fillOffset} height={height} scrollToLine={scrollToLine} stripAnsi={stripAnsi} maxLines={maxLines} />
+	},
+}
+
 export const MarkdownEntry: ComponentRegistryEntry = {
 	name: 'Markdown', category: 'atomic', tags: ["markdown","text"],
 	nodeSchema: null as never,
@@ -945,7 +971,8 @@ export const NoticeEntry: ComponentRegistryEntry = {
 		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Notice.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['variant']
 		const showMoreLabel = coerceProp(resolveExpressionValue(node['showMoreLabel'], ctx), 'Notice.showMoreLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['showMoreLabel']
 		const showLessLabel = coerceProp(resolveExpressionValue(node['showLessLabel'], ctx), 'Notice.showLessLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['showLessLabel']
-		return <Notice label={label} variant={variant} showMoreLabel={showMoreLabel} showLessLabel={showLessLabel} />
+		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'Notice.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['maxLines']
+		return <Notice label={label} variant={variant} showMoreLabel={showMoreLabel} showLessLabel={showLessLabel} maxLines={maxLines} />
 	},
 }
 
@@ -1055,6 +1082,21 @@ export const TextEntry: ComponentRegistryEntry = {
 	},
 }
 
+export const ThresholdValueEntry: ComponentRegistryEntry = {
+	name: 'ThresholdValue', category: 'atomic', tags: ["threshold","value","limit","exceeded","warning","figure"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ThresholdValueNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'ThresholdValue.value', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['value']
+		const format = coerceProp(resolveExpressionValue(node['format'], ctx), 'ThresholdValue.format', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['format']
+		const limit = coerceProp(resolveExpressionValue(node['limit'], ctx), 'ThresholdValue.limit', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['limit']
+		const exceeded = coerceProp(resolveExpressionValue(node['exceeded'], ctx), 'ThresholdValue.exceeded', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['exceeded']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ThresholdValue.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['label']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'ThresholdValue.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['title']
+		return <ThresholdValue value={value} format={format} limit={limit} exceeded={exceeded} label={label} title={title} />
+	},
+}
+
 export const TimeBrushEntry: ComponentRegistryEntry = {
 	name: 'TimeBrush', category: 'composite', tags: ["chart","timeseries","brush"],
 	nodeSchema: null as never,
@@ -1105,6 +1147,19 @@ export const TimeSeriesChartEntry: ComponentRegistryEntry = {
 		const yRightIncludeZero = coerceProp(resolveExpressionValue(node['yRightIncludeZero'], ctx), 'TimeSeriesChart.yRightIncludeZero', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightIncludeZero']
 		const yRightAxisWidth = coerceProp(resolveExpressionValue(node['yRightAxisWidth'], ctx), 'TimeSeriesChart.yRightAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightAxisWidth']
 		return <TimeSeriesChart data={data} xKey={xKey} domain={domain} initialWindow={initialWindow} series={series} bands={bands} rangeAreas={rangeAreas} legendItems={legendItems} gapDashAfterDays={gapDashAfterDays} syncGroup={syncGroup} title={title} height={height} yUnit={yUnit} yFormat={yFormat} yDecimals={yDecimals} yIncludeZero={yIncludeZero} yAxisWidth={yAxisWidth} marginRight={marginRight} emptyMessage={emptyMessage} xFormat={xFormat} yRightFormat={yRightFormat} yRightUnit={yRightUnit} yRightDecimals={yRightDecimals} yRightIncludeZero={yRightIncludeZero} yRightAxisWidth={yRightAxisWidth} />
+	},
+}
+
+export const VerticalTimelineEntry: ComponentRegistryEntry = {
+	name: 'VerticalTimeline', category: 'atomic', tags: ["timeline","steps","progress"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['VerticalTimelineNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const steps = coerceProp(resolveExpressionValue(node['steps'], ctx), 'VerticalTimeline.steps', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['steps']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'VerticalTimeline.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['ariaLabel']
+		const statusLabels = coerceProp(resolveExpressionValue(node['statusLabels'], ctx), 'VerticalTimeline.statusLabels', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['statusLabels']
+		const infoLabel = coerceProp(resolveExpressionValue(node['infoLabel'], ctx), 'VerticalTimeline.infoLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['infoLabel']
+		return <VerticalTimeline steps={steps} ariaLabel={ariaLabel} statusLabels={statusLabels} infoLabel={infoLabel} />
 	},
 }
 
@@ -2050,6 +2105,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	FetchSpinnerEntry,
 	FigureRowEntry,
 	JsonViewerEntry,
+	LogPaneEntry,
 	MarkdownEntry,
 	NoticeEntry,
 	PageHeaderEntry,
@@ -2060,8 +2116,10 @@ export const allEntries: ComponentRegistryEntry[] = [
 	SpinnerEntry,
 	TagEntry,
 	TextEntry,
+	ThresholdValueEntry,
 	TimeBrushEntry,
 	TimeSeriesChartEntry,
+	VerticalTimelineEntry,
 	ButtonCancelEntry,
 	ButtonSaveEntry,
 	ButtonSubmitEntry,
@@ -2162,8 +2220,9 @@ DateTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["dateStyle","
 FetchSpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["loading"] : [];
 FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["field","maxHeight","row"] : [];
+LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","ariaLive","defaultFollow","fillHeight","fillOffset","follow","height","lines","maxLines","onFollowChange","scrollToLine","search","searchMode","stripAnsi"] : [];
 MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","collapsed","maxChars","maxHeight","text"] : [];
-NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","showLessLabel","showMoreLabel","variant"] : [];
+NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","maxLines","showLessLabel","showMoreLabel","variant"] : [];
 PageHeaderEntry.allowedChildren = {"headerActions":["button","action"]};
 PageHeaderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["headerActions","icon","placement","size","subtitle","title"] : [];
 PageHeaderEntry.requiresContextWhen = [{"context":"HeaderActionsContext","prop":"placement","value":"trail"}];
@@ -2174,9 +2233,11 @@ SparklineViewEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLab
 SpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","size"] : [];
 TagEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["color","label","onRemove"] : [];
 TextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["mono","size","text","tone"] : [];
+ThresholdValueEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["exceeded","format","label","limit","title","value"] : [];
 TimeBrushEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["data","domain","height","initialWindow","kind","marginRight","syncGroup","valueKey","xKey","yAxisWidth"] : [];
 TimeSeriesChartEntry.itemKeys = {"series":{"keys":["key","name","color","width","dots","pointColorKey","detailKey","gapDash","legend","kind","fromKey","decimals","showValue","axis"]},"bands":{"keys":["from","to","color","opacity","label"]},"rangeAreas":{"keys":["lowKey","highKey","name","color","opacity","legend"]},"legendItems":{"keys":["label","color"]}};
 TimeSeriesChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bands","data","domain","emptyMessage","gapDashAfterDays","height","initialWindow","legendItems","marginRight","rangeAreas","series","syncGroup","title","xFormat","xKey","yAxisWidth","yDecimals","yFormat","yIncludeZero","yRightAxisWidth","yRightDecimals","yRightFormat","yRightIncludeZero","yRightUnit","yUnit"] : [];
+VerticalTimelineEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","infoLabel","statusLabels","steps"] : [];
 ButtonCancelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","label","onCancel"] : [];
 ButtonSaveEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabledReason","hasChanges","isPending","label","loadingStyle","onClick"] : [];
 ButtonSaveEntry.requiresContext = ["FormContext"];
