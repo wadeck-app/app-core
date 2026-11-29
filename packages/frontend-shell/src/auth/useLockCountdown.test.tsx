@@ -18,4 +18,13 @@ describe('useLockCountdown', () => {
     expect(result.current.remaining).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('shows exactly the wait it was given, even when the clock moves between its two readings', () => {
+    let clock = 1_000_000;
+    // Every reading of the clock is one millisecond later than the previous one.
+    vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1));
+    const { result } = renderHook(() => useLockCountdown());
+    act(() => result.current.lock(42));
+    expect(result.current.remaining).toBe(42);
+  });
 });

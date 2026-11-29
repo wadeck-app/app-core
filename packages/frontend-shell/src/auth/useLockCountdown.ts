@@ -25,8 +25,10 @@ export function useLockCountdown(): { locked: boolean; remaining: number; lock: 
     locked: lockedUntil > 0 && remaining > 0,
     remaining,
     lock: (seconds) => {
-      setNow(Date.now());
-      setLockedUntil(Date.now() + seconds * 1000);
+      // One reading of the clock for both: two readings a millisecond apart showed 43 s for a 42 s wait.
+      const start = Date.now();
+      setNow(start);
+      setLockedUntil(start + seconds * 1000);
     },
     clear: () => setLockedUntil(0),
   };
