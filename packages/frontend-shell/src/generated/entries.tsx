@@ -947,22 +947,31 @@ export const LogPaneEntry: ComponentRegistryEntry = {
 	name: 'LogPane', category: 'composite', tags: ["log","console","lines","follow","search","tail"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['LogPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
 		const lines = coerceProp(resolveExpressionValue(node['lines'], ctx), 'LogPane.lines', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['lines']
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'LogPane.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLabel']
 		const ariaLive = coerceProp(resolveExpressionValue(node['ariaLive'], ctx), 'LogPane.ariaLive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLive']
 		const follow = coerceProp(resolveExpressionValue(node['follow'], ctx), 'LogPane.follow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['follow']
 		const defaultFollow = coerceProp(resolveExpressionValue(node['defaultFollow'], ctx), 'LogPane.defaultFollow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['defaultFollow']
 		const onFollowChange = coerceProp(resolveExpressionValue(node['onFollowChange'], ctx), 'LogPane.onFollowChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onFollowChange']
+		const showFollowToggle = coerceProp(resolveExpressionValue(node['showFollowToggle'], ctx), 'LogPane.showFollowToggle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['showFollowToggle']
 		const search = coerceProp(resolveExpressionValue(node['search'], ctx), 'LogPane.search', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['search']
 		const searchMode = coerceProp(resolveExpressionValue(node['searchMode'], ctx), 'LogPane.searchMode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['searchMode']
+		const query = coerceProp(resolveExpressionValue(node['query'], ctx), 'LogPane.query', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['query']
+		const onQueryChange = coerceProp(resolveExpressionValue(node['onQueryChange'], ctx), 'LogPane.onQueryChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onQueryChange']
+		const onMatchCountChange = coerceProp(resolveExpressionValue(node['onMatchCountChange'], ctx), 'LogPane.onMatchCountChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onMatchCountChange']
+		const activeMatch = coerceProp(resolveExpressionValue(node['activeMatch'], ctx), 'LogPane.activeMatch', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['activeMatch']
+		const onActiveMatchChange = coerceProp(resolveExpressionValue(node['onActiveMatchChange'], ctx), 'LogPane.onActiveMatchChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onActiveMatchChange']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'LogPane.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['variant']
+		const textClassName = coerceProp(resolveExpressionValue(node['textClassName'], ctx), 'LogPane.textClassName', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['textClassName']
 		const fillHeight = coerceProp(resolveExpressionValue(node['fillHeight'], ctx), 'LogPane.fillHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillHeight']
 		const fillOffset = coerceProp(resolveExpressionValue(node['fillOffset'], ctx), 'LogPane.fillOffset', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillOffset']
 		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'LogPane.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['height']
+		const emptyText = node['emptyText'] as unknown[] | undefined
 		const scrollToLine = coerceProp(resolveExpressionValue(node['scrollToLine'], ctx), 'LogPane.scrollToLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['scrollToLine']
 		const stripAnsi = coerceProp(resolveExpressionValue(node['stripAnsi'], ctx), 'LogPane.stripAnsi', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['stripAnsi']
 		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'LogPane.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['maxLines']
-		return <LogPane lines={lines} ariaLabel={ariaLabel} ariaLive={ariaLive} follow={follow} defaultFollow={defaultFollow} onFollowChange={onFollowChange} search={search} searchMode={searchMode} fillHeight={fillHeight} fillOffset={fillOffset} height={height} scrollToLine={scrollToLine} stripAnsi={stripAnsi} maxLines={maxLines} />
+		return <LogPane lines={lines} ariaLabel={ariaLabel} ariaLive={ariaLive} follow={follow} defaultFollow={defaultFollow} onFollowChange={onFollowChange} showFollowToggle={showFollowToggle} search={search} searchMode={searchMode} query={query} onQueryChange={onQueryChange} onMatchCountChange={onMatchCountChange} activeMatch={activeMatch} onActiveMatchChange={onActiveMatchChange} variant={variant} textClassName={textClassName} fillHeight={fillHeight} fillOffset={fillOffset} height={height} emptyText={emptyText ? renderChildren(emptyText, registry, ctx) : null} scrollToLine={scrollToLine} stripAnsi={stripAnsi} maxLines={maxLines} />
 	},
 }
 
@@ -2265,7 +2274,7 @@ DateTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["dateStyle","
 FetchSpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["loading"] : [];
 FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["field","maxHeight","row"] : [];
-LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","ariaLive","defaultFollow","fillHeight","fillOffset","follow","height","lines","maxLines","onFollowChange","scrollToLine","search","searchMode","stripAnsi"] : [];
+LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","ariaLabel","ariaLive","defaultFollow","emptyText","fillHeight","fillOffset","follow","height","lines","maxLines","onActiveMatchChange","onFollowChange","onMatchCountChange","onQueryChange","query","scrollToLine","search","searchMode","showFollowToggle","stripAnsi","textClassName","variant"] : [];
 MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","collapsed","maxChars","maxHeight","text"] : [];
 NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","maxLines","showLessLabel","showMoreLabel","variant"] : [];
 PageHeaderEntry.allowedChildren = {"headerActions":["button","action"]};
