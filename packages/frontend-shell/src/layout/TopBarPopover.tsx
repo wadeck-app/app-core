@@ -16,7 +16,7 @@ export interface TopBarPopoverProps {
 export function TopBarPopover({ icon, label, title = label, children }: TopBarPopoverProps): React.ReactElement {
   const [open, setOpen] = useState(false);
   return (
-    <Popover side="bottom" align="end" open={open} onOpenChange={setOpen} trigger={<IconButton icon={icon} aria-label={label} title={open ? '' : title} variant="ghost" size="icon-sm" />}>
+    <Popover side="bottom" align="end" open={open} onOpenChange={setOpen} ariaLabel={label} trigger={<IconButton icon={icon} aria-label={label} title={open ? '' : title} variant="ghost" size="icon-sm" />}>
       {children}
     </Popover>
   );

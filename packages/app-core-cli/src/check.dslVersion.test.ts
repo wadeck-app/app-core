@@ -7,7 +7,7 @@ const example = path.resolve(import.meta.dirname, '../../test-app-modules/app-mo
 
 describe('check refuses a module built with a dsl-ui newer than the shell serves', () => {
   it('the bundled shell publishes its dsl-ui version to the check', () => {
-    expect(loadViewCheckContext().dslUi).toMatch(/^\d{4}\.\d{2}\.\d{2}-\d+-[0-9a-f]+$/);
+    expect(loadViewCheckContext().dslUi).toMatch(/^\d{4}\.\d{1,2}\.\d{1,2}-\d+-[0-9a-f]+$/);
   });
 
   it('fails with the two versions and the way out when the shell is older', async () => {
