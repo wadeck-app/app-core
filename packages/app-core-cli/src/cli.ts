@@ -24,7 +24,7 @@ import { startTray } from './tray/trayCommand.js';
 import { readTrayBuildInfo } from './tray/buildInfo.js';
 import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help.js';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
-import { spawn } from 'node:child_process';
+import { startNextServe } from './restartSpawn.js';
 import { runPin } from './pin.js';
 import { readHidden } from './hiddenPrompt.js';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
@@ -324,9 +324,16 @@ async function main(): Promise<void> {
       // Starts a new serve once this one is down: the tray's Restart, and the end of "Update to vX and restart".
       const restart = createRestartOnce({
         run: async () => {
+          // So the job log shows that a restart was asked (the tray's Restart, "Restart now" of the shell, the end of an update).
+          console.log('app-core-cli serve: restart requested; stopping this server, the next one logs to logs/restart.log of the CLI config dir');
           await (tray?.ok ? tray.companion.stop() : Promise.resolve());
           await stop();
-          spawn(process.execPath, [bundlePath, 'serve', ...args], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+          // The new serve writes to <cli config dir>/logs/restart.log: this process exits right after, and a restarted serve that dies
+          // (port still bound, exception at start) would otherwise leave no trace.
+          const next = startNextServe({ execPath: process.execPath, bundlePath, args, logFile: join(configDir, 'logs', 'restart.log') });
+          if (next.logProblem !== undefined) {
+            console.warn(`app-core-cli serve: ${next.logProblem}`);
+          }
         },
         report: (message) => console.error(message),
         exit: () => process.exit(0),

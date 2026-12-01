@@ -85,6 +85,7 @@ Every `app-core-cli` invocation, including `serve`, schedules the background sel
   Never `restart-needed`; `canRestart` is always false.
 - The top bar shows the state (hidden when up to date) and polls every 5 minutes and on window focus.
 - `POST /api/app-update/restart` needs the PIN (same rules as a `sensitive` module route, `pin.md`), answers 202, then runs the tray's Restart. The shell waits for the server to answer with the installed version and reloads. 409 `restart-unavailable` when the server is not started by `serve`.
+- A restart (the tray's Restart, "Restart now" of the shell, the end of an update) stops this server, starts a new detached `serve` and exits 0. The new one writes what it prints to `<CLI config dir>/logs/restart.log` (the CLI config dir is `APP_CORE_CLI_CONFIG_DIR`, else `~/.config/app-core-cli`), and the old one prints `restart requested` first: a restarted serve that dies (port still bound, exception at start) leaves a trace. If the log cannot be opened the restart goes on and says why on stderr. The new serve is not a child of a supervisor that started the old one (an orchestrator job): it is not supervised.
 
 ### An update is refused unless the new server runs
 
