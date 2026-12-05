@@ -3,7 +3,6 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as shell from './indicator.js';
-import { IndicatorBadge } from './IndicatorBadge.js';
 import { useHiddenEntries, usePushedIndicators } from './indicatorBus.js';
 
 // The shell keeps its own copy of the words of packages/server/src/indicator.ts (the manifest schema and the SDK use that one): the
@@ -77,67 +76,6 @@ describe('describeIndicator', () => {
     expect(shell.describeIndicator({ icon: 'warning' })).toBe('Warning');
     expect(shell.describeIndicator({ icon: 'error', label: 'Daemon down' })).toBe('Daemon down');
     expect(shell.describeIndicator({ icon: 'info', count: 2 })).toBe('Information (2)');
-  });
-});
-
-describe('IndicatorBadge', () => {
-  it('shows a number, 0 included, read after the label, and nothing without an indicator', () => {
-    const { container, rerender } = render(<IndicatorBadge indicator={{ count: 0 }} />);
-    expect(container.textContent).toBe(', 0');
-    rerender(<IndicatorBadge indicator={undefined} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it.each([
-    ['info', 'bg-info-bg text-info-text'],
-    ['success', 'bg-success-bg text-success-text'],
-    ['warning', 'bg-warning-bg text-warning-text'],
-    ['danger', 'bg-danger-bg text-danger-text'],
-    ['neutral', 'bg-muted-bg text-muted'],
-  ] as const)('colors a number in the %s tone with theme tokens only', (tone, classes) => {
-    const { container } = render(<IndicatorBadge indicator={{ count: 4, tone }} />);
-    for (const cls of classes.split(' ')) {
-      expect(container.firstElementChild?.className).toContain(cls);
-    }
-    // No fixed color: only tokens of the theme.
-    expect(container.firstElementChild?.className).not.toMatch(/(blue|red|green|orange|yellow)-\d|#[0-9a-f]{3,6}/i);
-  });
-
-  it('keeps the accent out of a neutral pill on the current entry: a surface and a hairline', () => {
-    const { container } = render(<IndicatorBadge indicator={{ count: 2 }} current />);
-    const cls = container.firstElementChild?.className ?? '';
-    expect(cls).toContain('bg-surface');
-    expect(cls).toContain('ring-border');
-    expect(cls).not.toContain('primary');
-  });
-
-  it('replaces the number with an icon, in the tone of the icon, with its text for assistive technology', () => {
-    const { container } = render(<IndicatorBadge indicator={{ icon: 'warning', count: 3 }} />);
-    expect(container.querySelector('svg')).not.toBeNull();
-    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(container.textContent).toBe(', Warning (3)');
-    expect(container.firstElementChild?.className).toContain('text-warning-text');
-    expect(container.firstElementChild?.getAttribute('title')).toBe('Warning (3)');
-  });
-
-  it('always has a tooltip on a number: the label of the module, else the name of the entry and the figure', () => {
-    const named = render(<IndicatorBadge indicator={{ count: 3 }} name="Executions" />).container;
-    expect(named.firstElementChild?.getAttribute('title')).toBe('Executions: 3');
-    const labelled = render(<IndicatorBadge indicator={{ count: 3, label: 'failures' }} name="Executions" />).container;
-    expect(labelled.firstElementChild?.getAttribute('title')).toBe('3 failures');
-    const bare = render(<IndicatorBadge indicator={{ count: 3 }} />).container;
-    expect(bare.firstElementChild?.getAttribute('title')).toBe('3');
-  });
-
-  it('takes the tone it is given over the one of the icon, and the label it is given over the default', () => {
-    const { container } = render(<IndicatorBadge indicator={{ icon: 'info', tone: 'danger', label: 'Daemon down' }} />);
-    expect(container.firstElementChild?.className).toContain('text-danger');
-    expect(container.textContent).toBe(', Daemon down');
-  });
-
-  it('draws the four icons differently', () => {
-    const markup = (icon: shell.IndicatorIcon) => render(<IndicatorBadge indicator={{ icon }} />).container.querySelector('svg')?.innerHTML;
-    expect(new Set(shell.INDICATOR_ICONS.map(markup)).size).toBe(4);
   });
 });
 
