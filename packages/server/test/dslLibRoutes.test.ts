@@ -193,6 +193,41 @@ describe('dsl-lib: serving, validation and lifecycle', () => {
     expect(state.failed.find((f) => f.id === 'm1')).toBeDefined();
   });
 
+  it('a refused update whose shell is too old is recorded as "shared", says the previous version still runs, and loads by itself once the shell catches up', async () => {
+    await start({ ...BUILD_INFO, dslUi: '2026.11.6-306-aaaaaaaa' });
+    await register('m1', manifestPath);
+    writeModule(moduleDir, { version: '2.0.0', shared: { '@wadeck-app/dsl-ui': '>=2026.11.6-307-0' } });
+    expect((await register('m1', manifestPath, '/api/modules/update')).statusCode).toBe(422);
+
+    const refused = await modules();
+    const failure = refused.failed.find((f) => f.id === 'm1') as { id: string; cause?: string; stillRunning?: string } | undefined;
+    expect(failure?.cause).toBe('shared');
+    // The version that keeps serving the users, so the shell can say "refused" instead of "failed".
+    expect(failure?.stillRunning).toBe('1.0.0');
+    expect(refused.modules.find((m) => m.id === 'm1')).toBeDefined();
+
+    // Nothing changed: asking again does not retry (and does not repeat the failure).
+    expect((await modules()).failed.find((f) => f.id === 'm1')).toBeDefined();
+
+    // The frontend is rebuilt on a newer dsl while the server keeps running: the next look at the modules retries the refused build.
+    fs.writeFileSync(path.join(root, 'public', 'build-info.json'), JSON.stringify({ ...BUILD_INFO, dslUi: '2026.11.6-318-209d72bc', builtAt: 'later' }));
+    const caughtUp = await modules();
+    expect(caughtUp.failed.find((f) => f.id === 'm1')).toBeUndefined();
+    expect((caughtUp.modules.find((m) => m.id === 'm1') as { version?: string } | undefined)?.version).toBe('2.0.0');
+  });
+
+  it('does not retry a refused update after a rebuild of the shell that still does not satisfy it', async () => {
+    await start({ ...BUILD_INFO, dslUi: '2026.11.6-306-aaaaaaaa' });
+    await register('m1', manifestPath);
+    writeModule(moduleDir, { version: '2.0.0', shared: { '@wadeck-app/dsl-ui': '>=2026.11.6-400-0' } });
+    await register('m1', manifestPath, '/api/modules/update');
+    fs.writeFileSync(path.join(root, 'public', 'build-info.json'), JSON.stringify({ ...BUILD_INFO, dslUi: '2026.11.6-318-209d72bc', builtAt: 'later' }));
+    const state = await modules();
+    const failure = state.failed.find((f) => f.id === 'm1');
+    expect(failure?.error).toContain('provides 2026.11.6-318-209d72bc');
+    expect((state.modules.find((m) => m.id === 'm1') as { version?: string } | undefined)?.version).toBe('1.0.0');
+  });
+
   it('says where the shell version comes from: the file and when the shell was built', async () => {
     await start({ ...BUILD_INFO, builtAt: '2026-10-18T12:44:33.900Z', commit: '430ffa0e' });
     const res = await register('m2', writeModule(path.join(root, 'bad'), { id: 'm2', shared: { react: '^18' } }));

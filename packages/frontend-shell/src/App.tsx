@@ -61,6 +61,9 @@ export default function App(): React.ReactElement {
   const scenariosOn = scenarios || developing;
   const modules = data?.modules ?? NO_MODULES;
   const failedModules = data?.failed ?? [];
+  // A refused update is not a module that is down: its previous version still serves the users (`stillRunning`, set by the server).
+  const refusedUpdates = failedModules.filter((f) => f.stillRunning !== undefined);
+  const downModules = failedModules.filter((f) => f.stillRunning === undefined);
   const libStatuses = useModuleLibs(modules);
   // The question of an action's `confirm` is asked in a dialog of dsl-ui (it follows the theme), not by the browser's native confirm.
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
@@ -102,14 +105,26 @@ export default function App(): React.ReactElement {
                   Failed to load modules: {String(error)}
                 </p>
               ) : null}
-              {failedModules.length > 0 ? (
+              {downModules.length > 0 ? (
                 <div role="alert" className="px-4 py-3 text-danger">
                   <p>Modules that failed to load (fix them, re-register, or unregister):</p>
                   <ul className="list-disc pl-6">
-                    {failedModules.map((f) => (
+                    {downModules.map((f) => (
                       <li key={f.id}>
                         <strong>{f.id}</strong>: {f.error}
-                        {modules.some((m) => m.id === f.id) ? ' The previous version is still running.' : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {refusedUpdates.length > 0 ? (
+                <div role="status" className="px-4 py-3 text-warning">
+                  <p>A newer build was refused, the previous version keeps running:</p>
+                  <ul className="list-disc pl-6">
+                    {refusedUpdates.map((f) => (
+                      <li key={f.id}>
+                        <strong>{f.id}</strong> {f.stillRunning}: {f.error}{' '}
+                        {f.cause === 'shared' || f.cause === 'requirement' ? 'It is tried again by itself when this changes.' : 'Fix it and register it again.'}
                       </li>
                     ))}
                   </ul>

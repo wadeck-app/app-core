@@ -683,6 +683,7 @@ Never format a date yourself: the shell has one formatter, set by the user (cale
 - `value` is a `Date`, epoch milliseconds or ISO 8601 text. An empty `value` shows nothing; any other text that is not a date is shown as it came and reported once in the console.
 - Chart axes: `weekdays('narrow')` gives seven names starting at the user's first day of the week; `intl(options)` is an `Intl.DateTimeFormat` with the user's language, time zone and hour cycle. Do not call `Intl` with an undefined language: that is the browser's, not the user's.
 - `dsl-ui` is a shared singleton, so your bundle and the shell see the same formatter. `dslLib.shared` must ask `@wadeck-app/dsl-ui` at `2026.10.26-290` or later to use these.
+- A new build whose `dslLib.shared` the served shell does not satisfy is refused. Registered for the first time it is simply not registered (422, `shared-version-mismatch`). As an update, the previous version keeps running and `GET /api/modules` lists the refusal under `failed` with `cause: "shared"` and `stillRunning: "<version>"`; the shell shows it as "A newer build was refused, the previous version keeps running", not as a module that failed to load. It is tried again by itself, at the next `GET /api/modules`, once the shell's `build-info.json` changed (the shell was updated). Any other refusal (`cause: "error"`) waits for a new registration.
 
 ### Providers and dependents
 

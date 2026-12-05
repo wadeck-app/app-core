@@ -16,7 +16,7 @@ import {
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
 import { resolveHookTimeoutMs, runWithTimeout } from './hookTimeout.js';
 import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest.js';
-import { checkSharedRanges, resolveDslLib, resolveScenarios, type DslLibUrls, type SharedVersions } from './dslLib.js';
+import { checkSharedRanges, resolveDslLib, resolveScenarios, SharedVersionError, type DslLibUrls, type SharedVersions } from './dslLib.js';
 import { resolveView, resolveRawYaml } from './viewResolver.js';
 import type { RegistryEntry } from './registry.js';
 import { ModuleRouteRegistry } from './moduleRoutes.js';
@@ -122,8 +122,10 @@ function writeWarning(message: string): void {
 }
 
 // requirement: a module it requires is missing, failed, or does not fit; retried automatically when that changes.
+// shared: the module's dslLib.shared asks a version of a shared package (dsl-ui...) the served shell does not provide; retried automatically
+// when the shell's build-info.json changes (the shell was updated), see recoverShared.
 // error: anything else (invalid manifest, setup or migrate threw, ...); only a new registration retries it.
-export type FailureCause = 'requirement' | 'error';
+export type FailureCause = 'requirement' | 'shared' | 'error';
 
 export interface FailedModule {
   id: string;
@@ -167,6 +169,8 @@ function lossMessage(providerId: string, loss: ProviderLoss): string {
 export class ModuleManager {
   private loaded = new Map<string, LoadedModule>();
   private failed = new Map<string, FailedModule>();
+  // What the shell served when each 'shared' failure was recorded: a failure is retried when this is no longer what the shell serves.
+  private sharedAtFailure = new Map<string, unknown>();
   private readonly hookTimeoutMs: number;
   // Per-module chain: loads, unloads and forgets of one id never interleave across their awaits. Locks are only
   // ever taken provider first, then the modules that require it, so they cannot deadlock (a require cycle between
@@ -275,10 +279,36 @@ export class ModuleManager {
       return loaded;
     } catch (err) {
       const requirement = err instanceof ModuleRequirementError;
-      this.recordFailure(entry, getErrorMessage(err), requirement ? 'requirement' : 'error');
+      const shared = err instanceof SharedVersionError;
+      this.recordFailure(entry, getErrorMessage(err), requirement ? 'requirement' : shared ? 'shared' : 'error');
+      if (shared) {
+        this.sharedAtFailure.set(entry.id, this.options.sharedSource?.());
+      }
       report.failure = progress.applied ? 'failed' : requirement ? 'requirement' : 'rejected';
       throw err;
     }
+  }
+
+  // Retries the modules refused because the shell's shared packages were too old, once the shell serves something else (its build-info.json
+  // changed: the frontend was rebuilt or updated). Cheap when nothing changed (one comparison per failure). Returns the ids that loaded.
+  async recoverShared(): Promise<string[]> {
+    const recovered: string[] = [];
+    if (this.shuttingDown || this.options.sharedSource === undefined) {
+      return recovered;
+    }
+    const now = this.options.sharedSource();
+    for (const failure of [...this.failed.values()]) {
+      if (failure.cause !== 'shared' || this.sharedAtFailure.get(failure.id) === now) {
+        continue;
+      }
+      try {
+        await this.loadFromEntry({ id: failure.id, source: { type: 'file', path: failure.source } });
+        recovered.push(failure.id);
+      } catch {
+        // Still refused (or failed otherwise): attempt() recorded the new reason and what the shell serves now.
+      }
+    }
+    return recovered;
   }
 
   // For a module that is known not to load without trying (e.g. a require cycle found at startup).

@@ -73,8 +73,10 @@ export interface FailedModuleSummary {
   source: string;
   error: string;
   failedAt: string;
-  // "requirement" is retried automatically by the server, "error" is not.
+  // "requirement" and "shared" (the shell is too old for the module) are retried automatically by the server, "error" is not.
   cause?: string;
+  // Set when a newer build was refused while this version keeps running: the module is not down, its update is.
+  stillRunning?: string;
 }
 
 export interface ModulesResponse {

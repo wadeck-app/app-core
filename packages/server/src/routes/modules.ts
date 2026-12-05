@@ -163,8 +163,10 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
   // Internal inspection endpoint for tests/dashboard -- lists currently loaded
   // modules and their resolved views (views are DSL data, not code), plus the modules
   // whose registration exists but failed to load, with the reason and its kind (`cause`:
-  // "requirement" is retried automatically, "error" is not).
+  // "requirement" and "shared" are retried automatically, "error" is not; `stillRunning` is the version still served when a newer build was refused).
   server.get('/api/modules', { onSend: etagHook }, async (_req, reply) => {
+    // A build refused because the shell was too old is tried again by itself once the shell serves another version.
+    await manager.recoverShared();
     const modules = manager.list().map((m) => {
       // The contributions to optional providers that are not used right now, with the reason (see ModuleManager.optionalOutcome).
       const { inactive, warnings } = manager.optionalOutcome(m);
@@ -185,7 +187,12 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
         ...(m.manifest.title === undefined ? {} : { title: m.manifest.title }),
       };
     });
-    return reply.code(200).send({ modules, failed: manager.listFailed() });
+    // `stillRunning`: the version that keeps serving when a newer build was refused, so the shell can say "refused" and not "failed".
+    const failed = manager.listFailed().map((f) => {
+      const running = modules.find((m) => m.id === f.id);
+      return running === undefined ? f : { ...f, stillRunning: running.version };
+    });
+    return reply.code(200).send({ modules, failed });
   });
 }
 
