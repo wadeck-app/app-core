@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
+import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { describe, expect, it } from 'vitest';
 import { WidgetFrame } from './WidgetFrame.js';
 
 const renderFrame = (label: string | undefined, bare = false) =>
   render(
-    <WidgetFrame moduleTitle="Orchestrator" label={label} bare={bare} handle={<span>grip</span>} toolbar={<button>tools</button>}>
+    <WidgetFrame moduleTitle="Orchestrator" label={label} bare={bare} handle={<span>grip</span>} toolbar={<ButtonAction label="tools" />}>
       <p>body</p>
     </WidgetFrame>,
   );

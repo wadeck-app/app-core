@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { HeaderActions } from '@wadeck-app/dsl-ui';
+import { HeaderActions, SearchBar } from '@wadeck-app/dsl-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
 import type { LoadedModuleSummary } from '../types.js';
@@ -24,7 +24,7 @@ function renderAt(withHeader: boolean) {
                   <HeaderActions>
                     <h1>Sessions</h1>
                     <span>22 sessions</span>
-                    <input aria-label="Search" />
+                    <SearchBar ariaLabel="Search" value="" onChange={() => undefined} />
                   </HeaderActions>
                 ) : null}
               </AppLayout>

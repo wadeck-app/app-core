@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
+import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { useFetcher } from '../fetcherContext.js';
 import { ScenarioHost } from './ScenarioHost.js';
 import { useScenarioPanel } from './scenarioPanel.js';
@@ -12,9 +13,7 @@ function PanelProbe(): React.ReactElement {
   return (
     <div>
       <p data-testid="chosen">{panel?.chosen ?? 'none'}</p>
-      <button type="button" onClick={panel?.reset}>
-        restart
-      </button>
+      <ButtonAction label="restart" onClick={panel?.reset} />
     </div>
   );
 }

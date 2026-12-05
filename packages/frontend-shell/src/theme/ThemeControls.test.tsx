@@ -54,11 +54,11 @@ describe('ThemeControls', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Theme' }));
     const group = screen.getByRole('radiogroup', { name: 'Dark palette' });
-    expect(within(group).getByRole('radio', { name: /Default/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(group).getByRole('radio', { name: /Default/ })).toBeChecked();
     fireEvent.click(within(group).getByRole('radio', { name: /Warm/ }));
     expect(document.documentElement.getAttribute('data-palette')).toBe('warm');
     expect(localStorage.getItem(paletteStorageKey('dark'))).toBe('warm');
-    expect(within(screen.getByRole('radiogroup', { name: 'Dark palette' })).getByRole('radio', { name: /Warm/ })).toHaveAttribute('aria-checked', 'true');
+    expect(within(screen.getByRole('radiogroup', { name: 'Dark palette' })).getByRole('radio', { name: /Warm/ })).toBeChecked();
     expect(document.documentElement.hasAttribute('data-palette-light')).toBe(false);
   });
 

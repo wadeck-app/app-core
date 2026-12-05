@@ -1,6 +1,6 @@
 import React from 'react';
 import { Eye, RefreshCw, Undo2 } from 'lucide-react';
-import { RelativeDate } from '@wadeck-app/dsl-ui';
+import { ButtonAction, ChipButton, CompactSelect, RelativeDate } from '@wadeck-app/dsl-ui';
 import type { RefreshInterval } from './useDashboardState.js';
 
 export interface ModuleFilterOption {
@@ -26,10 +26,12 @@ export interface DashboardBarProps {
   onInterval: (interval: RefreshInterval) => void;
 }
 
-const BUTTON =
-  'inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2 py-1 text-xs text-content transition-colors hover:bg-bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
-const SEGMENT = 'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
-const segmentClass = (active: boolean): string => `${SEGMENT} ${active ? 'bg-primary-light font-medium text-primary' : 'text-content hover:bg-bg-secondary'}`;
+const INTERVAL_OPTIONS = [
+  { value: 'off', label: 'Off' },
+  { value: '30s', label: '30 s' },
+  { value: '1m', label: '1 min' },
+  { value: '5m', label: '5 min' },
+];
 
 // The strip above the widgets, which stays at the top of the page while the widgets scroll under it: the module filter
 // (one connected control, each module with the number of its widgets), when the data is from, an automatic refresh and a
@@ -40,50 +42,28 @@ export function DashboardBar(props: DashboardBarProps): React.ReactElement {
   return (
     <div role="toolbar" aria-label="Dashboard controls" className="sticky top-[var(--app-shell-bar-height,0px)] z-10 -mx-2 mb-4 flex flex-wrap items-center gap-2 bg-bg px-2 py-2">
       {modules.length > 1 ? (
-        <div role="group" aria-label="Show widgets of" className="inline-flex divide-x divide-border overflow-hidden rounded-md border border-border bg-surface">
-          <button type="button" aria-pressed={filter === undefined} className={segmentClass(filter === undefined)} onClick={() => onFilter(undefined)}>
+        <div role="group" aria-label="Show widgets of" className="flex flex-wrap items-center gap-1.5">
+          <ChipButton active={filter === undefined} onClick={() => onFilter(undefined)}>
             All
-          </button>
+          </ChipButton>
           {modules.map((m) => (
-            <button key={m.id} type="button" aria-pressed={filter === m.id} className={segmentClass(filter === m.id)} onClick={() => onFilter(filter === m.id ? undefined : m.id)}>
+            <ChipButton key={m.id} active={filter === m.id} onClick={() => onFilter(filter === m.id ? undefined : m.id)}>
               {`${m.title} (${m.count})`}
-            </button>
+            </ChipButton>
           ))}
         </div>
       ) : null}
       <div className="ml-auto flex flex-wrap items-center gap-2">
-        {layoutCustomized ? (
-          <button type="button" className={BUTTON} onClick={onResetLayout}>
-            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset layout
-          </button>
-        ) : null}
-        {hiddenCount > 0 ? (
-          <button type="button" className={BUTTON} onClick={onRestore}>
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            {`Show ${hiddenCount} hidden`}
-          </button>
-        ) : null}
+        {layoutCustomized ? <ButtonAction label="Reset layout" variant="secondary" size="xs" icon={<Undo2 className="h-3.5 w-3.5" aria-hidden="true" />} onClick={onResetLayout} /> : null}
+        {hiddenCount > 0 ? <ButtonAction label={`Show ${hiddenCount} hidden`} variant="secondary" size="xs" icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />} onClick={onRestore} /> : null}
         <span className="text-xs text-muted">
           Updated <RelativeDate date={refreshedAt} live tooltip />
         </span>
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="flex items-center gap-1.5 text-xs text-muted">
           Auto-refresh
-          <select
-            className="rounded border border-border bg-surface px-1.5 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            value={interval}
-            onChange={(e) => onInterval(e.target.value as RefreshInterval)}
-          >
-            <option value="off">Off</option>
-            <option value="30s">30 s</option>
-            <option value="1m">1 min</option>
-            <option value="5m">5 min</option>
-          </select>
-        </label>
-        <button type="button" className={BUTTON} onClick={onRefresh}>
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Refresh
-        </button>
+          <CompactSelect size="sm" ariaLabel="Auto-refresh" value={interval} options={INTERVAL_OPTIONS} onChange={(value) => onInterval(value as RefreshInterval)} />
+        </span>
+        <ButtonAction label="Refresh" variant="secondary" size="xs" icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />} onClick={onRefresh} />
       </div>
     </div>
   );

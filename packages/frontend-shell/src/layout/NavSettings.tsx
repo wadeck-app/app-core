@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, SlidersHorizontal, Undo2 } from 'lucide-react';
-import { Dialog, IconButton } from '@wadeck-app/dsl-ui';
+import { ButtonAction, Dialog, IconButton } from '@wadeck-app/dsl-ui';
 import { Logo } from './Logo.js';
 import { moveId } from './useTabOrder.js';
 import type { NavModule } from './navModel.js';
@@ -52,15 +52,15 @@ export function NavSettings({ modules, hidden, customized, onSave, onToggleHidde
           })}
         </ol>
         <div className="mt-3 flex justify-end">
-          <button
-            type="button"
+          <ButtonAction
+            label="Reset to default"
+            variant="secondary"
+            size="xs"
+            icon={<Undo2 className="h-3.5 w-3.5" aria-hidden="true" />}
             disabled={!customized}
+            disabledReason="Already in the default order"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2 py-1 text-xs text-content transition-colors hover:bg-bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset to default
-          </button>
+          />
         </div>
       </Dialog>
     </>

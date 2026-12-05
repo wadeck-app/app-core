@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { CalendarClock, Undo2 } from 'lucide-react';
-import { AUTO_LOCALE, DEFAULT_DATE_SETTINGS, LOCAL_TIME_ZONE, createDateFormatter, type DateSettings } from '@wadeck-app/dsl-ui';
+import { ButtonAction, AUTO_LOCALE, DEFAULT_DATE_SETTINGS, LOCAL_TIME_ZONE, createDateFormatter, type DateSettings } from '@wadeck-app/dsl-ui';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
 import { useDateSettingsControl } from './DateFormatContext.js';
 
@@ -126,15 +126,15 @@ export function DateSettingsButton(): React.ReactElement {
         </div>
         <Preview settings={settings} />
         <div className="mt-3 flex justify-end">
-          <button
-            type="button"
+          <ButtonAction
+            label={`Default settings (${DEFAULT_DATE_SETTINGS.locale}, local time)`}
+            variant="secondary"
+            size="xs"
+            icon={<Undo2 className="h-3.5 w-3.5" aria-hidden="true" />}
             disabled={!customized}
+            disabledReason="Already on the default settings"
             onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-2 py-1 text-xs text-content transition-colors hover:bg-bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Default settings ({DEFAULT_DATE_SETTINGS.locale}, local time)
-          </button>
+          />
         </div>
       </div>
     </TopBarPopover>

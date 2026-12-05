@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { useConfirm } from '@wadeck-app/dsl-renderer';
+import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
 
@@ -11,9 +12,7 @@ vi.mock('./ModuleView.js', () => ({
   ModuleView: () => {
     const confirm = useConfirm();
     return (
-      <button type="button" onClick={() => void Promise.resolve(confirm('Delete the thing?')).then((answer) => answers.push(answer))}>
-        ask
-      </button>
+      <ButtonAction label="ask" onClick={() => void Promise.resolve(confirm('Delete the thing?')).then((answer) => answers.push(answer))} />
     );
   },
 }));

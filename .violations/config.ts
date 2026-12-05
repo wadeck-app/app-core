@@ -1,7 +1,7 @@
 import type { ViolationsConfig } from '@wadeck-app/violations-rules'
 
 export default {
-  projectTags: ['ts'],
+  projectTags: ['ts', 'react'],
   globalExclude: [
     'node_modules/**',
     'dist/**',
