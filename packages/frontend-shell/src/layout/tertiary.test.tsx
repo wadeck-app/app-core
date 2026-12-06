@@ -152,11 +152,11 @@ describe('the tabs of the third level', () => {
     expect(figures).toEqual(['5', '0', undefined]);
   });
 
-  it('say "current" the way the rest of the navigation does (rail): a grey fill, an accent bar under the tab, only on the current one', () => {
+  it('say "current" the way the rest of the navigation does (rail): the surface one level deeper than the row, an accent bar under the tab, only on the current one', () => {
     inRouter(<TertiaryTabs nav={nav()} label="Tabs" />);
     const [alpha, beta] = within(screen.getByRole('navigation', { name: 'Tabs' })).getAllByRole('link');
     expect(beta!.className).toContain('shadow-[inset_0_-3px_0_0_var(--color-primary)]');
-    expect(beta!.className).toContain('bg-muted-bg');
+    expect(beta!.className).toContain('bg-surface-deeper');
     expect(alpha!.className).not.toContain('shadow-[inset');
   });
 

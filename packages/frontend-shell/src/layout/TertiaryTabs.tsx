@@ -21,7 +21,7 @@ export function TertiaryTabs({ nav, label }: { nav: TertiaryNav; label: string }
             key={item.id}
             to={item.href}
             aria-current={current ? 'page' : undefined}
-            className={`flex items-center px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${current ? 'bg-muted-bg font-medium text-content shadow-[inset_0_-3px_0_0_var(--color-primary)]' : 'text-muted hover:bg-muted-bg hover:text-content'}`}
+            className={`flex items-center px-3 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${current ? 'bg-surface-deeper font-medium text-content shadow-[inset_0_-3px_0_0_var(--color-primary)]' : 'text-muted hover:bg-surface-deeper hover:text-content'}`}
           >
             {item.label}
             <ItemBadge item={{ id: item.id, label: item.label, badge: item.indicator }} current={current} className="ml-1.5" />
