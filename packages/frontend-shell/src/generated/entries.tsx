@@ -89,6 +89,7 @@ import { Section } from '@wadeck-app/dsl-ui/dist/components/layout/Section.js'
 import { SplitLayout } from '@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js'
 import { SplitPane } from '@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js'
 import { StatTile } from '@wadeck-app/dsl-ui/dist/components/layout/StatTile.js'
+import { SurfaceLevel } from '@wadeck-app/dsl-ui/dist/components/layout/SurfaceLevel.js'
 import { TableRowActions } from '@wadeck-app/dsl-ui/dist/components/layout/TableRowActions.js'
 import { ThemeScope } from '@wadeck-app/dsl-ui/dist/components/layout/ThemeScope.js'
 import { VerticalStack } from '@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js'
@@ -1665,6 +1666,21 @@ export const StatTileEntry: ComponentRegistryEntry = {
 	},
 }
 
+export const SurfaceLevelEntry: ComponentRegistryEntry = {
+	name: 'SurfaceLevel', category: 'disposition', tags: ["surface","depth","level","container"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SurfaceLevelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'SurfaceLevel.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SurfaceLevel.js').SurfaceLevelProps['level']
+		return (
+			<SurfaceLevel level={level}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</SurfaceLevel>
+		)
+	},
+}
+
 export const TableRowActionsEntry: ComponentRegistryEntry = {
 	name: 'TableRowActions', category: 'disposition', tags: ["table-row-actions","row","actions"],
 	nodeSchema: null as never,
@@ -2217,6 +2233,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	SplitLayoutEntry,
 	SplitPaneEntry,
 	StatTileEntry,
+	SurfaceLevelEntry,
 	TableRowActionsEntry,
 	ThemeScopeEntry,
 	VerticalStackEntry,
@@ -2358,6 +2375,7 @@ SplitLayoutEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["gap","mai
 SplitPaneEntry.allowedChildren = {"list":["atomic","composite","disposition"],"detail":["atomic","composite","disposition"]};
 SplitPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["defaultShare","detail","detailLabel","detailOpen","list","listLabel","maxShare","separatorLabel","storageKey"] : [];
 StatTileEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["compact","external","fill","href","icon","label","loading","nowrap","trend","value"] : [];
+SurfaceLevelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","level"] : [];
 TableRowActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 TableRowActionsEntry.providesContext = ["ButtonContext"];
 ThemeScopeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","surface","theme","tokens"] : [];
