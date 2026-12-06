@@ -28,7 +28,8 @@ export function compareDslVersions(a: string, b: string): number | undefined {
 }
 
 // The version of @wadeck-app/dsl-ui a module builds with: the first node_modules copy found from its folder upwards (a monorepo hoists it).
-export function installedDslUiVersion(moduleDir: string): { version: string; file: string } | undefined {
+// `linked`: the copy is a workspace link to the source of dsl-ui (its real folder is not under a node_modules), whose version is a placeholder.
+export function installedDslUiVersion(moduleDir: string): { version: string; file: string; linked: boolean } | undefined {
   let dir = moduleDir;
   for (;;) {
     const file = path.join(dir, 'node_modules', '@wadeck-app', 'dsl-ui', 'package.json');
@@ -37,7 +38,8 @@ export function installedDslUiVersion(moduleDir: string): { version: string; fil
       if (typeof version !== 'string') {
         throw new Error(`${file} has no "version": reinstall @wadeck-app/dsl-ui.`);
       }
-      return { version, file };
+      const realFolder = fs.realpathSync(path.dirname(file));
+      return { version, file, linked: !realFolder.split(path.sep).includes('node_modules') };
     }
     const parent = path.dirname(dir);
     if (parent === dir) {
@@ -56,32 +58,41 @@ export interface DslVersionIssue {
 // A module's components take dsl-ui from the shell at run time (a shared singleton): a hook or component the module's dsl-ui has and the
 // shell's has not is "is not a function" on the user's page. The build of the module cannot know what it uses, but it can refuse a dsl-ui
 // newer than the one the shell serves. A module without dsl-ui among its dependencies has nothing to compare.
-export function checkDslUiVersion(moduleDir: string, shellDslUi: string | undefined): DslVersionIssue[] {
+// A dsl-ui linked from its source (a workspace of the dsl repo, version "0.1.0") has no build number to compare: the comparison is skipped
+// and said in `warnings`, it does not stop the module.
+export function checkDslUiVersion(moduleDir: string, shellDslUi: string | undefined): { issues: DslVersionIssue[]; warnings: string[] } {
+  const none = { issues: [], warnings: [] };
   if (shellDslUi === undefined) {
-    return [];
+    return none;
   }
   const installed = installedDslUiVersion(moduleDir);
   if (installed === undefined) {
-    return [];
+    return none;
+  }
+  if (installed.linked && parseDslVersion(installed.version) === undefined) {
+    return {
+      issues: [],
+      warnings: [`the dsl-ui of the module is linked from its source (${installed.file}, version "${installed.version}"): it is not compared with the one of the shell (${shellDslUi}), so a component or hook newer than the shell's would only fail at run time`],
+    };
   }
   const order = compareDslVersions(installed.version, shellDslUi);
   if (order === undefined) {
-    return [
+    return { warnings: [], issues: [
       {
         file: 'package.json',
         problem: `cannot compare the dsl-ui of the module (${installed.version}) with the one of the shell (${shellDslUi}): one of them is not a dsl-ui version like 2026.11.29-436-a4a82ca6`,
         fix: 'Install a published @wadeck-app/dsl-ui and update app-core-cli ("app-core-cli update").',
       },
-    ];
+    ] };
   }
   if (order <= 0) {
-    return [];
+    return none;
   }
-  return [
+  return { warnings: [], issues: [
     {
       file: 'package.json',
       problem: `@wadeck-app/dsl-ui ${installed.version} is newer than the one the shell serves (${shellDslUi}): the components of your module run on the shell's copy, so a component or hook added after ${shellDslUi} makes the page fail at run time ("... is not a function", "Unknown component type")`,
       fix: `Update the shell first ("app-core-cli update", the shell follows the dsl-ui releases), or install @wadeck-app/dsl-ui@${shellDslUi} in the module until it does.`,
     },
-  ];
+  ] };
 }

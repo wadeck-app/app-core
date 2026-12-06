@@ -612,7 +612,9 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   const viewCheck = options.viewCheck ?? loadViewCheckContext();
   const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck);
   // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.
-  issues.push(...checkDslUiVersion(moduleDir, viewCheck.dslUi));
+  const dslUi = checkDslUiVersion(moduleDir, viewCheck.dslUi);
+  issues.push(...dslUi.issues);
+  manifestWarnings.push(...dslUi.warnings);
   checkPublishing(moduleDir, issues);
   let warnings: string[] = manifestWarnings;
   if (manifest !== undefined) {
