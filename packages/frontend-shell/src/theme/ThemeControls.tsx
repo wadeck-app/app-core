@@ -1,14 +1,16 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { RadioGroup, useTheme } from '@wadeck-app/dsl-ui';
+import { RadioGroup, Slider, useTheme } from '@wadeck-app/dsl-ui';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
 import { PaletteList } from './PaletteList.js';
+import { MAX_SURFACE_DEPTH, useSurfaceDepth } from './surfaceDepth.js';
 
 // The theme control of the top bar: one button (the icon of the mode that is on); its popover holds the mode (light/dark) and the
 // palettes of that mode.
 export function ThemeControls(): React.ReactElement {
   const { theme, setTheme } = useTheme();
   const dark = theme === 'dark';
+  const [depth, setDepth] = useSurfaceDepth();
   return (
     <TopBarPopover icon={dark ? <Moon size={14} /> : <Sun size={14} />} label="Theme">
       <div className="min-w-60 text-sm">
@@ -26,6 +28,9 @@ export function ThemeControls(): React.ReactElement {
         </div>
         <h3 className="mb-1 px-2 font-semibold text-content">{dark ? 'Dark palette' : 'Light palette'}</h3>
         <PaletteList mode={dark ? 'dark' : 'light'} />
+        <div className="mt-3 px-2">
+          <Slider label="Surface depth (%)" min={0} max={MAX_SURFACE_DEPTH} step={1} value={depth} onChange={setDepth} showValue />
+        </div>
       </div>
     </TopBarPopover>
   );

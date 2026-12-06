@@ -8,6 +8,7 @@ import { AbTestsPage } from './AbTestsPage.js';
 import { ModulesPage } from './ModulesPage.js';
 import { AbTestsSeenRecorder } from './abTestsSeen.js';
 import { PaletteApplier } from './theme/PaletteApplier.js';
+import { SurfaceDepthApplier } from './theme/SurfaceDepthApplier.js';
 import { Dashboard } from './Dashboard.js';
 import { ModuleIndex } from './ModuleIndex.js';
 import { ModulePage } from './ModulePage.js';
@@ -88,6 +89,7 @@ export default function App(): React.ReactElement {
       <AbTestsSeenRecorder />
       {/* The stored dark palette, put on <html> for the whole app (the picker is next to the theme button). */}
       <PaletteApplier />
+      <SurfaceDepthApplier />
       {/* Development guard: a native control (button, input...) with unreadable text on its background is named in the console, with the component to use. */}
       <NativeControlGuard enabled={developing || abTests || scenarios} />
       <ScenariosEnabledContext.Provider value={scenariosOn}>

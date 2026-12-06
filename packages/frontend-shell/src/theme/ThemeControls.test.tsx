@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { paletteStorageKey } from './palettes.js';
+import { SurfaceDepthApplier } from './SurfaceDepthApplier.js';
+import { SURFACE_DEPTH_KEY } from './surfaceDepth.js';
 import { ThemeControls } from './ThemeControls.js';
 
 beforeEach(() => {
@@ -70,5 +72,23 @@ describe('ThemeControls', () => {
     expect(document.documentElement.getAttribute('data-palette-light')).toBe('paper');
     expect(localStorage.getItem(paletteStorageKey('light'))).toBe('paper');
     expect(localStorage.getItem(paletteStorageKey('dark'))).toBe('night');
+  });
+
+  it('lets the user choose the depth of the surface levels: kept in this browser and applied to the whole page as --surface-step', () => {
+    render(
+      <MemoryRouter>
+        <SurfaceDepthApplier />
+        <ThemeControls />
+      </MemoryRouter>,
+    );
+    expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('8%');
+    fireEvent.click(screen.getByRole('button', { name: 'Theme' }));
+    const slider = screen.getByRole('slider', { name: /Surface depth/ });
+    expect(slider).toHaveAttribute('aria-valuemax', '10');
+    for (let i = 0; i < 3; i += 1) {
+      fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+    }
+    expect(localStorage.getItem(SURFACE_DEPTH_KEY)).toBe('5');
+    expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('5%');
   });
 });

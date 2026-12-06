@@ -148,7 +148,7 @@ function AppLayoutBody({ modules, navModules, failed = [], standalone, children 
       {/* Decided: the trail sticks under the top bar, with the tabs of the third level under it when there are some: one block, because
           two sticky bars would stick at the same place and hide each other. */}
       {crumbs.length > 0 || tabsOn || collapsible ? (
-        <div className={`sticky top-shell-bar z-10 border-b border-border bg-bg ${tabsOn ? '' : 'pb-2'}`}>
+        <div data-surface-level="1" className={`sticky top-shell-bar z-10 border-b border-border ${tabsOn ? '' : 'pb-2'}`}>
           {/* The row that names the page: the button of the collapsible menu (when the page has one), the trail, and what the page puts in its
               header slot (HeaderActions), laid out by the A/B test "Header row". The button stays where it is whether the menu is shown or hidden:
               it is the only way back when the menu is hidden, even on a page with no trail. The row is in the sticky block, so the header stays
