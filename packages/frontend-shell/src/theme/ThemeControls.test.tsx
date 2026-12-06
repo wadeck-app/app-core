@@ -84,11 +84,20 @@ describe('ThemeControls', () => {
     expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('8%');
     fireEvent.click(screen.getByRole('button', { name: 'Theme' }));
     const slider = screen.getByRole('slider', { name: /Surface depth/ });
-    expect(slider).toHaveAttribute('aria-valuemax', '10');
+    expect(slider).toHaveAttribute('aria-valuemax', '24');
+    expect(slider).toHaveAttribute('aria-valuemin', '0');
     for (let i = 0; i < 3; i += 1) {
       fireEvent.keyDown(slider, { key: 'ArrowLeft' });
     }
-    expect(localStorage.getItem(SURFACE_DEPTH_KEY)).toBe('5');
-    expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('5%');
+    // One key press is one increment of 2: 8 -> 2.
+    expect(localStorage.getItem(SURFACE_DEPTH_KEY)).toBe('2');
+    expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('2%');
+    expect(screen.queryByText(/4.5:1/)).toBeNull();
+    for (let i = 0; i < 9; i += 1) {
+      fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    }
+    // 2 + 18 = 20: past what dsl-ui keeps readable, said in the popover, and applied as chosen.
+    expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('20%');
+    expect(screen.getByText(/Above 10%.*4.5:1/)).toBeInTheDocument();
   });
 });

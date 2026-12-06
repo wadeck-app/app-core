@@ -10,17 +10,19 @@ describe('surface depth (the user setting of the Theme popup)', () => {
     expect(readSurfaceDepth()).toBe(8);
   });
 
-  it('keeps a stored whole number from 0 to 10', () => {
+  it('keeps a stored whole number from 0 to 24', () => {
     writeSurfaceDepth(0);
     expect(readSurfaceDepth()).toBe(0);
     writeSurfaceDepth(6);
     expect(localStorage.getItem(SURFACE_DEPTH_KEY)).toBe('6');
     expect(readSurfaceDepth()).toBe(6);
+    writeSurfaceDepth(24);
+    expect(readSurfaceDepth()).toBe(24);
   });
 
-  it('refuses a value outside 0..10 or not a whole number, naming the range', () => {
-    expect(() => writeSurfaceDepth(MAX_SURFACE_DEPTH + 1)).toThrow(/0 to 10/);
-    expect(() => writeSurfaceDepth(-1)).toThrow(/0 to 10/);
+  it('refuses a value outside 0..24 or not a whole number, naming the range', () => {
+    expect(() => writeSurfaceDepth(MAX_SURFACE_DEPTH + 1)).toThrow(/0 to 24/);
+    expect(() => writeSurfaceDepth(-1)).toThrow(/0 to 24/);
     expect(() => writeSurfaceDepth(4.5)).toThrow(/whole number/);
   });
 
