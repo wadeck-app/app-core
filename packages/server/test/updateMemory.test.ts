@@ -105,7 +105,8 @@ describe('updating a module does not keep the previous copy of its backend (comp
     // the peak is that large; with it the peak is a few copies.
     const result = run(dir, 'cjs', 'no', 40);
     expect(result.peakMb, `the heap peaked ${result.peakMb} MB above its first value over 40 updates with no collection forced`).toBeLessThan(HOLD_MB * 4);
-  });
+    // A real Node child doing 40 updates takes 5-7 s alone; the default 5 s timed out whenever the other test files ran beside it.
+  }, 30_000);
 
   it('an ES module backend cannot be let go of: the update says so, naming the file and the way out', () => {
     const result = run(dir, 'mjs');
