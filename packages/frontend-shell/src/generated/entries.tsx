@@ -10,6 +10,7 @@ import { ButtonAction } from '@wadeck-app/dsl-ui/dist/components/controls/Button
 import { CheckboxGroup } from '@wadeck-app/dsl-ui/dist/components/controls/CheckboxGroup.js'
 import { ChipButton } from '@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js'
 import { ColorPicker } from '@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js'
+import { CompactMultiSelect } from '@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js'
 import { CompactSelect } from '@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js'
 import { CopyButton } from '@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js'
 import { DeleteButton } from '@wadeck-app/dsl-ui/dist/components/controls/DeleteButton.js'
@@ -153,6 +154,27 @@ function ColorPickerWithContext({ node, ctx }: RegistryRenderProps) {
 		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
 		return (
 			<ColorPicker label={label} options={options} value={String(formData?.[bind] ?? '')} onChange={(v) => onChange?.(bind, v)} />
+		)
+}
+
+function CompactMultiSelectWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'CompactMultiSelect.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['urlParam']
+		const resetUrlParams = coerceProp(resolveExpressionValue(node['resetUrlParams'], ctx), 'CompactMultiSelect.resetUrlParams', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['resetUrlParams']
+		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'CompactMultiSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['options']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'CompactMultiSelect.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['ariaLabel']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'CompactMultiSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'CompactMultiSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['disabled']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'CompactMultiSelect.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactMultiSelect.js').CompactMultiSelectProps['size']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		return (
+			<CompactMultiSelect urlParam={urlParam} resetUrlParams={resetUrlParams} options={options} ariaLabel={ariaLabel} placeholder={placeholder} disabled={disabled} size={size} value={coerceStringList(formData?.[bind], 'CompactMultiSelect.value')} onChange={(v) => onChange?.(bind, v)} />
 		)
 }
 
@@ -692,6 +714,13 @@ export const ColorPickerEntry: ComponentRegistryEntry = {
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ColorPickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: (props: RegistryRenderProps) => <ColorPickerWithContext {...props} />,
+}
+
+export const CompactMultiSelectEntry: ComponentRegistryEntry = {
+	name: 'CompactMultiSelect', category: 'atomic', tags: ["select","multi-select","compact","toolbar","filter"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CompactMultiSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <CompactMultiSelectWithContext {...props} />,
 }
 
 export const CompactSelectEntry: ComponentRegistryEntry = {
@@ -2158,6 +2187,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	CheckboxGroupEntry,
 	ChipButtonEntry,
 	ColorPickerEntry,
+	CompactMultiSelectEntry,
 	CompactSelectEntry,
 	CopyButtonEntry,
 	DeleteButtonEntry,
@@ -2272,6 +2302,7 @@ CheckboxGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","
 ChipButtonEntry.allowedChildren = {"items":["atomic"]};
 ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","color","disabled","disabledReason","emphasis","items","onClick","shape","title"] : [];
 ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options"] : [];
+CompactMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","disabled","options","placeholder","resetUrlParams","size","urlParam"] : [];
 CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
 CopyButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copiedLabel","failureLabel","label","resetAfterMs","text"] : [];
 DeleteButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
