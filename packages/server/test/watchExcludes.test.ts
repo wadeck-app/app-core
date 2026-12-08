@@ -18,6 +18,16 @@ describe('serverWatchExcludes', () => {
     expect(serverWatchExcludes({ registryEntries: entries })).toEqual(['C:/Dev/flow/dist-module/**', '/home/me/queue/dist/**']);
   });
 
+  // A module updated by its owner lands in a NEW version folder under <config>/<id>/app-module/: excluding the folder of the registered version only
+  // let the next version restart the server (task then machine on 2026-12-08, the second restart never finished and held port 4850).
+  it('excludes the whole app-module folder of an installed module, so a version installed later is excluded too', () => {
+    const entries = [
+      { id: 'task', source: { type: 'file', path: String.raw`C:\Users\me\.config\task\app-module\2026.12.8-258-5716682b\manifest.json` } },
+      { id: 'task-again', source: { type: 'file', path: 'C:/Users/me/.config/task/app-module/2026.12.8-259-aaaa/manifest.json' } },
+    ];
+    expect(serverWatchExcludes({ registryEntries: entries })).toEqual(['C:/Users/me/.config/task/app-module/**']);
+  });
+
   it('ignores a registry entry that has no file source, and a missing global folder', () => {
     expect(serverWatchExcludes({ globalNodeModules: undefined, registryEntries: [{ id: 'x', source: { type: 'url', path: 'https://x' } }, { id: 'y' }] })).toEqual([]);
   });
