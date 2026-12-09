@@ -79,6 +79,13 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
     expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business').every((found) => found.severity === 'info')).toBe(true);
   });
 
+  it('takes the "@wadeck-app/dsl-renderer/violations/<rule>" form of a key too', async () => {
+    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'@wadeck-app/dsl-renderer/violations/no-styling-in-business': { $severity: 'warning' }") }));
+    const styling = result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business');
+    expect(styling.length).toBeGreaterThan(0);
+    expect(styling.every((found) => found.severity === 'warning')).toBe(true);
+  });
+
   it('runs no rule the config turns off', async () => {
     const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': false") }));
     expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business')).toEqual([]);
