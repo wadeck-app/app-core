@@ -10,9 +10,11 @@ import { findLibPackageRoots } from './libKnownKeys.js';
 // be installed where a module is packaged, and its output carries no severity. The rules are the ones of the dsl-renderer installed in the module
 // (the version it is built with), loaded when needed: they bring the TypeScript compiler, which has no place in the CLI bundle.
 //
-// Only a module that has a `.violations/config.ts` is judged, and only by the rules that file lists. The severity comes from that file (`$severity`
-// of the rule, or the rule's own default: info), so the module's repo decides when a rule starts to fail it: info and warning are reported and
-// never stop the module, error does.
+// Every module that has components is judged by the three rules, with no file to write, and a finding STOPS the module: that is what makes the
+// agents write the components cleanly. A `.violations/config.ts` can only soften it: `$severity: 'warning' | 'info'` reports a rule without
+// stopping the module (a migration in progress), `false` turns one off. The rule's own default severity (info) is not used: the runner of the
+// repo rolls a rule out gently, packaging does not.
+const DEFAULT_SEVERITY: Severity = 'error';
 export const VIOLATIONS_CONFIG = '.violations/config.ts';
 
 type Severity = 'error' | 'warning' | 'info';
@@ -31,13 +33,13 @@ async function loadRules(moduleDir: string): Promise<DslLibRule[] | string> {
   try {
     entry = createRequire(path.join(moduleDir, 'package.json')).resolve(RULES_PACKAGE);
   } catch {
-    return `${RULES_PACKAGE} cannot be resolved from ${moduleDir}: the rules of ${VIOLATIONS_CONFIG} are not run. Install @wadeck-app/dsl-renderer (a recent version) in the module.`;
+    return `${RULES_PACKAGE} cannot be resolved from ${moduleDir}: the component rules are not run. Install @wadeck-app/dsl-renderer (a recent version) in the module.`;
   }
   try {
     const loaded = (await import(pathToFileURL(entry).href)) as { dslLibRules?: DslLibRule[] };
-    return loaded.dslLibRules ?? `${entry} exports no dslLibRules: the rules of ${VIOLATIONS_CONFIG} are not run. Update @wadeck-app/dsl-renderer in the module.`;
+    return loaded.dslLibRules ?? `${entry} exports no dslLibRules: the component rules are not run. Update @wadeck-app/dsl-renderer in the module.`;
   } catch (err) {
-    return `${entry} cannot be loaded (${(err as Error).message.split('\n')[0]}): the rules of ${VIOLATIONS_CONFIG} are not run`;
+    return `${entry} cannot be loaded (${(err as Error).message.split('\n')[0]}): the component rules are not run`;
   }
 }
 
@@ -115,28 +117,35 @@ function componentFiles(moduleDir: string): string[] {
 
 export async function moduleViolations(moduleDir: string): Promise<ModuleViolationsResult> {
   const root = path.resolve(moduleDir);
-  if (!fs.existsSync(path.join(root, VIOLATIONS_CONFIG))) {
+  const files = componentFiles(root);
+  // No component, nothing to judge (and no reason to ask for the rules).
+  if (files.length === 0) {
     return { violations: [], problems: [] };
-  }
-  const configured = await readConfigRules(root);
-  if (typeof configured === 'string') {
-    return { violations: [], problems: [configured] };
-  }
-  const dslLibRules = await loadRules(root);
-  if (typeof dslLibRules === 'string') {
-    return { violations: [], problems: [dslLibRules] };
-  }
-  const settings = new Map<string, RuleSetting>();
-  for (const [key, value] of Object.entries(configured)) {
-    const rule = dslLibRules.find((candidate) => candidate.id.split('/').pop() === shortName(key));
-    const setting = rule === undefined ? undefined : settingOf(value, rule.defaultSeverity);
-    if (rule !== undefined && setting !== undefined) {
-      settings.set(rule.id, setting);
-    }
   }
   const violations: ModuleViolation[] = [];
   const problems: string[] = [];
-  const files = componentFiles(root);
+  // The config is optional; one that cannot be read is said, and the rules run as errors.
+  let configured: Record<string, unknown> = {};
+  if (fs.existsSync(path.join(root, VIOLATIONS_CONFIG))) {
+    const read = await readConfigRules(root);
+    if (typeof read === 'string') {
+      problems.push(`${read.replace('its rules are not run', 'the rules run as errors')}`);
+    } else {
+      configured = read;
+    }
+  }
+  const dslLibRules = await loadRules(root);
+  if (typeof dslLibRules === 'string') {
+    return { violations: [], problems: [...problems, dslLibRules] };
+  }
+  // Every rule at error, then what the config says about it.
+  const settings = new Map<string, RuleSetting>(dslLibRules.map((rule) => [rule.id, { severity: DEFAULT_SEVERITY }]));
+  for (const [key, value] of Object.entries(configured)) {
+    const rule = dslLibRules.find((candidate) => candidate.id.split('/').pop() === shortName(key));
+    if (rule !== undefined) {
+      settings.set(rule.id, settingOf(value, DEFAULT_SEVERITY) ?? { severity: false });
+    }
+  }
   for (const rule of dslLibRules) {
     const setting = settings.get(rule.id);
     if (setting === undefined || setting.severity === false) {

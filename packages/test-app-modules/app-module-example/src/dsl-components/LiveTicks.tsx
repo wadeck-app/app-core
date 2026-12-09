@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Text } from '@wadeck-app/dsl-ui';
 import { EVENTS_URL, parseTickEvent } from '../commons/items.js';
 
-// Shows the tick counter pushed by the module's SSE route.
+// Shows the tick counter pushed by the module's SSE route. A business component: it calls dsl-ui's Text and draws nothing itself.
 export function LiveTicks() {
   const [tick, setTick] = useState<number | null>(null);
   const [connected, setConnected] = useState(false);
@@ -18,10 +19,5 @@ export function LiveTicks() {
     return () => source.close();
   }, []);
 
-  return (
-    <span className="example-ticks">
-      {tick === null ? 'ticks: waiting' : `ticks: ${tick}`}
-      {connected ? '' : ' (reconnecting)'}
-    </span>
-  );
+  return <Text text={`${tick === null ? 'ticks: waiting' : `ticks: ${tick}`}${connected ? '' : ' (reconnecting)'}`} />;
 }

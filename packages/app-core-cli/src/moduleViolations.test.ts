@@ -18,54 +18,65 @@ const config = (rules: string): string => `export default { rules: { ${rules} } 
 const STYLED = { 'src/dsl-components/Styled.tsx': 'export function Styled() {\n  return <div className="p-2 text-red-500">hi</div>;\n}\n' };
 
 // The dsl-renderer of this repo, as the module's own install of it (the rules are the ones of the dsl-renderer installed in the module).
-const DSL_RENDERER = fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app/dsl-renderer'));
+const installed = (name: string): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app', name));
 
 function moduleWith(files: Record<string, string | null>, installRules = true): string {
   const dir = makeModule({ ...DSL_COMPONENT_FILES, ...STYLED, ...files });
   dirs.push(dir);
   if (installRules) {
     fs.mkdirSync(path.join(dir, 'node_modules', '@wadeck-app'), { recursive: true });
-    fs.symlinkSync(DSL_RENDERER, path.join(dir, 'node_modules', '@wadeck-app', 'dsl-renderer'), 'junction');
+    // dsl-ui too: no-duplicate-of-dsl-ui compares the components with the ones of the dsl-ui installed for the checked file.
+    for (const name of ['dsl-renderer', 'dsl-ui']) {
+      fs.symlinkSync(installed(name), path.join(dir, 'node_modules', '@wadeck-app', name), 'junction');
+    }
   }
   return dir;
 }
 
 describe('moduleViolations: the dsl-renderer rules on the components of a module', () => {
-  it('says nothing for a module without .violations/config.ts', async () => {
-    expect(await moduleViolations(moduleWith({}))).toEqual({ violations: [], problems: [] });
+  it('says nothing for a module without components', async () => {
+    expect(await moduleViolations(moduleWith({ 'manifest.json': null, 'src/dsl-components/Hello.tsx': null, 'src/dsl-components/index.ts': null, 'src/dsl-components/Styled.tsx': null }, false))).toEqual({ violations: [], problems: [] });
   });
 
-  it('runs a rule the config lists and reports it at the rule\'s own severity (info) with file and line', async () => {
-    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': true") }));
+  it('judges a module that has no .violations/config.ts, every finding an error, with file and line', async () => {
+    const result = await moduleViolations(moduleWith({}));
     expect(result.problems).toEqual([]);
     expect(result.violations.length).toBeGreaterThan(0);
-    expect(result.violations.every((found) => found.rule === 'dsl-renderer/no-styling-in-business' && found.severity === 'info')).toBe(true);
+    expect(result.violations.every((found) => found.severity === 'error')).toBe(true);
+    expect(result.violations.some((found) => found.rule === 'dsl-renderer/no-styling-in-business' && found.file === 'src/dsl-components/Styled.tsx' && found.line > 0)).toBe(true);
+  });
+
+  it('lets the config soften a rule to info (a migration in progress), and nothing else', async () => {
+    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': { $severity: 'info' }") }));
+    expect(result.problems).toEqual([]);
+    expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business').every((found) => found.severity === 'info')).toBe(true);
     expect(result.violations.some((found) => found.file === 'src/dsl-components/Styled.tsx' && found.line > 0)).toBe(true);
   });
 
   it('takes the severity from the config, also when the rule is written as its one-line local file', async () => {
-    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'./.violations/rules/no-styling-in-business.js': { $severity: 'error' }") }));
-    expect(result.violations.length).toBeGreaterThan(0);
-    expect(result.violations.every((found) => found.severity === 'error')).toBe(true);
+    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'./.violations/rules/no-styling-in-business.js': { $severity: 'warning' }") }));
+    const styling = result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business');
+    expect(styling.length).toBeGreaterThan(0);
+    expect(styling.every((found) => found.severity === 'warning')).toBe(true);
   });
 
-  it('runs no rule the config turns off, or does not list', async () => {
-    expect((await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': { $severity: false }") }))).violations).toEqual([]);
-    expect((await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'ts/no-export-star': true") }))).violations).toEqual([]);
+  it('runs no rule the config turns off', async () => {
+    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': false") }));
+    expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business')).toEqual([]);
   });
 
   it('says what to install when the module has no dsl-renderer that carries the rules', async () => {
-    const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': true") }, false));
+    const result = await moduleViolations(moduleWith({}, false));
     expect(result.violations).toEqual([]);
     expect(result.problems[0]).toContain('@wadeck-app/dsl-renderer/violations');
     expect(result.problems[0]).toContain('Install');
   });
 
-  it('says why when the config cannot be read, instead of skipping it', async () => {
+  it('says why when the config cannot be read, and runs the rules as errors', async () => {
     const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: 'export default {' }));
-    expect(result.violations).toEqual([]);
+    expect(result.violations.length).toBeGreaterThan(0);
     expect(result.problems[0]).toContain(VIOLATIONS_CONFIG);
-    expect(result.problems[0]).toContain('not run');
+    expect(result.problems[0]).toContain('run as errors');
   });
 });
 
@@ -80,16 +91,16 @@ describe('summariseViolations', () => {
 describe('check and the dsl-renderer rules of the module', () => {
   const run = (dir: string) => checkModule(dir, { viewCheck: loadViewCheckContext() });
 
-  it('reports info as a warning that names the rule and the files, and does not fail the module', async () => {
-    const result = await run(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': true") }));
+  it('reports a rule softened to info as a warning that names the rule and the files, and does not fail the module', async () => {
+    const result = await run(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': { $severity: 'info' }, 'dsl-renderer/fork-contract': false, 'dsl-renderer/no-duplicate-of-dsl-ui': false") }));
     expect(result.issues).toEqual([]);
     const line = result.warnings.find((warning) => warning.includes('dsl-renderer/no-styling-in-business'));
     expect(line).toContain('info');
     expect(line).toContain('src/dsl-components/Styled.tsx');
   });
 
-  it('fails the module on error, with the rule, the file and the way out (forks/ marked @upstream)', async () => {
-    const result = await run(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': { $severity: 'error' }") }));
+  it('fails the module by default, with the rule, the file and the way out (forks/ marked @upstream), with no config at all', async () => {
+    const result = await run(moduleWith({}));
     const issue = result.issues.find((found) => found.file === 'src/dsl-components/Styled.tsx' && found.problem.includes('dsl-renderer/no-styling-in-business'));
     expect(issue?.file).toBe('src/dsl-components/Styled.tsx');
     expect(issue?.fix).toContain('forks/');

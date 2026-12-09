@@ -742,15 +742,17 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 ### Rules about the components
 
-A module that has `.violations/config.ts` gets the dsl-renderer rules about its components (`no-styling-in-business`, `fork-contract`, `no-duplicate-of-dsl-ui`) run by `check` (so by `package`), on `src/dsl-components` and on the `src` of the lib packages it imports. List a rule in `rules` (its id `dsl-renderer/<name>`, or the one-line local file that re-exports it) and set `$severity` there: the rule's own default is `info`.
+`check` (so `package`) runs the dsl-renderer rules about your components on every module that has some: `no-styling-in-business` (a business component renders dsl-ui components, never markup, `className` or `style`), `fork-contract` (a component that draws lives in `src/dsl-components/forks/` with a `@fork` block: `@upstream`, `@lacks`, `@considered`) and `no-duplicate-of-dsl-ui`. They run on `src/dsl-components` and on the `src` of the lib packages it imports. No file is needed, and **a finding fails `check`**, naming rule, file and line.
 
-| Severity | `check` |
+`.violations/config.ts` can only soften that, per rule (`'dsl-renderer/<name>': ...`, or the one-line local file that re-exports it):
+
+| Setting | `check` |
 | --- | --- |
-| info, warning | one warning line per rule with its files and counts; the module is not stopped |
-| error | each finding fails `check`, naming rule, file and line; the way out is a business component without markup, or a fork in `src/dsl-components/forks/` with a `@fork` block |
-| `false` or not listed | the rule does not run |
+| nothing (default) | each finding fails `check` |
+| `{ $severity: 'warning' }` or `'info'` | one warning line per rule with its files and counts; the module is not stopped (a migration in progress) |
+| `false` | the rule does not run |
 
-The rules come from the `@wadeck-app/dsl-renderer` installed in the module; when it cannot be resolved or the config cannot be read, `check` says so in a warning and runs nothing.
+The rules come from the `@wadeck-app/dsl-renderer` installed in the module; when it cannot be resolved (or its `dsl-ui`), or the config cannot be read, `check` says so in a warning.
 
 In the packaged manifest:
 
