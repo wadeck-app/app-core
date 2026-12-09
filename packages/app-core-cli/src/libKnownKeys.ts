@@ -48,10 +48,9 @@ function installedPackage(moduleDir: string, name: string): string | undefined {
   }
 }
 
-// Every known-keys file of the module's lib: the module's own `src/dsl-components/known-keys.json`, and the `src/generated/known-keys.json` of
-// each package that `src/dsl-components` imports (a lib kept in its own package, like dsl-lib-machine). Absolute paths of the files that exist.
-export function findLibKnownKeys(moduleDir: string): string[] {
-  const files: string[] = [path.join(path.resolve(moduleDir), MODULE_KNOWN_KEYS)];
+// The folder of each package (a workspace link followed to its real folder) that `src/dsl-components` imports, dsl-ui and dsl-renderer left out:
+// the libs a module's components come from when they are kept in their own package (like dsl-lib-machine).
+export function findLibPackageRoots(moduleDir: string): string[] {
   const names = new Set<string>();
   for (const file of sourceFiles(path.join(moduleDir, 'src', 'dsl-components'))) {
     for (const match of fs.readFileSync(file, 'utf8').matchAll(IMPORT)) {
@@ -61,11 +60,18 @@ export function findLibKnownKeys(moduleDir: string): string[] {
       }
     }
   }
-  for (const name of [...names].sort()) {
-    const folder = installedPackage(moduleDir, name);
-    if (folder !== undefined) {
-      files.push(path.join(folder, PACKAGE_KNOWN_KEYS));
-    }
+  return [...names]
+    .sort()
+    .map((name) => installedPackage(moduleDir, name))
+    .filter((folder): folder is string => folder !== undefined);
+}
+
+// Every known-keys file of the module's lib: the module's own `src/dsl-components/known-keys.json`, and the `src/generated/known-keys.json` of
+// each package that `src/dsl-components` imports (a lib kept in its own package, like dsl-lib-machine). Absolute paths of the files that exist.
+export function findLibKnownKeys(moduleDir: string): string[] {
+  const files: string[] = [path.join(path.resolve(moduleDir), MODULE_KNOWN_KEYS)];
+  for (const folder of findLibPackageRoots(moduleDir)) {
+    files.push(path.join(folder, PACKAGE_KNOWN_KEYS));
   }
   return [...new Set(files)].filter((file) => fs.existsSync(file));
 }

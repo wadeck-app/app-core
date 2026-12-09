@@ -740,6 +740,18 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 `check` merges every file it finds and prefixes the names with the module id. A file that is not valid JSON fails `check`; no file means a warning naming it. `package` copies the merged file to `dist-module/dsl-lib/known-keys.json`.
 
+### Rules about the components
+
+A module that has `.violations/config.ts` gets the dsl-renderer rules about its components (`no-styling-in-business`, `fork-contract`, `no-duplicate-of-dsl-ui`) run by `check` (so by `package`), on `src/dsl-components` and on the `src` of the lib packages it imports. List a rule in `rules` (its id `dsl-renderer/<name>`, or the one-line local file that re-exports it) and set `$severity` there: the rule's own default is `info`.
+
+| Severity | `check` |
+| --- | --- |
+| info, warning | one warning line per rule with its files and counts; the module is not stopped |
+| error | each finding fails `check`, naming rule, file and line; the way out is a business component without markup, or a fork in `src/dsl-components/forks/` with a `@fork` block |
+| `false` or not listed | the rule does not run |
+
+The rules come from the `@wadeck-app/dsl-renderer` installed in the module; when it cannot be resolved or the config cannot be read, `check` says so in a warning and runs nothing.
+
 In the packaged manifest:
 
 ```json

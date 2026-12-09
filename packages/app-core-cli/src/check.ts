@@ -13,6 +13,7 @@ import { validateSourceManifestFile } from './validate.js';
 import { checkDslUiVersion } from './dslVersion.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
+import { moduleViolations, summariseViolations } from './moduleViolations.js';
 
 export { OUTPUT_DIR };
 
@@ -607,6 +608,22 @@ function checkContributions(moduleDir: string, manifest: SourceManifest, links: 
 
 // Checks a module folder against the layout rules (decision 81) and its source manifest. Collects every
 // problem instead of stopping at the first, so one run shows the whole to-do list.
+// The dsl-renderer rules about the components of the module, as its .violations/config.ts sets them: error fails the module, anything else is
+// a line of the warnings (rule, severity, files with their counts) and never stops it.
+async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Promise<string[]> {
+  const result = await moduleViolations(moduleDir);
+  const errors = result.violations.filter((found) => found.severity === 'error');
+  for (const found of errors) {
+    issues.push({
+      file: found.file,
+      problem: `${found.rule} at line ${found.line}: ${found.message}`,
+      fix: 'Keep the component a business one (no markup, no className), or move it to src/dsl-components/forks/ and justify it with a @fork block (@upstream, @lacks, @considered).',
+    });
+  }
+  const others = result.violations.filter((found) => found.severity !== 'error');
+  return [...result.problems, ...summariseViolations(others).map((line) => `violations: ${line}`)];
+}
+
 export async function checkModule(moduleDirArg: string, options: CheckOptions = {}): Promise<CheckResult> {
   // esbuild's absWorkingDir must be absolute, and "check ." is the usual way to call this.
   const moduleDir = path.resolve(moduleDirArg);
@@ -627,6 +644,7 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   issues.push(...dslUi.issues);
   manifestWarnings.push(...dslUi.warnings);
   checkPublishing(moduleDir, issues);
+  manifestWarnings.push(...(await checkComponentRules(moduleDir, issues)));
   let warnings: string[] = manifestWarnings;
   if (manifest !== undefined) {
     checkLifecycle(moduleDir, manifest, scanned, issues);
