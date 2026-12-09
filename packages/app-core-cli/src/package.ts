@@ -8,6 +8,7 @@ import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { appCoreShared } from './appCoreShared.js';
 import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
+import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
 import { validateManifestFile } from './validate.js';
 
 export interface PackageOptions {
@@ -35,6 +36,7 @@ const DSL_LIB_ENTRY_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/entries.mjs`;
 const SCENARIOS_ENTRY_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/scenarios.mjs`;
 const DSL_LIB_CSS_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/style.css`;
 const DSL_LIB_CSS_SOURCE = 'src/dsl-components/style.css';
+const DSL_LIB_KNOWN_KEYS_OUTPUT = `${DSL_LIB_OUTPUT_DIR}/${LIB_KNOWN_KEYS_OUTPUT}`;
 
 // `--out <dir>`, `--version <v>` and `--link <package>=<folder>` (repeatable); anything else is an error
 // (no silently ignored typo).
@@ -179,6 +181,12 @@ async function buildScenarios(moduleDir: string, outDir: string): Promise<boolea
 
 async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: boolean }> {
   await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT);
+  // The known keys of the components, next to their entries: what `check` of a module that uses them reads. A lib that did not commit the
+  // file simply has none here (`check` of this module already warned).
+  const keys = mergedLibKnownKeys(moduleDir);
+  if (keys !== undefined) {
+    fs.writeFileSync(path.join(outDir, DSL_LIB_KNOWN_KEYS_OUTPUT), keys.json);
+  }
   // Copied as built: compiling CSS (e.g. Tailwind) would be a new dependency of the CLI.
   const cssSource = path.join(moduleDir, DSL_LIB_CSS_SOURCE);
   if (!fs.existsSync(cssSource)) {

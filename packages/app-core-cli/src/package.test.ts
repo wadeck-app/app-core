@@ -323,6 +323,27 @@ describe('packageModule: dsl-lib', () => {
     expect(manifest.dslLib).toEqual({ entry: './dsl-lib/entries.mjs', shared: { react: '^19' } });
   });
 
+  it('copies the known keys of the lib next to its entries, from the module and from a package its components import', async () => {
+    const out = outDir();
+    const own = { Hello: { knownKeys: ['who'], category: 'atomic', tags: [] } };
+    const theirs = { Gauge: { knownKeys: ['value'], category: 'atomic', tags: [] } };
+    const dir = module_({
+      ...DSL_COMPONENT_FILES,
+      'src/dsl-components/known-keys.json': JSON.stringify(own),
+      'src/dsl-components/Gauge.ts': "import type {} from 'some-lib';\n",
+      'node_modules/some-lib/package.json': JSON.stringify({ name: 'some-lib' }),
+      'node_modules/some-lib/src/generated/known-keys.json': JSON.stringify(theirs),
+    });
+    await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0' });
+    expect(JSON.parse(read(out, 'dsl-lib/known-keys.json'))).toEqual({ ...own, ...theirs });
+  });
+
+  it('writes no known-keys file for a lib that has none', async () => {
+    const out = outDir();
+    await packageModule({ moduleDir: module_(DSL_COMPONENT_FILES), outDir: out, version: '1.0.0' });
+    expect(fs.existsSync(path.join(out, 'dsl-lib/known-keys.json'))).toBe(false);
+  });
+
   it('copies src/dsl-components/style.css as built and declares it', async () => {
     const out = outDir();
     await packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.hello { color: red; }\n' }), outDir: out, version: '1.0.0' });

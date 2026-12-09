@@ -41,13 +41,25 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
   return { providedContexts: info.providedContexts, dslUi: info.dslUi };
 }
 
+// The components a module brings. With their known keys (`keys`, the file its lib commits, names "<id>:<Name>") they are judged like the ones of
+// dsl-ui; without, their types cannot be told from a typo, so unknown types are left alone.
+export interface OwnComponents {
+  id: string;
+  keys?: DslKeysManifest;
+}
+
 // Findings of the DSL compiler for one parsed view that stop a module from shipping: every error, and the two warnings that mean a context
-// is missing or was not checked (`missing-host-context`, `host-contexts-unchecked`). Types of other modules ("<module>:<Name>") are not judged,
-// and when the module has components of its own (`ownComponents`) their types cannot be told from a typo, so unknown types are left alone.
-export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, ownComponents: boolean): ViewProblem[] {
-  const diagnostics = findUnknownKeys(doc, MANIFEST, {
+// is missing or was not checked (`missing-host-context`, `host-contexts-unchecked`). Types of other modules ("<module>:<Name>") are not judged.
+export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, own?: OwnComponents): ViewProblem[] {
+  const manifest = own?.keys === undefined ? MANIFEST : { ...MANIFEST, ...own.keys };
+  const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
-    skipType: (type) => type.includes(':') || (ownComponents && MANIFEST[type] === undefined),
+    skipType: (type) => {
+      if (own?.keys !== undefined) {
+        return type.includes(':') && !type.startsWith(`${own.id}:`);
+      }
+      return type.includes(':') || (own !== undefined && MANIFEST[type] === undefined);
+    },
   });
   return diagnostics
     .filter((d) => d.severity === 'error' || BLOCKING_WARNINGS.has(d.code))

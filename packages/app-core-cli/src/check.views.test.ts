@@ -62,6 +62,46 @@ describe('check: the views are compiled', () => {
     expect(result.warnings.join('\n')).toContain('not checked');
   });
 
+  // The lib of a module commits the known keys of its components (src/dsl-components/known-keys.json); the views write them "<moduleId>:<Name>".
+  describe('with the known keys of the components of the module', () => {
+    const KEYS = { 'src/dsl-components/known-keys.json': JSON.stringify({ Hello: { knownKeys: ['who'], category: 'atomic', tags: [] } }) };
+    const withKeys = { ...DSL_COMPONENT_FILES, ...KEYS };
+
+    it('passes a component of the module used with its keys, and no longer says its keys are not checked', async () => {
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, withKeys);
+      expect(viewIssues(result.issues)).toEqual([]);
+      expect(result.warnings.join('\n')).not.toContain('not checked');
+    });
+
+    it('fails a key the component does not know, naming the node', async () => {
+      const issues = viewIssues((await check('$type: tiny:Hello\nwho: me\nwhoo: oops\n', SHELL, withKeys)).issues);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]?.problem).toContain('whoo');
+    });
+
+    it('fails a component of the module that is not in the file, instead of letting a typo through', async () => {
+      const issues = viewIssues((await check('$type: tiny:Helo\nwho: me\n', SHELL, withKeys)).issues);
+      expect(issues).toHaveLength(1);
+      expect(issues[0]?.problem).toContain('tiny:Helo');
+    });
+
+    it('still leaves the components of other modules alone', async () => {
+      expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n', SHELL, withKeys)).issues)).toEqual([]);
+    });
+
+    it('fails with the file and the way out when the file is not valid JSON', async () => {
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, { ...DSL_COMPONENT_FILES, 'src/dsl-components/known-keys.json': '{ nope' });
+      const issue = result.issues.find((found) => found.problem.includes('known-keys.json'));
+      expect(issue?.problem).toContain('not valid JSON');
+      expect(issue?.fix).toContain('generate-entries');
+    });
+  });
+
+  it('names the missing known-keys file when the module has components and no such file', async () => {
+    const result = await check('$type: Hello\nwho: me\n', SHELL, DSL_COMPONENT_FILES);
+    expect(result.warnings.join('\n')).toContain('src/dsl-components/known-keys.json');
+  });
+
   it('compiles an inline view of the manifest too, and names the manifest entry', async () => {
     const manifest = JSON.stringify({
       id: 'tiny',

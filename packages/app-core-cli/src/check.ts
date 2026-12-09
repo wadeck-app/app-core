@@ -11,7 +11,8 @@ import { OUTPUT_DIR } from './outputDir.js';
 import { findProvider, type Links } from './providers.js';
 import { validateSourceManifestFile } from './validate.js';
 import { checkDslUiVersion } from './dslVersion.js';
-import { loadViewCheckContext, viewProblems, type ViewCheckContext } from './viewDiagnostics.js';
+import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
+import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
 
 export { OUTPUT_DIR };
 
@@ -294,7 +295,7 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
   return scanned;
 }
 
-function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, ownComponents: boolean): void {
+function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, own?: OwnComponents): void {
   const abs = path.resolve(moduleDir, viewValue);
   const rel = toPosix(path.relative(moduleDir, abs));
   if (seen.has(abs)) {
@@ -323,7 +324,7 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       issues.push({ file: rel, problem: 'a view must be a YAML/JSON object (with a $type), got something else', fix: 'Start the file with `$type: <Component>`.' });
     } else {
-      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, ownComponents)) {
+      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own)) {
         issues.push({ file: rel, ...found });
       }
     }
@@ -347,15 +348,25 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
 
   const componentsDir = path.join(moduleDir, 'src', 'dsl-components');
   const hasComponents = fs.existsSync(componentsDir) && listFiles(componentsDir).length > 0;
+  let own: OwnComponents | undefined;
   if (hasComponents) {
-    warnings.push('src/dsl-components has components of its own: the component types and keys of the views are not checked (only the components of dsl-ui are known to `check`); the contexts and prop groups of dsl-ui components still are.');
+    try {
+      const keys = loadOwnKeys(moduleDir, manifest.id);
+      own = { id: manifest.id, ...(keys === undefined ? {} : { keys: keys.manifest }) };
+      if (keys === undefined) {
+        warnings.push(`src/dsl-components has components of its own and no ${LIB_KNOWN_KEYS}: the component types and keys of the views are not checked (only the components of dsl-ui are known to \`check\`); the contexts and prop groups of dsl-ui components still are. Generate the file with generateKnownKeysManifest of @wadeck-app/dsl-renderer (from the generate-entries script of the lib) and commit it.`);
+      }
+    } catch (err) {
+      own = { id: manifest.id };
+      issues.push({ file: 'src/dsl-components', problem: (err as Error).message, fix: 'Regenerate it with the generate-entries script of the lib (generateKnownKeysManifest of @wadeck-app/dsl-renderer) and commit it.' });
+    }
   }
   const seen = new Set<string>();
   manifest.extensionPoints.forEach((ep, index) => {
     if (ep.view.type === 'path') {
-      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, hasComponents);
+      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, own);
     } else if (typeof ep.view.value === 'object' && ep.view.value !== null && !Array.isArray(ep.view.value)) {
-      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, hasComponents)) {
+      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own)) {
         issues.push({ file: 'manifest.json', problem: `extensionPoints[${index}] (inline view): ${found.problem}`, fix: found.fix });
       }
     }

@@ -69,7 +69,7 @@ Rules, all enforced by `app-core-cli check`:
 
 `check` also validates the manifest and that every referenced view exists. Each error names the file and the fix, and all problems are listed in one run.
 
-`check` also compiles every view (the files of `src/dsl-views` and the inline views of the manifest) against the components of the dsl-ui bundled with the CLI and the host contexts its shell provides (`providedContexts` of `build-info.json`). It fails the build, with the node (`$.items[2]`) and the diagnostic code, on: an unknown component type or key (`children:` on a built-in container, a typo), a component that needs one of several props and has none (`missing-prop-group`: a `SearchBar` without `urlParam` nor `value`), and a component that needs a context the shell does not provide (`missing-host-context`: `PageHeader` with `placement: trail` needs `HeaderActionsContext`). Not checked: the types and keys of the components of your own `src/dsl-components` (`check` warns about it), the `<moduleId>:<Name>` components of other modules, and the values of props (`invalid-prop-value`, `missing-required-prop`: the CLI has no prop schemas).
+`check` also compiles every view (the files of `src/dsl-views` and the inline views of the manifest) against the components of the dsl-ui bundled with the CLI and the host contexts its shell provides (`providedContexts` of `build-info.json`). It fails the build, with the node (`$.items[2]`) and the diagnostic code, on: an unknown component type or key (`children:` on a built-in container, a typo), a component that needs one of several props and has none (`missing-prop-group`: a `SearchBar` without `urlParam` nor `value`), and a component that needs a context the shell does not provide (`missing-host-context`: `PageHeader` with `placement: trail` needs `HeaderActionsContext`). Your own components (`<moduleId>:<Name>`) are judged the same way once their lib commits its known keys (see "Known keys of the components" under dsl-lib); without that file `check` warns that their types and keys are not checked. Not checked: the `<moduleId>:<Name>` components of other modules, and the values of props (`invalid-prop-value`, `missing-required-prop`: the CLI has no prop schemas).
 
 `check` also compares the `@wadeck-app/dsl-ui` your module builds with (the first `node_modules` copy found from the module folder upwards) with the one the bundled shell serves (`dslUi` of its `build-info.json`): a newer one is an error. Your components run on the shell's copy of dsl-ui at run time, so a hook or component added after the shell's version makes the page fail ("... is not a function"); the fix is `app-core-cli update` (the shell follows the dsl-ui releases) or installing the shell's dsl-ui version in the module until it does. A dsl-ui linked from its source (a workspace of the dsl repo, placeholder version `0.1.0`) is not compared: `check` says so in a warning and goes on.
 
@@ -728,6 +728,17 @@ Declare it in the source manifest with the ranges you built against; `package` a
 ```
 
 `check` fails if `dslLib` is declared without `src/dsl-components/index.ts`, or if `src/dsl-components` has files and the manifest has no `dslLib` (they would not be packaged).
+
+### Known keys of the components
+
+`check` judges the views that use your components (`$type: <moduleId>:<Name>`: unknown type, unknown key, slots, props, contexts) only when it knows their keys. The lib generates them with `generateKnownKeysManifest([componentsDir])` from `@wadeck-app/dsl-renderer/build/entriesGenerator` (same shape as dsl-ui's `known-keys.json`) and commits the result:
+
+| Where the components live | File `check` reads |
+| --- | --- |
+| In the module | `src/dsl-components/known-keys.json` |
+| In a package that `src/dsl-components` imports (a lib like dsl-lib-machine) | `src/generated/known-keys.json` of that package |
+
+`check` merges every file it finds and prefixes the names with the module id. A file that is not valid JSON fails `check`; no file means a warning naming it. `package` copies the merged file to `dist-module/dsl-lib/known-keys.json`.
 
 In the packaged manifest:
 
