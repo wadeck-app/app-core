@@ -37,7 +37,9 @@ describe('UpdateControl in a run from sources', () => {
     render(<UpdateControl />);
     const button = await screen.findByRole('button', { name: /app-core update/i });
     expect(button.querySelector('svg')?.getAttribute('class')).toContain('lucide-download');
-    expect(button).toHaveAttribute('title', `Updates: ${LATEST} is available`);
+    // The tooltip is dsl-ui's card: keyboard focus opens it.
+    fireEvent.focusIn(button);
+    expect((await screen.findAllByText(`Updates: ${LATEST} is available`)).length).toBeGreaterThan(0);
     fireEvent.click(button);
     expect(await screen.findByText(`app-core-cli ${LATEST} is available (installed: ${INSTALLED}). It installs itself at the next start of any app-core-cli command, or run: app-core-cli update`)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Restart/ })).toBeNull();

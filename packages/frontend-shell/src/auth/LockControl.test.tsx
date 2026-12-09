@@ -119,7 +119,9 @@ describe('LockControl', () => {
     const leave = await screen.findByRole('button', { name: 'Leave sudo mode' });
     const chip = screen.getByText('Sudo');
     expect(chip).toContainElement(leave);
-    expect(chip).toHaveAttribute('title', 'Sudo mode: sensitive actions are unlocked until you leave it (x) or the session expires.');
+    // One tooltip for the whole chip (dsl-ui's card, opened here by keyboard focus), none on the ×.
+    fireEvent.focusIn(chip);
+    expect((await screen.findAllByText('Sudo mode: sensitive actions are unlocked until you leave it (x) or the session expires.')).length).toBeGreaterThan(0);
     expect(leave).not.toHaveAttribute('title');
     expect(chip.querySelectorAll('[title]')).toHaveLength(0);
     // The × is visible at rest, at the ink of the chip: no opacity-0 / hover-only reveal.

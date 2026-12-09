@@ -7,7 +7,10 @@ import { TopBarActions } from './TopBarActions.js';
 
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 
-// A tooltip (the native title of the button) on top of the panel it announces is a second thing to read: it goes while the popover is open.
+// The visible cards of the tooltips whose text is `text` (dsl-ui draws them in a portal, with this test id).
+const cardsOf = (text: string): HTMLElement[] => screen.queryAllByTestId('tooltip-card').filter((card) => card.textContent === text);
+
+// A tooltip card on top of the panel it announces is a second thing to read: dsl-ui closes it on the click that opens the popover.
 describe('the popover buttons of the top bar show no tooltip while their popover is open', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -40,16 +43,19 @@ describe('the popover buttons of the top bar show no tooltip while their popover
     ['PIN settings', 'PIN settings'],
     ['Theme', 'Theme'],
     ['Versions', 'Versions'],
-  ])('%s: tooltip "%s" while closed, none while open, back once closed', async (name, tooltip) => {
+  ])('%s: tooltip "%s" while closed, none while open, the same button once closed', async (name, tooltip) => {
     bar();
     const button = await screen.findByRole('button', { name });
-    expect(button).toHaveAttribute('title', tooltip);
+    // The card opens once the pointer has rested on the button.
+    fireEvent.pointerEnter(button);
+    await waitFor(() => expect(cardsOf(tooltip)).toHaveLength(1));
     fireEvent.click(button);
     await screen.findByTestId('popover-content');
-    expect(button).toHaveAttribute('title', '');
+    expect(cardsOf(tooltip)).toHaveLength(0);
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByTestId('popover-content')).toBeNull());
-    expect(button).toHaveAttribute('title', tooltip);
+    // Opening and closing did not replace the button: the one found first is still the one on the page.
+    expect(screen.getByRole('button', { name })).toBe(button);
   });
 });
 
@@ -97,8 +103,6 @@ describe('two popovers of the top bar', () => {
     // Still there after the events and effects of the click have settled.
     await settle();
     expect(screen.getAllByTestId('popover-content')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Versions' })).toHaveAttribute('title', '');
-    expect(screen.getByRole('button', { name: 'Theme' })).toHaveAttribute('title', 'Theme');
   });
 
   it('the same from Versions to Theme', async () => {
@@ -115,7 +119,6 @@ describe('two popovers of the top bar', () => {
     await waitFor(() => expect(screen.getAllByTestId('popover-content')).toHaveLength(1));
     await settle();
     expect(screen.getAllByTestId('popover-content')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Theme' })).toHaveAttribute('title', '');
   });
 
   it('opening a popover with a bare click (the keyboard) closes the other one: one panel at a time', async () => {

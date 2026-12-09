@@ -62,7 +62,8 @@ describe('the header actions slot of the shell', () => {
     const chip = screen.getByText('Key unlocked');
     expect(toggle.compareDocumentPosition(trail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(trail.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(toggle.parentElement).toBe(chip.closest('.sticky')?.firstElementChild);
+    // The button sits in its own tooltip wrapper, in the first row of the sticky block.
+    expect(chip.closest('.sticky')?.firstElementChild).toContainElement(toggle);
   });
 
   it('keeps the chip when the menu is hidden', () => {

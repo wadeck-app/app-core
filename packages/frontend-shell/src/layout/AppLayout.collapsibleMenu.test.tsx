@@ -64,7 +64,8 @@ describe('a page that declares a collapsible side menu', () => {
     const toggle = hide()!;
     const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(toggle.compareDocumentPosition(trail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(toggle.parentElement).toBe(trail.parentElement);
+    // The button sits in its own tooltip wrapper, in the row of the trail.
+    expect(trail.parentElement).toContainElement(toggle);
   });
 
   it('remembers the choice in this browser, per page: a remount keeps it, another collapsible page has its own', () => {

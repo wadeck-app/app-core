@@ -761,7 +761,7 @@ export const CompactMultiSelectEntry: ComponentRegistryEntry = {
 }
 
 export const CompactSelectEntry: ComponentRegistryEntry = {
-	name: 'CompactSelect', category: 'atomic', tags: ["select","compact","toolbar"],
+	name: 'CompactSelect', category: 'atomic', tags: ["select","compact","toolbar","filter"],
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CompactSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: (props: RegistryRenderProps) => <CompactSelectWithContext {...props} />,
