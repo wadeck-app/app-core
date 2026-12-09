@@ -54,7 +54,8 @@ const services = [
     cwd: resolve(root, 'packages/server'),
     bin: resolve(root, 'node_modules/tsx/dist/cli.mjs'),
     args: ['watch', ...watchExcludes(), 'src/index.ts'],
-    env: installedCli.env,
+    // The A/B dock is on for the server of dev:all (the 4850 the user looks at): a variant under test shows on the real page, in the real shell.
+    env: { ...installedCli.env, APP_CORE_AB_TESTS: '1' },
   },
   {
     name: 'frontend',
