@@ -60,6 +60,25 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
     expect(styling.every((found) => found.severity === 'warning')).toBe(true);
   });
 
+  it('reads the config of the repository root above the module, as the runner does for a monorepo', async () => {
+    const repo = moduleWith({}, false);
+    // The module is a folder of the repo: the config sits at the repo root, next to .git.
+    fs.mkdirSync(path.join(repo, '.git'));
+    fs.writeFileSync(path.join(repo, '.git', 'HEAD'), 'ref: refs/heads/main\n');
+    const moduleDir = path.join(repo, 'packages', 'app-module-x');
+    fs.mkdirSync(moduleDir, { recursive: true });
+    fs.renameSync(path.join(repo, 'src'), path.join(moduleDir, 'src'));
+    fs.mkdirSync(path.join(repo, '.violations'));
+    fs.writeFileSync(path.join(repo, VIOLATIONS_CONFIG), config("'dsl-renderer/no-styling-in-business': { $severity: 'info' }"));
+    fs.mkdirSync(path.join(repo, 'node_modules', '@wadeck-app'), { recursive: true });
+    for (const name of ['dsl-renderer', 'dsl-ui']) {
+      fs.symlinkSync(installed(name), path.join(repo, 'node_modules', '@wadeck-app', name), 'junction');
+    }
+    const result = await moduleViolations(moduleDir);
+    expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business').length).toBeGreaterThan(0);
+    expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business').every((found) => found.severity === 'info')).toBe(true);
+  });
+
   it('runs no rule the config turns off', async () => {
     const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-styling-in-business': false") }));
     expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-styling-in-business')).toEqual([]);
@@ -75,7 +94,7 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
   it('says why when the config cannot be read, and runs the rules as errors', async () => {
     const result = await moduleViolations(moduleWith({ [VIOLATIONS_CONFIG]: 'export default {' }));
     expect(result.violations.length).toBeGreaterThan(0);
-    expect(result.problems[0]).toContain(VIOLATIONS_CONFIG);
+    expect(result.problems[0]).toContain('config.ts');
     expect(result.problems[0]).toContain('run as errors');
   });
 });

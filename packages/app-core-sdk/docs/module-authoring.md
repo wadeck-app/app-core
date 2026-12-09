@@ -744,7 +744,7 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 `check` (so `package`) runs the dsl-renderer rules about your components on every module that has some: `no-styling-in-business` (a business component renders dsl-ui components, never markup, `className` or `style`), `fork-contract` (a component that draws lives in `src/dsl-components/forks/` with a `@fork` block: `@upstream`, `@lacks`, `@considered`) and `no-duplicate-of-dsl-ui`. They run on `src/dsl-components` and on the `src` of the lib packages it imports. No file is needed, and **a finding fails `check`**, naming rule, file and line.
 
-`.violations/config.ts` can only soften that, per rule (`'dsl-renderer/<name>': ...`, or the one-line local file that re-exports it):
+`.violations/config.ts` can only soften that (the one of the module folder, else the nearest one above it up to the root of the git repository: a module of a monorepo uses the config of the repo), per rule (`'dsl-renderer/<name>': ...`, or the one-line local file that re-exports it):
 
 | Setting | `check` |
 | --- | --- |

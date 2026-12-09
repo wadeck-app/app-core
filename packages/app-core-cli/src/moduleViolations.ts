@@ -66,8 +66,21 @@ interface RuleSetting {
 // ("./.violations/rules/no-styling-in-business.js"): both name the rule by its last segment.
 const shortName = (key: string): string => key.replace(/\\/g, '/').split('/').pop()!.replace(/\.(?:[cm]?[jt]s)$/, '');
 
-async function readConfigRules(moduleDir: string): Promise<Record<string, unknown> | string> {
-  const configFile = path.join(moduleDir, VIOLATIONS_CONFIG);
+// The `.violations/config.ts` that governs the module: the one of the module folder, else the nearest one above it (a module of a monorepo
+// keeps it at the root of the repo, where the `violations` runner is run), never above the root of the git repository.
+export function findViolationsConfig(moduleDir: string): string | undefined {
+  for (let dir = path.resolve(moduleDir); ; dir = path.dirname(dir)) {
+    const candidate = path.join(dir, VIOLATIONS_CONFIG);
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+    if (fs.existsSync(path.join(dir, '.git')) || path.dirname(dir) === dir) {
+      return undefined;
+    }
+  }
+}
+
+async function readConfigRules(configFile: string): Promise<Record<string, unknown> | string> {
   try {
     // The config only imports types: bundled alone it is plain data, read without installing or running anything else.
     const built = await build({ entryPoints: [configFile], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', packages: 'external' });
@@ -75,7 +88,7 @@ async function readConfigRules(moduleDir: string): Promise<Record<string, unknow
     const loaded = (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)) as { default?: { rules?: Record<string, unknown> } };
     return loaded.default?.rules ?? {};
   } catch (err) {
-    return `${VIOLATIONS_CONFIG} cannot be read (${(err as Error).message.split('\n')[0]}): its rules are not run`;
+    return `${configFile} cannot be read (${(err as Error).message.split('\n')[0]}): its rules are not run`;
   }
 }
 
@@ -126,8 +139,9 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
   const problems: string[] = [];
   // The config is optional; one that cannot be read is said, and the rules run as errors.
   let configured: Record<string, unknown> = {};
-  if (fs.existsSync(path.join(root, VIOLATIONS_CONFIG))) {
-    const read = await readConfigRules(root);
+  const configFile = findViolationsConfig(root);
+  if (configFile !== undefined) {
+    const read = await readConfigRules(configFile);
     if (typeof read === 'string') {
       problems.push(`${read.replace('its rules are not run', 'the rules run as errors')}`);
     } else {
