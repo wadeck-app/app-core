@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -258,7 +258,11 @@ describe('the figures next to the entries', () => {
     const { container } = renderAt('/modules/jobs/dlq');
     act(() => window.dispatchEvent(new CustomEvent('app-core:entry-indicator', { detail: { id: 'jobs/pending', indicator: { icon: 'warning', label: 'Daemon down' } } })));
     await waitFor(() => expect(link('Jobs pages', /^Pending/)).toHaveTextContent('Daemon down'));
-    expect(container.querySelector('[data-menu-badge][title="Daemon down"]')).not.toBeNull();
+    // The tooltip of the badge is dsl-ui's card, opened once the pointer rests on it.
+    const badge = link('Jobs pages', /^Pending/).querySelector('[data-menu-badge]');
+    expect(badge).not.toBeNull();
+    fireEvent.pointerEnter(badge!.parentElement!);
+    expect((await screen.findByTestId('tooltip-card')).textContent).toBe('Daemon down');
     act(() => window.dispatchEvent(new CustomEvent('app-core:entry-indicator', { detail: { id: 'jobs/pending', indicator: null } })));
     await waitFor(() => expect(link('Jobs pages', /^Pending/).textContent).toBe('Pending'));
   });
