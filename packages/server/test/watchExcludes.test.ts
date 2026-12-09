@@ -28,6 +28,17 @@ describe('serverWatchExcludes', () => {
     expect(serverWatchExcludes({ registryEntries: entries })).toEqual(['C:/Users/me/.config/task/app-module/**']);
   });
 
+  // A CLI that installs a module for the first time, or one that moves its copy (flow: ~/.config/flow/app-module/<id>/<version>), is not in the registry
+  // when dev:all starts: its folder must already be out of the watch (a flow update restarted the server on 2026-12-09).
+  it('excludes the app-module folder of every CLI under the config root, registered or not yet', () => {
+    expect(serverWatchExcludes({ configRoot: 'C:\\Users\\me\\.config', registryEntries: [] })).toEqual(['C:/Users/me/.config/*/app-module/**']);
+  });
+
+  it('excludes the whole app-module folder when the version sits under a module id (<cli>/app-module/<id>/<version>)', () => {
+    const entries = [{ id: 'flow-chart', source: { type: 'file', path: 'C:/Users/me/.config/flow/app-module/flow-chart/2026.12.9-1171-d5c40741/manifest.json' } }];
+    expect(serverWatchExcludes({ registryEntries: entries })).toEqual(['C:/Users/me/.config/flow/app-module/**']);
+  });
+
   it('ignores a registry entry that has no file source, and a missing global folder', () => {
     expect(serverWatchExcludes({ globalNodeModules: undefined, registryEntries: [{ id: 'x', source: { type: 'url', path: 'https://x' } }, { id: 'y' }] })).toEqual([]);
   });

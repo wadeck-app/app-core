@@ -42,7 +42,7 @@ function watchExcludes() {
       }
     }
   }
-  const globs = serverWatchExcludes({ globalNodeModules, registryEntries });
+  const globs = serverWatchExcludes({ globalNodeModules, registryEntries, configRoot: join(homedir(), '.config') });
   console.log(`[dev-all] server watch excludes ${globs.length} installed folder(s)${globs.length > 0 ? `: ${globs.join(', ')}` : ''}`);
   return globs.flatMap((glob) => ['--exclude', glob]);
 }
