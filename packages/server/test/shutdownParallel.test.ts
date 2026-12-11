@@ -79,9 +79,13 @@ describe('shutdown teardowns run in parallel per dependency level', () => {
     expect(log[log.length - 1]).toBe('end:provider');
   });
 
+  // The timeout also covers the import of each hook file, which takes well over 150 ms when the machine is busy (the test failed twice at 100% CPU,
+  // each time on the import of a tiny file): wide enough for that, still far under the two timeouts a per-module wait would take.
+  const HOOK_TIMEOUT_MS = 600;
+
   it('each hook has its own timeout: a hanging hook is reported and does not delay the others', async () => {
     const warnings: string[] = [];
-    const manager = new ModuleManager({ configDir, hookTimeoutMs: 150, onWarning: (m) => warnings.push(m) });
+    const manager = new ModuleManager({ configDir, hookTimeoutMs: HOOK_TIMEOUT_MS, onWarning: (m) => warnings.push(m) });
     vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     await load(manager, 'hangs', { teardown: 'export default function () { return new Promise(() => {}); }\n' });
     await load(manager, 'quick', { teardown: slowTeardown(20) });
@@ -91,8 +95,8 @@ describe('shutdown teardowns run in parallel per dependency level', () => {
     await manager.shutdown();
     const elapsed = performance.now() - started;
 
-    // One timeout for the whole level, not one per hanging module (that would be 300 ms or more).
-    expect(elapsed).toBeLessThan(290);
+    // One timeout for the whole level, not one per hanging module (that would be twice the timeout or more).
+    expect(elapsed).toBeLessThan(HOOK_TIMEOUT_MS * 2 - 100);
     expect(warnings.filter((w) => w.includes('timed out')).map((w) => w.split(':')[0]).sort()).toEqual(['module "hangs"', 'module "hangs-too"']);
     expect(readModuleLog()).toContain('end:quick');
     expect(manager.list()).toEqual([]);
