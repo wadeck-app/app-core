@@ -11,6 +11,7 @@ import { OUTPUT_DIR } from './outputDir.js';
 import { findProvider, type Links } from './providers.js';
 import { validateSourceManifestFile } from './validate.js';
 import { checkDslUiVersion } from './dslVersion.js';
+import { loadIconCheck } from './iconNames.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
 import { moduleViolations, summariseViolations } from './moduleViolations.js';
@@ -296,7 +297,7 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
   return scanned;
 }
 
-function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, own?: OwnComponents): void {
+function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, notes: string[], own?: OwnComponents): void {
   const abs = path.resolve(moduleDir, viewValue);
   const rel = toPosix(path.relative(moduleDir, abs));
   if (seen.has(abs)) {
@@ -325,7 +326,7 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       issues.push({ file: rel, problem: 'a view must be a YAML/JSON object (with a $type), got something else', fix: 'Start the file with `$type: <Component>`.' });
     } else {
-      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own)) {
+      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own, notes)) {
         issues.push({ file: rel, ...found });
       }
     }
@@ -365,9 +366,9 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
   const seen = new Set<string>();
   manifest.extensionPoints.forEach((ep, index) => {
     if (ep.view.type === 'path') {
-      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, own);
+      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, warnings, own);
     } else if (typeof ep.view.value === 'object' && ep.view.value !== null && !Array.isArray(ep.view.value)) {
-      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own)) {
+      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own, warnings)) {
         issues.push({ file: 'manifest.json', problem: `extensionPoints[${index}] (inline view): ${found.problem}`, fix: found.fix });
       }
     }
@@ -637,8 +638,12 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   checkRoot(moduleDir, issues);
   const scanned = await checkSrc(moduleDir, issues);
   const manifestWarnings: string[] = [];
-  const viewCheck = options.viewCheck ?? loadViewCheckContext();
+  const baseViewCheck = options.viewCheck ?? loadViewCheckContext();
+  // The icons of the views are judged by the names of the dsl-ui installed in the module; when they cannot be read the check says so.
+  const viewCheck: ViewCheckContext = { ...baseViewCheck, icons: baseViewCheck.icons ?? (await loadIconCheck(moduleDir)) };
   const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck);
+  // Said once, however many views write an icon.
+  manifestWarnings.splice(0, manifestWarnings.length, ...new Set(manifestWarnings));
   // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.
   const dslUi = checkDslUiVersion(moduleDir, viewCheck.dslUi);
   issues.push(...dslUi.issues);

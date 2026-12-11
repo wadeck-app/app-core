@@ -740,6 +740,10 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 `check` merges every file it finds and prefixes the names with the module id. A file that is not valid JSON fails `check`; no file means a warning naming it. `package` copies the merged file to `dist-module/dsl-lib/known-keys.json`.
 
+### Icon names in the views
+
+`check` fails a view that writes an icon name dsl-ui does not draw (`unknown-icon`), naming the node, the closest names and the lowercase-with-dashes rule. Only props tagged `@iconProp` in the component (`icon`, `ribbonIcon`, `Icon.name`, ...) are judged; expressions (`$sources...`) are not. The names come from the `@wadeck-app/dsl-ui` installed in the module (`ICON_NAMES`, from 2026.12.11-498): without it, or with an older one, `check` warns `icon names are not checked` when a view writes an icon, and does not fail. Tag the icon prop of your own components with `@iconProp` so their views are judged too.
+
 ### Rules about the components
 
 `check` (so `package`) runs the dsl-renderer rules about your components on every module that has some: `no-styling-in-business` (a business component renders dsl-ui components, never markup, `className` or `style`), `fork-contract` (a component that draws lives in `src/dsl-components/forks/` with a `@fork` block: `@upstream`, `@lacks`, `@considered`) and `no-duplicate-of-dsl-ui`. They run on `src/dsl-components` and on the `src` of the lib packages it imports. No file is needed, and **a finding fails `check`**, naming rule, file and line.

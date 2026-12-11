@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkModule, type CheckIssue } from './check.js';
 import { DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
@@ -70,7 +72,7 @@ describe('check: the views are compiled', () => {
     it('passes a component of the module used with its keys, and no longer says its keys are not checked', async () => {
       const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, withKeys);
       expect(viewIssues(result.issues)).toEqual([]);
-      expect(result.warnings.join('\n')).not.toContain('not checked');
+      expect(result.warnings.join('\n')).not.toContain('keys are not checked');
     });
 
     it('fails a key the component does not know, naming the node', async () => {
@@ -118,5 +120,44 @@ describe('check: the views are compiled', () => {
     const issues = viewIssues((await check('$type: Badgee\nlabel: hi\n')).issues);
     expect(issues).toHaveLength(1);
     expect(issues[0]?.problem).toContain('Badgee');
+  });
+});
+
+// The names of the icons come from the dsl-ui installed in the module (ICON_NAMES): `check` imports them from there, so the module is judged by the
+// icons its own dsl-ui draws. A name outside the list is drawn as text or not at all, which only shows on the page.
+describe('check: the icon names of the views', () => {
+  const dslUi = (): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app/dsl-ui'));
+  const withDslUi = (view: string, extra: Record<string, string | null> = {}) => {
+    const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra });
+    dirs.push(dir);
+    fs.mkdirSync(path.join(dir, 'node_modules', '@wadeck-app'), { recursive: true });
+    fs.symlinkSync(dslUi(), path.join(dir, 'node_modules', '@wadeck-app', 'dsl-ui'), 'junction');
+    return checkModule(dir, { viewCheck: { providedContexts: SHELL } });
+  };
+
+  it('passes a known icon name', async () => {
+    expect(viewIssues((await withDslUi('$type: ButtonAction\nlabel: Add\nicon: plus\n')).issues)).toEqual([]);
+  });
+
+  it('fails an unknown icon name with the node, the closest names and the rule about case', async () => {
+    const issues = viewIssues((await withDslUi('$type: ButtonAction\nlabel: Add\nicon: Plus\n')).issues);
+    expect(issues).toHaveLength(1);
+    expect(issues[0]?.problem).toContain('[unknown-icon]');
+    expect(issues[0]?.problem).toContain('icon "Plus"');
+    expect(issues[0]?.problem).toContain('Did you mean: plus');
+    expect(issues[0]?.problem).toContain('lowercase');
+    expect(issues[0]?.fix).toContain('icon');
+  });
+
+  it('does not judge an icon given by an expression', async () => {
+    expect(viewIssues((await withDslUi('$type: ButtonAction\nlabel: Add\nicon: $sources.row.icon\n')).issues)).toEqual([]);
+  });
+
+  it('says the icons were not checked when the module has no dsl-ui to read the names from, and does not stop the module for it', async () => {
+    const result = await check('$type: ButtonAction\nlabel: Add\nicon: Plus\n');
+    expect(viewIssues(result.issues)).toEqual([]);
+    const warning = result.warnings.find((text) => text.includes('icon names are not checked'));
+    expect(warning).toContain('@wadeck-app/dsl-ui');
+    expect(warning).toContain('Install');
   });
 });

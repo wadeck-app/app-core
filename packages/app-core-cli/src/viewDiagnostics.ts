@@ -2,7 +2,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findUnknownKeys, type DslKeysManifest } from '@wadeck-app/dsl-renderer/build/unknownKeys';
+import { findUnknownIcons } from '@wadeck-app/dsl-renderer/build/unknownIcons';
 import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' };
+import type { IconCheck } from './iconNames.js';
 
 // What `check` compiles the views of a module against: the known keys of dsl-ui's components (bundled with this CLI, so it is the dsl-ui of the shell
 // this CLI serves) and the host contexts that shell provides (`providedContexts` of its build-info.json).
@@ -10,6 +12,9 @@ export interface ViewCheckContext {
   providedContexts: string[];
   // The dsl-ui version of that shell (`dslUi` of its build-info.json): a module built with a newer one is refused (see dslVersion.ts).
   dslUi?: string;
+  // The icon names of the dsl-ui installed in the module, or why they could not be read (see loadIconCheck): in that case the icon props are not
+  // judged, and a view that writes one says so.
+  icons?: IconCheck | string;
 }
 
 export interface ViewProblem {
@@ -48,9 +53,28 @@ export interface OwnComponents {
   keys?: DslKeysManifest;
 }
 
+// A view that writes an icon name (not an expression) in an icon prop of the manifest.
+function writesIcon(value: unknown, manifest: DslKeysManifest): boolean {
+  if (Array.isArray(value)) {
+    return value.some((item) => writesIcon(item, manifest));
+  }
+  if (value === null || typeof value !== 'object') {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  const type = record['$type'];
+  const iconProps = typeof type === 'string' ? (manifest[type]?.iconProps ?? []) : [];
+  const writtenHere = iconProps.some((prop) => {
+    const written = record[prop];
+    return typeof written === 'string' && written !== '' && !written.startsWith('$');
+  });
+  return writtenHere || Object.values(record).some((child) => writesIcon(child, manifest));
+}
+
 // Findings of the DSL compiler for one parsed view that stop a module from shipping: every error, and the two warnings that mean a context
 // is missing or was not checked (`missing-host-context`, `host-contexts-unchecked`). Types of other modules ("<module>:<Name>") are not judged.
-export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, own?: OwnComponents): ViewProblem[] {
+// `notes` receives what check cannot judge for this view (the icon names could not be read): warnings, not problems.
+export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, own?: OwnComponents, notes?: string[]): ViewProblem[] {
   const manifest = own?.keys === undefined ? MANIFEST : { ...MANIFEST, ...own.keys };
   const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
@@ -61,7 +85,12 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
       return type.includes(':') || (own !== undefined && MANIFEST[type] === undefined);
     },
   });
-  return diagnostics
+  const icons = context.icons;
+  if (typeof icons === 'string' && writesIcon(doc, manifest)) {
+    notes?.push(icons);
+  }
+  const iconDiagnostics = icons === undefined || typeof icons === 'string' ? [] : findUnknownIcons(doc, manifest, { iconNames: icons.iconNames, ...(icons.closest === undefined ? {} : { closest: icons.closest }) });
+  return [...diagnostics, ...iconDiagnostics]
     .filter((d) => d.severity === 'error' || BLOCKING_WARNINGS.has(d.code))
     .map((d) => ({ problem: `[${d.code}] ${d.type} at ${d.nodePath}: ${d.message}`, fix: `Fix the node ${d.nodePath} (${d.type}) as the message says.` }));
 }
