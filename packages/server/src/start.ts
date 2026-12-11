@@ -1,4 +1,5 @@
 import { buildServer, type BuildServerOptions } from './server.js';
+import { MIN_CHECKER_CLI } from './checkerGate.js';
 import { resolvePort } from './port.js';
 import { removePortFile, writePortFile } from './portFile.js';
 
@@ -11,7 +12,8 @@ export interface RunningServer {
 // listen on the configured port, then publish server.port.json for Orchestrator's portFile liveness.
 // `port` wins over APP_CORE_PORT (an application made of one module asks for its own, next to a global app-core on 4850).
 export async function startServer(opts: BuildServerOptions & { port?: number } = {}): Promise<RunningServer> {
-  const { server, manager } = await buildServer(opts);
+  // The shell refuses a module checked by an app-core-cli older than MIN_CHECKER_CLI (`minChecker: false` turns it off: tests, runs from sources).
+  const { server, manager } = await buildServer({ ...opts, minChecker: opts.minChecker ?? MIN_CHECKER_CLI });
   const requested = opts.port ?? resolvePort();
   await server.listen({ port: requested, host: '127.0.0.1' });
   // Port 0 asks the system for a free port: the port file and the caller need the one really bound, never 0.

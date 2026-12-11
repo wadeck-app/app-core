@@ -120,6 +120,55 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
   });
 });
 
+// The rules of the renderer are whatever its `dslLibRules` lists: a rule published later needs no release of the CLI, reads every file of the component
+// roots (.tsx, .ts, tests, .css) and is as unbypassable as the first three.
+describe('moduleViolations with a rule the CLI does not know', () => {
+  // A dsl-renderer stand-in that lists one new rule; it reports every file it is given that ends with the extension in its config.
+  const NEW_RULE = [
+    "export const dslLibRules = [{",
+    "  id: 'dsl-renderer/no-handwritten-css',",
+    "  defaultSeverity: 'info',",
+    "  async check(files) { return files.filter((file) => file.endsWith('.css')).map((file) => ({ file, line: 1, message: 'hand-written css' })); },",
+    "}, {",
+    "  id: 'dsl-renderer/no-look-pinning-tests',",
+    "  defaultSeverity: 'info',",
+    "  async check(files) { return files.filter((file) => /\\.test\\.tsx?$/.test(file)).map((file) => ({ file, line: 2, message: 'a test pins a class' })); },",
+    "}];",
+  ].join('\n');
+  const withStub = (files: Record<string, string | null>): string => {
+    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files });
+    dirs.push(dir);
+    const pkg = path.join(dir, 'node_modules', '@wadeck-app', 'dsl-renderer');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@wadeck-app/dsl-renderer', version: '0.0.0', type: 'module', exports: { './violations': './violations.js' } }));
+    fs.writeFileSync(path.join(pkg, 'violations.js'), NEW_RULE);
+    return dir;
+  };
+
+  it('gives the rules the css, the ts and the test files of the component roots, and runs every listed rule as an error', async () => {
+    const result = await moduleViolations(
+      withStub({ 'src/dsl-components/look.css': '.a { color: red; }', 'src/dsl-components/Hello.test.tsx': 'export {};', 'src/dsl-components/helpers.ts': 'export {};' }),
+    );
+    expect(result.problems).toEqual([]);
+    const found = result.violations.map((violation) => `${violation.rule} ${violation.file}`).sort();
+    expect(found).toContain('dsl-renderer/no-handwritten-css src/dsl-components/look.css');
+    expect(found).toContain('dsl-renderer/no-look-pinning-tests src/dsl-components/Hello.test.tsx');
+    expect(result.violations.every((violation) => violation.severity === 'error')).toBe(true);
+  });
+
+  it('does not read node_modules', async () => {
+    const dir = withStub({ 'src/dsl-components/node_modules/x/look.css': 'a {}' });
+    expect((await moduleViolations(dir)).violations.filter((violation) => violation.file.includes('node_modules'))).toEqual([]);
+  });
+
+  it('refuses a config that lowers it, like the first three', async () => {
+    const result = await moduleViolations(withStub({ 'src/dsl-components/look.css': 'a {}', [VIOLATIONS_CONFIG]: config("'dsl-renderer/no-handwritten-css': false") }));
+    expect(result.violations.some((violation) => violation.rule === 'dsl-renderer/no-handwritten-css' && violation.severity === 'error')).toBe(true);
+    expect(result.ignored).toHaveLength(1);
+    expect(result.ignored[0]).toContain('dsl-renderer/no-handwritten-css');
+  });
+});
+
 describe('summariseViolations', () => {
   it('gives one line per rule and severity with the files that have the most findings first', () => {
     const at = (file: string) => ({ rule: 'dsl-renderer/no-styling-in-business', severity: 'info' as const, file, line: 1, message: 'm' });

@@ -621,14 +621,14 @@ async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Pro
     issues.push({
       file: path.isAbsolute(file) ? path.relative(moduleDir, file).replace(/\\/g, '/') : file,
       problem: line,
-      fix: 'Remove that setting from the config: the three layer rules (no-styling-in-business, fork-contract, no-duplicate-of-dsl-ui) always fail `check` and `package`. Fix the findings instead: move markup to src/dsl-components/forks/ with a @fork block, or use the dsl-ui component.',
+      fix: 'Remove that setting from the config: the dsl-renderer rules about the components (no-styling-in-business, fork-contract, no-duplicate-of-dsl-ui and the ones added since) always fail `check` and `package`. Fix the findings instead: move markup to src/dsl-components/forks/ with a @fork block, or use the dsl-ui component.',
     });
   }
   for (const found of errors) {
     issues.push({
       file: found.file,
       problem: `${found.rule} at line ${found.line}: ${found.message}`,
-      fix: 'Keep the component a business one (no markup, no className), or move it to src/dsl-components/forks/ and justify it with a @fork block (@upstream, @lacks, @considered).',
+      fix: 'Fix it as the message says. Keep the component a business one (no markup, no className), or move it to src/dsl-components/forks/ and justify it with a @fork block (@upstream, @lacks, @considered). A config cannot lower these rules.',
     });
   }
   const others = result.violations.filter((found) => found.severity !== 'error');

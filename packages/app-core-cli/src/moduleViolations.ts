@@ -10,14 +10,12 @@ import { findLibPackageRoots } from './libKnownKeys.js';
 // be installed where a module is packaged, and its output carries no severity. The rules are the ones of the dsl-renderer installed in the module
 // (the version it is built with), loaded when needed: they bring the TypeScript compiler, which has no place in the CLI bundle.
 //
-// Every module that has components is judged by the three rules, with no file to write, and a finding STOPS the module: that is what makes the
-// agents write the components cleanly. A `.violations/config.ts` cannot lower or turn off these three rules: the setting is ignored, the rules
+// Every module that has components is judged by every rule the renderer lists (`dslLibRules`, never a fixed list: a rule published later needs no release of this CLI), with no file to write, and a finding STOPS the module: that is what makes the
+// agents write the components cleanly. A `.violations/config.ts` cannot lower or turn off any of these rules: the setting is ignored, the rules
 // stay errors, and the config file is named in `ignored` (check fails on it). No flag and no environment variable changes that. The rule's own
 // default severity (info) is not used: the runner of the repo rolls a rule out gently, packaging does not.
 const DEFAULT_SEVERITY: Severity = 'error';
 export const VIOLATIONS_CONFIG = '.violations/config.ts';
-// The rules of the three layers of an app: a module cannot soften them.
-const LOCKED_RULES: ReadonlySet<string> = new Set(['no-styling-in-business', 'fork-contract', 'no-duplicate-of-dsl-ui']);
 
 type Severity = 'error' | 'warning' | 'info';
 
@@ -116,20 +114,24 @@ function settingOf(value: unknown, fallback: Severity): RuleSetting | undefined 
   return undefined;
 }
 
-function tsxFiles(dir: string): string[] {
+// What the rules read: components, helpers, tests and style sheets. Each rule keeps the files it needs (tests, stories, generated code and build output
+// are skipped by the rules themselves).
+const RULE_FILE = /\.(?:tsx|ts|css)$/;
+
+function ruleFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) {
     return [];
   }
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx') && !entry.parentPath.split(/[\\/]/).includes('node_modules'))
+    .filter((entry) => entry.isFile() && RULE_FILE.test(entry.name) && !path.join(entry.parentPath, entry.name).split(/[\\/]/).includes('node_modules'))
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
 // The components the rules look at: `src/dsl-components` of the module and the `src` of each lib package its components import.
 function componentFiles(moduleDir: string): string[] {
   const roots = [path.join(path.resolve(moduleDir), 'src', 'dsl-components'), ...findLibPackageRoots(moduleDir).map((root) => path.join(root, 'src'))];
-  return [...new Set(roots.flatMap(tsxFiles))].sort();
+  return [...new Set(roots.flatMap(ruleFiles))].sort();
 }
 
 export async function moduleViolations(moduleDir: string): Promise<ModuleViolationsResult> {
@@ -168,7 +170,8 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
       continue;
     }
     const wanted = settingOf(value, DEFAULT_SEVERITY) ?? { severity: false };
-    if (LOCKED_RULES.has(shortName(key)) && wanted.severity !== DEFAULT_SEVERITY) {
+    // Every rule the renderer lists is locked, the ones published after this CLI included.
+    if (wanted.severity !== DEFAULT_SEVERITY) {
       ignored.push(`${shownConfig} sets ${rule.id} to ${wanted.severity === false ? 'off' : wanted.severity}: a module cannot lower or turn off this rule, the setting is ignored and every finding stays an error`);
       continue;
     }

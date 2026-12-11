@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { checkerProblem } from '../checkerGate.js';
 import { getErrorMessage } from '../errors.js';
 import { SharedVersionError } from '../dslLib.js';
 import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest.js';
@@ -14,6 +16,8 @@ export interface ModulesRoutesOptions {
   manager: ModuleManager;
   // Runs before register, update and unregister: the machine token / PIN check (see auth/registerGuard.ts).
   registerGuard: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  // Refuse a register / update whose manifest was not checked by an app-core-cli at least this version (see checkerGate.ts); absent: not enforced.
+  minChecker?: string;
 }
 
 // A 400 whose message already says what is wrong and where; `issues` keeps the raw validation detail.
@@ -86,15 +90,34 @@ function withReceivedPath(err: ManifestFileError, received: string, resolved: st
   return hint === '' ? err : new ManifestFileError(`${getErrorMessage(err)} ${hint}`);
 }
 
+// Before anything is loaded: a manifest that was not checked by a recent app-core-cli is refused, the registry and the running module untouched.
+// A manifest that cannot be read is left to the loader, whose message names the path and the fix.
+function refuseUnchecked(id: string, manifestPath: string, received: string, minChecker: string): void {
+  let manifest: unknown;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch {
+    return;
+  }
+  const problem = checkerProblem(manifest, minChecker);
+  if (problem !== undefined) {
+    throw new InvalidRequestError(`module "${id}": cannot register ${received === manifestPath ? manifestPath : `${manifestPath} (sent as ${received})`}: ${problem}`, []);
+  }
+}
+
 async function handleRegisterOrUpdate(
   body: unknown,
   modulesDir: string,
   manager: ModuleManager,
   report: ChangeReport,
+  minChecker: string | undefined,
 ): Promise<{ id: string; version: string; extensionPoints: number; held?: string[] }> {
   // A ZodError here is a bad request body: sendError words it as such.
   const payload = parseRegistrationPayload(body);
   const manifestPath = path.resolve(payload.source.path);
+  if (minChecker !== undefined) {
+    refuseUnchecked(payload.id, manifestPath, payload.source.path, minChecker);
+  }
   const entry: RegistryEntry = { id: payload.id, source: { type: 'file', path: manifestPath } };
 
   let loaded;
@@ -122,12 +145,12 @@ async function handleRegisterOrUpdate(
 }
 
 export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutesOptions): Promise<void> {
-  const { modulesDir, manager, registerGuard } = opts;
+  const { modulesDir, manager, registerGuard, minChecker } = opts;
 
   const registration = (status: number) => async (req: { body: unknown }, reply: FastifyReply) => {
     const report = newChangeReport();
     try {
-      const result = await handleRegisterOrUpdate(req.body, modulesDir, manager, report);
+      const result = await handleRegisterOrUpdate(req.body, modulesDir, manager, report, minChecker);
       return reply.code(status).send({ ...result, cascaded: report.cascaded, recovered: report.recovered });
     } catch (err) {
       if (err instanceof RegistrationFailure) {

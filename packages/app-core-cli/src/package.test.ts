@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { packageModule, parsePackageArgs, resolveVersion, validatePackagedOutput } from './package.js';
 import { validateManifestFile } from './validate.js';
+import { CLI_VERSION } from './cliVersion.js';
 import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
 
 const dirs: string[] = [];
@@ -481,5 +482,22 @@ describe('packageModule: lifecycle hooks', () => {
       }),
     );
     expect(() => validatePackagedOutput(outPath)).toThrow(/lifecycle\.teardown.*teardown\.cjs.*does not exist/s);
+  });
+});
+
+// The shell refuses a bundle whose manifest does not say which app-core-cli checked it and that no finding of the layer rules remains
+// (server/src/checkerGate.ts): `package` writes that record, as the last thing, from the CLI that ran the check.
+describe('packageModule writes the checker record', () => {
+  it('records the version of the CLI that checked the module and no finding of the layer rules', async () => {
+    const out = outDir();
+    await packageModule({ moduleDir: module_({}), outDir: out, version: '1.2.3', cliVersion: '2026.12.11-400-abcdef01' });
+    const manifest = JSON.parse(read(out, 'manifest.json')) as { checked?: unknown };
+    expect(manifest.checked).toEqual({ cli: '2026.12.11-400-abcdef01', layerFindings: 0 });
+  });
+
+  it('records the version of this CLI when none is given', async () => {
+    const out = outDir();
+    await packageModule({ moduleDir: module_({}), outDir: out, version: '1.2.3' });
+    expect((JSON.parse(read(out, 'manifest.json')) as { checked?: { cli?: unknown } }).checked?.cli).toBe(CLI_VERSION);
   });
 });

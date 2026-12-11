@@ -44,6 +44,9 @@ export interface BuildServerOptions {
   authClock?: () => number;
   // What GET /api/app-update and POST /api/app-update/restart need: given by `app-core-cli serve`; absent from a run from sources.
   update?: AppUpdateOptions;
+  // Refuse register / update of a manifest not checked by an app-core-cli at least this version (checkerGate.ts). `startServer` enforces MIN_CHECKER_CLI unless
+  // this says `false`; `buildServer` alone enforces nothing when absent (tests).
+  minChecker?: string | false;
 }
 
 export interface AppCoreServer {
@@ -164,7 +167,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   await server.register(authRoutes, { configDir, allowedHosts: allowedHostSet(allowedHostsFrom(opts.allowedHosts)), registerProtection, ...(opts.authClock === undefined ? {} : { now: opts.authClock }) });
   // The update indicator of the top bar: what the updater recorded, and the restart that starts the installed version.
   await server.register(appUpdateRoutes, { update: resolveUpdateOptions(opts.update ?? {}), configDir, ...(opts.authClock === undefined ? {} : { now: opts.authClock }) });
-  await server.register(modulesRoutes, { modulesDir, manager, registerGuard: createRegisterGuard({ configDir, token: cliToken, mode: registerProtection, now: opts.authClock }) });
+  await server.register(modulesRoutes, { modulesDir, manager, registerGuard: createRegisterGuard({ configDir, token: cliToken, mode: registerProtection, now: opts.authClock }), ...(typeof opts.minChecker === 'string' ? { minChecker: opts.minChecker } : {}) });
   await server.register(slotsRoutes, { manager });
   // What the shell tells about itself (a lib that did not load, a component that failed to render): written to the log of this process.
   await server.register(clientLogRoutes);

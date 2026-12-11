@@ -6,6 +6,7 @@ import semver from 'semver';
 import type { Manifest, SourceManifest } from '@wadeck-app/app-core-sdk';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { appCoreShared } from './appCoreShared.js';
+import { CLI_VERSION } from './cliVersion.js';
 import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
@@ -17,6 +18,8 @@ export interface PackageOptions {
   version: string;
   // Package name -> folder, for provider modules that are not installed in node_modules (see providers.ts).
   links?: Links;
+  // The version written as the checker of the bundle; this CLI's own when absent (tests give one).
+  cliVersion?: string;
 }
 
 export interface PackageResult {
@@ -343,6 +346,9 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     version: options.version,
     backendEntryPath: `./${BACKEND_OUTPUT}`,
     ...(lifecycle === undefined ? {} : { lifecycle }),
+    // Who checked this module: the shell refuses a bundle checked by a CLI older than the one that locked the layer rules (server/src/checkerGate.ts).
+    // `package` stops on any finding of those rules (check above), so the count written is the one that passed: 0.
+    checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0 },
     ...(manifest.requires === undefined ? {} : { requires: manifest.requires }),
     ...(manifest.optionalRequires === undefined ? {} : { optionalRequires: manifest.optionalRequires }),
     ...(expose === undefined ? {} : { expose }),

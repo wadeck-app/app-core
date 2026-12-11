@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { CLI_VERSION } from './cliVersion.js';
 import { validateManifestFile } from './validate.js';
 import { DEV_USAGE, parseDevArgs, runDev } from './dev.js';
 import { runServe } from './serve.js';
@@ -30,8 +31,7 @@ import { readHidden } from './hiddenPrompt.js';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 
 // Injected by esbuild at bundle time via define; falls back to dev placeholder.
-declare const __APP_CORE_CLI_VERSION__: string;
-const VERSION = typeof __APP_CORE_CLI_VERSION__ !== 'undefined' ? __APP_CORE_CLI_VERSION__ : '0.0.0-dev';
+const VERSION = CLI_VERSION;
 const PKG_NAME = '@wadeck-app/app-core-cli';
 const configDir = process.env['APP_CORE_CLI_CONFIG_DIR'] ?? ConfigDir.get('app-core-cli');
 const bundlePath = process.env['LAUNCHER_BUNDLE_OVERRIDE'] ?? fileURLToPath(import.meta.url);
