@@ -56,6 +56,10 @@ function checkEntryNames(entries: ComponentRegistryEntry[]): void {
   }
 }
 
+// A lib whose import failed (the server was restarting, a network blip) is imported again after a growing delay, for as long as the module is
+// listed: the same URL would otherwise never be tried again and its components stay unknown on every page that uses them.
+const RETRY_DELAYS_MS = [2000, 5000, 15_000, 30_000, 60_000];
+
 // Keeps the registry in step with the polled module list: loads the dsl-lib of every module that
 // declares one (once per entry URL), and drops the components and stylesheet of modules that
 // disappeared or whose URL changed (hot-swap). Statuses drive the per-module render gate.
@@ -64,6 +68,17 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
   const loaded = useRef(new Map<string, LoadedLib>());
   const attempts = useRef(new Map<string, string>());
   const generation = useRef(0);
+  const failures = useRef(new Map<string, number>());
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const [retryTick, setRetryTick] = useState(0);
+
+  useEffect(
+    () => () => {
+      timers.current.forEach((timer) => clearTimeout(timer));
+      timers.current.clear();
+    },
+    [],
+  );
 
   useEffect(() => {
     const desired = new Map(modules.filter((m) => m.dslLib !== undefined).map((m) => [m.id, m.dslLib!]));
@@ -84,6 +99,9 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
       loaded.current.get(id)?.link?.remove();
       loaded.current.delete(id);
       attempts.current.delete(id);
+      failures.current.delete(id);
+      clearTimeout(timers.current.get(id));
+      timers.current.delete(id);
       unregisterModuleEntries(id);
       setStatus(id, undefined);
     };
@@ -104,7 +122,10 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
         continue;
       }
       attempts.current.set(id, want.entryUrl);
-      setStatus(id, { state: 'loading' });
+      // A retry keeps showing the failure (and the time of the next try) instead of flashing back to loading.
+      if (!failures.current.has(id)) {
+        setStatus(id, { state: 'loading' });
+      }
       void importer(want.entryUrl)
         .then((mod) => {
           // A module dropped and re-registered with the same URL while this import was in flight has a
@@ -119,6 +140,7 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
           registerModuleEntries(id, mod.default);
           const link = want.cssUrl === undefined ? undefined : injectCss(id, want.cssUrl);
           loaded.current.set(id, { entryUrl: want.entryUrl, cssUrl: want.cssUrl, link });
+          failures.current.delete(id);
           generation.current += 1;
           setStatus(id, { state: 'ready', generation: generation.current });
         })
@@ -126,13 +148,27 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
           if (attempts.current.get(id) !== want.entryUrl) {
             return;
           }
+          const count = failures.current.get(id) ?? 0;
+          failures.current.set(id, count + 1);
+          const delay = RETRY_DELAYS_MS[Math.min(count, RETRY_DELAYS_MS.length - 1)]!;
           setStatus(id, {
             state: 'error',
-            message: `Failed to load the components of module "${id}" from ${want.entryUrl}: ${getErrorMessage(err)}`,
+            message: `Failed to load the components of module "${id}" from ${want.entryUrl}: ${getErrorMessage(err)}. Trying again in ${delay / 1000} s.`,
           });
+          timers.current.set(
+            id,
+            setTimeout(() => {
+              timers.current.delete(id);
+              // Only if this is still the attempt that failed (the module may have a new URL or be gone by now).
+              if (attempts.current.get(id) === want.entryUrl && !loaded.current.has(id)) {
+                attempts.current.delete(id);
+                setRetryTick((tick) => tick + 1);
+              }
+            }, delay),
+          );
         });
     }
-  }, [modules, importer]);
+  }, [modules, importer, retryTick]);
 
   return statuses;
 }
@@ -156,9 +192,21 @@ export function ModuleLibGate({
   quiet?: boolean;
   children: React.ReactNode;
 }): React.ReactElement {
-  const status = useContext(ModuleLibsContext)[moduleId];
+  const statuses = useContext(ModuleLibsContext);
+  const status = statuses[moduleId];
+  const shown = useRef(false);
+  // The page of this module may use the components of the others (`<module>:<Name>`): the first time, wait for the libs still loading, or the
+  // page would say "Unknown component type" for a component that is a moment away. A lib that failed does not hold it back (its error is shown
+  // by the banner, and it is imported again).
+  const others = Object.entries(statuses).filter(([id, other]) => id !== moduleId && other.state === 'loading');
+  if (!shown.current && others.length > 0 && status?.state !== 'error') {
+    return quiet ? <></> : <p className="p-4 text-muted">Loading the components of {others.map(([id]) => `"${id}"`).join(', ')}...</p>;
+  }
+  // Every lib that becomes ready (a retry that worked, a new version) shows the page again from scratch: its unknown components are looked up again.
+  const registryGeneration = Math.max(0, ...Object.values(statuses).map((other) => (other.state === 'ready' ? other.generation : 0)));
   if (status === undefined) {
-    return <>{children}</>;
+    shown.current = true;
+    return <React.Fragment key={registryGeneration}>{children}</React.Fragment>;
   }
   if (status.state === 'loading') {
     return quiet ? <></> : <p className="p-4 text-muted">Loading the components of "{moduleId}"...</p>;
@@ -172,5 +220,6 @@ export function ModuleLibGate({
       </p>
     );
   }
-  return <React.Fragment key={status.generation}>{children}</React.Fragment>;
+  shown.current = true;
+  return <React.Fragment key={registryGeneration}>{children}</React.Fragment>;
 }

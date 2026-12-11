@@ -222,3 +222,108 @@ describe('a module component used from YAML as $type: <moduleId>:<Name>', () => 
     expect(await screen.findByTestId('hello')).toHaveTextContent('hi world');
   });
 });
+
+// A page that shows "Unknown component type: other:Gauge" was never tried again: the lib of "other" failed once (the server was restarting) and
+// the same URL was never imported again, or "other" was still loading when the page rendered, and the page did not look again when it was ready.
+describe('useModuleLibs: a failed import is tried again', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('imports again after a delay, says it will, and ends ready once the server answers', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const importer: LibImporter = async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new TypeError('Failed to fetch');
+      }
+      return { default: [hello('v1')] };
+    };
+    const { result } = renderHook(() => useModuleLibs([moduleWithLib('orchestrator', '/lib/a.mjs?v=1')], importer));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    const failed = result.current['orchestrator'];
+    expect(failed?.state).toBe('error');
+    expect(failed?.state === 'error' ? failed.message : '').toMatch(/trying again in 2 s/i);
+    expect(failed?.state === 'error' ? failed.message : '').not.toContain('Failed to fetch');
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    expect(calls).toBe(2);
+    expect(result.current['orchestrator']?.state).toBe('ready');
+    expect(appRegistry['orchestrator:Hello']).toBeDefined();
+  });
+
+  it('waits longer each time and stops trying once the module is gone', async () => {
+    vi.useFakeTimers();
+    const importer = vi.fn<LibImporter>(async () => {
+      throw new Error('boom');
+    });
+    const { result, rerender } = renderHook(({ list }) => useModuleLibs(list, importer), { initialProps: { list: [moduleWithLib('orchestrator', '/lib/a.mjs?v=1')] } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    expect(importer).toHaveBeenCalledTimes(2);
+    const second = result.current['orchestrator'];
+    expect(second?.state === 'error' ? second.message : '').toMatch(/trying again in 5 s/i);
+
+    rerender({ list: [] });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    });
+    expect(importer).toHaveBeenCalledTimes(2);
+    expect(result.current['orchestrator']).toBeUndefined();
+  });
+});
+
+describe('ModuleLibGate: the components of the other modules', () => {
+  function Counter({ log }: { log: string[] }): React.ReactElement {
+    React.useEffect(() => {
+      log.push('mount');
+    }, [log]);
+    return <p>content</p>;
+  }
+
+  const tree = (statuses: React.ComponentProps<typeof ModuleLibsProvider>['value'], log: string[]) => (
+    <ModuleLibsProvider value={statuses}>
+      <ModuleLibGate moduleId="orchestrator">
+        <Counter log={log} />
+      </ModuleLibGate>
+    </ModuleLibsProvider>
+  );
+
+  it('waits, the first time, for the libs still loading (its page may use their components), and names them', () => {
+    const log: string[] = [];
+    const view = render(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'loading' } }, log));
+    expect(screen.queryByText('content')).toBeNull();
+    expect(screen.getByText(/other/)).toBeInTheDocument();
+    view.rerender(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'ready', generation: 2 } }, log));
+    expect(screen.getByText('content')).toBeInTheDocument();
+  });
+
+  it('does not wait for a lib that failed: its error is shown elsewhere and it is tried again', () => {
+    render(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'error', message: 'it broke' } }, []));
+    expect(screen.getByText('content')).toBeInTheDocument();
+  });
+
+  it('shows the page again, from scratch, once another lib is ready later (a retry that worked, a new version): the unknown component is found', () => {
+    const log: string[] = [];
+    const view = render(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'error', message: 'it broke' } }, log));
+    expect(log).toEqual(['mount']);
+    view.rerender(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'ready', generation: 2 } }, log));
+    expect(log).toEqual(['mount', 'mount']);
+  });
+
+  it('does not hide a page already shown when another lib starts loading again (a new version of it)', () => {
+    const log: string[] = [];
+    const view = render(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'ready', generation: 2 } }, log));
+    view.rerender(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'loading' } }, log));
+    expect(screen.getByText('content')).toBeInTheDocument();
+  });
+});
