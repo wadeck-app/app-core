@@ -744,6 +744,10 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 `check` fails a view that writes an icon name dsl-ui does not draw (`unknown-icon`), naming the node, the closest names and the lowercase-with-dashes rule. Only props tagged `@iconProp` in the component (`icon`, `ribbonIcon`, `Icon.name`, ...) are judged; expressions (`$sources...`) are not. The names come from the `@wadeck-app/dsl-ui` installed in the module (`ICON_NAMES`, from 2026.12.11-498): without it, or with an older one, `check` warns `icon names are not checked` when a view writes an icon, and does not fail. Tag the icon prop of your own components with `@iconProp` so their views are judged too.
 
+### Names imported from dsl-ui
+
+Your components run on the shell's copy of dsl-ui. `check` fails a file of `src/dsl-components` that imports by name (`import { X } from '@wadeck-app/dsl-ui'`, `type` imports excluded) something the shell does not export: it would be `undefined` on the page ("Element type is invalid"). The list is `dslUiExports` of the shell's `build-info.json`; a shell built before it existed gives the warning `not checked` instead. Only `src/dsl-components` is scanned, not the sources of lib packages it imports.
+
 ### Rules about the components
 
 `check` (so `package`) runs the dsl-renderer rules about your components on every module that has some: `no-styling-in-business` (a business component renders dsl-ui components, never markup, `className` or `style`), `fork-contract` (a component that draws lives in `src/dsl-components/forks/` with a `@fork` block: `@upstream`, `@lacks`, `@considered`) and `no-duplicate-of-dsl-ui`. They run on `src/dsl-components` and on the `src` of the lib packages it imports. No file is needed, and **a finding fails `check`**, naming rule, file and line.

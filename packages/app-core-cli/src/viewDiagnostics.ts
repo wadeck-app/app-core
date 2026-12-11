@@ -12,6 +12,8 @@ export interface ViewCheckContext {
   providedContexts: string[];
   // The dsl-ui version of that shell (`dslUi` of its build-info.json): a module built with a newer one is refused (see dslVersion.ts).
   dslUi?: string;
+  // Every name the dsl-ui of that shell exports (`dslUiExports` of its build-info.json); absent when the shell was built before it was written.
+  dslUiExports?: string[];
   // The icon names of the dsl-ui installed in the module, or why they could not be read (see loadIconCheck): in that case the icon props are not
   // judged, and a view that writes one says so.
   icons?: IconCheck | string;
@@ -36,14 +38,15 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
   if (file === undefined) {
     throw new Error(`The build-info.json of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the views cannot be checked against the host contexts it provides. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }
-  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown };
+  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown; dslUiExports?: unknown };
   if (!Array.isArray(info.providedContexts) || !info.providedContexts.every((name) => typeof name === 'string')) {
     throw new Error(`${file} has no "providedContexts" list (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
   if (typeof info.dslUi !== 'string') {
     throw new Error(`${file} has no "dslUi" version (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
-  return { providedContexts: info.providedContexts, dslUi: info.dslUi };
+  const exports = Array.isArray(info.dslUiExports) && info.dslUiExports.every((name) => typeof name === 'string') ? (info.dslUiExports as string[]) : undefined;
+  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }) };
 }
 
 // The components a module brings. With their known keys (`keys`, the file its lib commits, names "<id>:<Name>") they are judged like the ones of

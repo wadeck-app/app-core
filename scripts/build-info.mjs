@@ -5,6 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 function versionOf(file) {
   if (!existsSync(file)) {
@@ -41,7 +42,16 @@ function takeProvidedContexts(destDir) {
   return names;
 }
 
-export function writeBuildInfo(destDir, repoRoot) {
+// Every name dsl-ui exports: a module's check compares the names its components import with them. Read from the installed package, never a copy.
+async function dslUiExports(repoRoot) {
+  const entry = resolve(repoRoot, 'node_modules', '@wadeck-app', 'dsl-ui', 'dist', 'index.js');
+  if (!existsSync(entry)) {
+    throw new Error(`${entry} not found: run "npm install" before building the frontend.`);
+  }
+  return Object.keys(await import(pathToFileURL(entry).href)).sort();
+}
+
+export async function writeBuildInfo(destDir, repoRoot) {
   const buildInfo = {
     builtAt: new Date().toISOString(),
     // The CI injects the published calver into app-core-cli before building; a local build reads 0.0.1.
@@ -54,6 +64,8 @@ export function writeBuildInfo(destDir, repoRoot) {
     reactRouterDom: installedVersion(repoRoot, 'react-router-dom'),
     // Names of dsl-ui's HOST_CONTEXTS this shell provides to the pages of the modules.
     providedContexts: takeProvidedContexts(destDir),
+    // Names dsl-ui exports (components, hooks): what the components of a module may import from it.
+    dslUiExports: await dslUiExports(repoRoot),
   };
   writeFileSync(resolve(destDir, 'build-info.json'), JSON.stringify(buildInfo, null, 2) + '\n');
   return buildInfo;

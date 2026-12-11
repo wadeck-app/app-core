@@ -21,5 +21,5 @@ if (existsSync(dest)) rmSync(dest, { recursive: true });
 cpSync(src, dest, { recursive: true });
 console.log(`Copied packages/frontend-shell/dist -> public (${dest})`);
 
-const buildInfo = writeBuildInfo(dest, repoRoot);
-console.log(`Wrote public/build-info.json ${JSON.stringify(buildInfo)}`);
+const buildInfo = await writeBuildInfo(dest, repoRoot);
+console.log(`Wrote public/build-info.json ${JSON.stringify({ ...buildInfo, dslUiExports: `${buildInfo.dslUiExports.length} names` })}`);

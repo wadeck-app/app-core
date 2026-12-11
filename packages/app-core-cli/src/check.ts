@@ -12,6 +12,7 @@ import { findProvider, type Links } from './providers.js';
 import { validateSourceManifestFile } from './validate.js';
 import { checkDslUiVersion } from './dslVersion.js';
 import { loadIconCheck } from './iconNames.js';
+import { checkDslUiImports } from './dslUiImports.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
 import { moduleViolations, summariseViolations } from './moduleViolations.js';
@@ -648,6 +649,10 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   const dslUi = checkDslUiVersion(moduleDir, viewCheck.dslUi);
   issues.push(...dslUi.issues);
   manifestWarnings.push(...dslUi.warnings);
+  // ... and so is a name they import that the shell's copy does not export.
+  const imports = checkDslUiImports(moduleDir, viewCheck.dslUiExports);
+  issues.push(...imports.issues);
+  manifestWarnings.push(...imports.warnings);
   checkPublishing(moduleDir, issues);
   manifestWarnings.push(...(await checkComponentRules(moduleDir, issues)));
   let warnings: string[] = manifestWarnings;

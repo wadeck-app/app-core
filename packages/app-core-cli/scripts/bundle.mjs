@@ -14,7 +14,7 @@ import { writeBuildInfo } from '../../../scripts/build-info.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
 
-function copyFrontendAssets() {
+async function copyFrontendAssets() {
   const frontendDist = path.join(root, '../frontend-shell/dist');
   const targetPublic = path.join(root, 'dist/public');
   if (!fs.existsSync(frontendDist)) {
@@ -26,11 +26,11 @@ function copyFrontendAssets() {
   fs.rmSync(targetPublic, { recursive: true, force: true });
   fs.cpSync(frontendDist, targetPublic, { recursive: true });
   console.log(`Copied frontend-shell/dist -> ${path.relative(root, targetPublic)}`);
-  const buildInfo = writeBuildInfo(targetPublic, path.join(root, '../..'));
-  console.log(`Wrote dist/public/build-info.json ${JSON.stringify(buildInfo)}`);
+  const buildInfo = await writeBuildInfo(targetPublic, path.join(root, '../..'));
+  console.log(`Wrote dist/public/build-info.json ${JSON.stringify({ ...buildInfo, dslUiExports: `${buildInfo.dslUiExports.length} names` })}`);
 }
 
-copyFrontendAssets();
+await copyFrontendAssets();
 
 const external = ['esbuild', 'zod', 'fastify', '@fastify/static', 'js-yaml', 'semver', '@wadeck-app/shared-cli', '@wadeck-app/shared-updater'];
 const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')).version;
