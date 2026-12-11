@@ -60,6 +60,10 @@ function checkEntryNames(entries: ComponentRegistryEntry[]): void {
 // listed: the same URL would otherwise never be tried again and its components stay unknown on every page that uses them.
 const RETRY_DELAYS_MS = [2000, 5000, 15_000, 30_000, 60_000];
 
+// A browser keeps a failed `import(url)` in its module map: the same URL fails again without asking the server. A retry asks for another one, with a
+// parameter the server ignores.
+const retryUrl = (url: string, failures: number): string => (failures === 0 ? url : `${url}${url.includes('?') ? '&' : '?'}retry=${failures}`);
+
 // Keeps the registry in step with the polled module list: loads the dsl-lib of every module that
 // declares one (once per entry URL), and drops the components and stylesheet of modules that
 // disappeared or whose URL changed (hot-swap). Statuses drive the per-module render gate.
@@ -126,7 +130,7 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
       if (!failures.current.has(id)) {
         setStatus(id, { state: 'loading' });
       }
-      void importer(want.entryUrl)
+      void importer(retryUrl(want.entryUrl, failures.current.get(id) ?? 0))
         .then((mod) => {
           // A module dropped and re-registered with the same URL while this import was in flight has a
           // second import pending: only the first to finish may register and inject the stylesheet.

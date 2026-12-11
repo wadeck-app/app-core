@@ -350,3 +350,43 @@ describe('module entries whose known keys were stripped by the production build'
     expect(entry.knownKeys).toEqual([]);
   });
 });
+
+// A browser keeps a failed `import(url)` in its module map: importing the same URL again fails at once, without asking the server. The retry has to
+// ask for another URL (a query parameter the server ignores), or it can never succeed and the page needs a manual refresh.
+describe('useModuleLibs: the retry asks for another URL', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('adds a retry parameter to the entry URL, a new one each time, and keeps the URL of the first attempt', async () => {
+    vi.useFakeTimers();
+    const urls: string[] = [];
+    const importer: LibImporter = async (url) => {
+      urls.push(url);
+      throw new TypeError('Failed to fetch');
+    };
+    renderHook(() => useModuleLibs([moduleWithLib('orchestrator', '/lib/a.mjs?v=1')], importer));
+    for (const wait of [0, 2100, 5100]) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(wait);
+      });
+    }
+    expect(urls).toEqual(['/lib/a.mjs?v=1', '/lib/a.mjs?v=1&retry=1', '/lib/a.mjs?v=1&retry=2']);
+  });
+
+  it('adds it with "?" when the URL has no query', async () => {
+    vi.useFakeTimers();
+    const urls: string[] = [];
+    const importer: LibImporter = async (url) => {
+      urls.push(url);
+      throw new Error('boom');
+    };
+    renderHook(() => useModuleLibs([moduleWithLib('orchestrator', '/lib/a.mjs')], importer));
+    for (const wait of [0, 2100]) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(wait);
+      });
+    }
+    expect(urls).toEqual(['/lib/a.mjs', '/lib/a.mjs?retry=1']);
+  });
+});
