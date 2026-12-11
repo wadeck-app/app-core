@@ -34,8 +34,9 @@ function renderAt(path: string, nav = navModulesFor(modules)) {
 }
 
 // The text of the links of a navigation, without the two letters of a logo in front.
+// hidden: true because the settings dialog (Radix since dsl-ui 498) hides the rest of the page from the accessibility tree while it is open.
 const linkTexts = (name: string): Array<string | undefined> =>
-  within(screen.getByRole('navigation', { name })).getAllByRole('link').map((l) => l.textContent?.replace(/^(?:DA|FL|QU|TA|AT|MO)(?=[A-Z])/, ''));
+  within(screen.getByRole('navigation', { name, hidden: true })).getAllByRole('link', { hidden: true }).map((l) => l.textContent?.replace(/^(?:DA|FL|QU|TA|AT|MO)(?=[A-Z])/, ''));
 
 beforeEach(() => {
   window.localStorage.clear();
