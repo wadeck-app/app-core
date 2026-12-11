@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { findLibPackageRoots } from './libKnownKeys.js';
+import { findComponentLibRoots } from './libKnownKeys.js';
 
 // The rules of dsl-renderer about the components a module writes (business components draw nothing, a fork is justified, no copy of a dsl-ui
 // component), run by `check` in the module folder. `check` runs them itself, in this process: the `violations` CLI is a global tool that may not
@@ -124,13 +124,14 @@ function ruleFiles(dir: string): string[] {
   }
   return fs
     .readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && RULE_FILE.test(entry.name) && !path.join(entry.parentPath, entry.name).split(/[\\/]/).includes('node_modules'))
+    .filter((entry) => entry.isFile() && RULE_FILE.test(entry.name) && !path.relative(dir, path.join(entry.parentPath, entry.name)).split(/[\\/]/).includes('node_modules'))
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-// The components the rules look at: `src/dsl-components` of the module and the `src` of each lib package its components import.
+// The components the rules look at: `src/dsl-components` of the module and the `src` of each component-lib package its components import (a package that commits
+// src/generated/known-keys.json); a library the components merely import (an engine, a client) is not judged as if it were a dsl-ui lib.
 function componentFiles(moduleDir: string): string[] {
-  const roots = [path.join(path.resolve(moduleDir), 'src', 'dsl-components'), ...findLibPackageRoots(moduleDir).map((root) => path.join(root, 'src'))];
+  const roots = [path.join(path.resolve(moduleDir), 'src', 'dsl-components'), ...findComponentLibRoots(moduleDir).map((root) => path.join(root, 'src'))];
   return [...new Set(roots.flatMap(ruleFiles))].sort();
 }
 

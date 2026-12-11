@@ -169,6 +169,31 @@ describe('moduleViolations with a rule the CLI does not know', () => {
   });
 });
 
+// Only the components of the module are judged: its src/dsl-components and the packages that are its component lib (they commit src/generated/known-keys.json,
+// the file their generate-entries script writes). A library the components merely import (an engine, a client) is not a dsl-ui lib.
+describe('moduleViolations: which imported packages are the lib of the module', () => {
+  const MARKUP = 'export function Drawn() {\n  return <div className="p-2">x</div>;\n}\n';
+  const withPackages = (): string =>
+    moduleWith({
+      'src/dsl-components/Libs.ts': "import { Drawn as A } from 'lib-a';\nimport { Drawn as B } from 'engine';\nexport { A, B };\n",
+      'node_modules/lib-a/package.json': '{"name":"lib-a"}',
+      'node_modules/lib-a/src/generated/known-keys.json': '{}',
+      'node_modules/lib-a/src/Drawn.tsx': MARKUP,
+      'node_modules/engine/package.json': '{"name":"engine"}',
+      'node_modules/engine/src/docs/Prose.tsx': MARKUP,
+    });
+
+  it('judges the packages that are the lib of the module (they commit the generated known keys)', async () => {
+    const files = (await moduleViolations(withPackages())).violations.map((found) => found.file);
+    expect(files.some((file) => file.includes('lib-a'))).toBe(true);
+  });
+
+  it('leaves alone a package the components merely import', async () => {
+    const files = (await moduleViolations(withPackages())).violations.map((found) => found.file);
+    expect(files.filter((file) => file.includes('engine'))).toEqual([]);
+  });
+});
+
 describe('summariseViolations', () => {
   it('gives one line per rule and severity with the files that have the most findings first', () => {
     const at = (file: string) => ({ rule: 'dsl-renderer/no-styling-in-business', severity: 'info' as const, file, line: 1, message: 'm' });

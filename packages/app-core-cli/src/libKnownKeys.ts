@@ -66,6 +66,12 @@ export function findLibPackageRoots(moduleDir: string): string[] {
     .filter((folder): folder is string => folder !== undefined);
 }
 
+// The packages among those that are a component lib: the ones that commit the known keys their generate-entries script writes. The rules about the components
+// judge these and not a library the components merely import (an engine, a client).
+export function findComponentLibRoots(moduleDir: string): string[] {
+  return findLibPackageRoots(moduleDir).filter((folder) => fs.existsSync(path.join(folder, PACKAGE_KNOWN_KEYS)));
+}
+
 // Every known-keys file of the module's lib: the module's own `src/dsl-components/known-keys.json`, and the `src/generated/known-keys.json` of
 // each package that `src/dsl-components` imports (a lib kept in its own package, like dsl-lib-machine). Absolute paths of the files that exist.
 export function findLibKnownKeys(moduleDir: string): string[] {
