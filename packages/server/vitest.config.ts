@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 // run (Node environment, backend-only) doesn't pick up its browser-only tests.
 export default defineConfig({
   test: {
+    // At most 4 test workers: more slows the whole desktop (user order, 2026-12-11).
+    maxWorkers: 4,
     exclude: ['**/node_modules/**', 'app/**'],
     server: {
       deps: {
