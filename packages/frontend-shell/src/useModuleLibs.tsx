@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { registerModuleEntries, unregisterModuleEntries } from './registry.js';
 import { getErrorMessage } from './errors.js';
+import { reportClientError } from './clientReport.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
 import type { LoadedModuleSummary } from './types.js';
 
@@ -153,6 +154,7 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
             return;
           }
           const count = failures.current.get(id) ?? 0;
+          reportClientError('lib-load', `Failed to load the components of module "${id}" from ${want.entryUrl} (attempt ${count + 1}): ${getErrorMessage(err)}`, id);
           failures.current.set(id, count + 1);
           const delay = RETRY_DELAYS_MS[Math.min(count, RETRY_DELAYS_MS.length - 1)]!;
           setStatus(id, {

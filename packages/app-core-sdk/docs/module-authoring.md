@@ -849,6 +849,10 @@ For owners of a module written against the old layout (`api-backend/`, `dsl-fron
 
 Texts are abridged to their stable part; `<...>` is filled in by the tool. `check` lists all its problems in one run, each with a `Fix:` line.
 
+### What the shell reports to the server log
+
+A lib that fails to load (`[client] lib-load module=<id>: ...`, tried again after 2, 5, 15, 30 then 60 s) and a component or page that fails to render (`[client] render module=<id>: ...`, with the nearest components of the stack) are written to the log of the server (`orch job app-core-dev logs`, or the terminal of `serve`), once per page load and at most 60 per minute. The browser console says the same, but only while the tab lives.
+
 ### `check` and `package`
 
 | Message | Cause and fix |

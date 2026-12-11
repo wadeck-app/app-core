@@ -1,6 +1,7 @@
 import React from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { getErrorMessage } from './errors.js';
+import { reportClientError, stackStart } from './clientReport.js';
 
 interface Props {
   moduleId: string;
@@ -25,6 +26,7 @@ export class PageErrorBoundary extends React.Component<Props, State> {
 
   override componentDidCatch(error: unknown, info: React.ErrorInfo): void {
     console.error(`[app-core] the page "${this.props.pageLabel}" of module "${this.props.moduleId}" threw while rendering:`, error, info.componentStack);
+    reportClientError('render', `the page "${this.props.pageLabel}" threw while rendering: ${getErrorMessage(error)}\n${stackStart(info.componentStack)}`, this.props.moduleId);
   }
 
   override render(): React.ReactNode {

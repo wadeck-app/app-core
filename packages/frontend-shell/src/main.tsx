@@ -10,10 +10,13 @@ import './palettes.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.js';
+import { installRenderErrorReporting } from './clientReport.js';
 
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('#root element not found');
 }
 
+// Before anything renders: a component that fails to render is told to the server log as well as to the console.
+installRenderErrorReporting();
 createRoot(root).render(<App />);

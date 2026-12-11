@@ -1,5 +1,6 @@
 import React from 'react';
 import { getErrorMessage } from './errors.js';
+import { reportClientError, stackStart } from './clientReport.js';
 import { ModuleView } from './ModuleView.js';
 import { ModuleLibGate } from './useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
@@ -41,6 +42,7 @@ class WidgetErrorBoundary extends React.Component<BoundaryProps, { message?: str
 
   override componentDidCatch(error: unknown, info: React.ErrorInfo): void {
     console.error(`[app-core] the ${this.props.slot} widget of module "${this.props.moduleId}" threw:`, error, info.componentStack);
+    reportClientError('render', `the ${this.props.slot} widget threw: ${getErrorMessage(error)}\n${stackStart(info.componentStack)}`, this.props.moduleId);
   }
 
   override render(): React.ReactNode {
