@@ -11,11 +11,13 @@ import { findLibPackageRoots } from './libKnownKeys.js';
 // (the version it is built with), loaded when needed: they bring the TypeScript compiler, which has no place in the CLI bundle.
 //
 // Every module that has components is judged by the three rules, with no file to write, and a finding STOPS the module: that is what makes the
-// agents write the components cleanly. A `.violations/config.ts` can only soften it: `$severity: 'warning' | 'info'` reports a rule without
-// stopping the module (a migration in progress), `false` turns one off. The rule's own default severity (info) is not used: the runner of the
-// repo rolls a rule out gently, packaging does not.
+// agents write the components cleanly. A `.violations/config.ts` cannot lower or turn off these three rules: the setting is ignored, the rules
+// stay errors, and the config file is named in `ignored` (check fails on it). No flag and no environment variable changes that. The rule's own
+// default severity (info) is not used: the runner of the repo rolls a rule out gently, packaging does not.
 const DEFAULT_SEVERITY: Severity = 'error';
 export const VIOLATIONS_CONFIG = '.violations/config.ts';
+// The rules of the three layers of an app: a module cannot soften them.
+const LOCKED_RULES: ReadonlySet<string> = new Set(['no-styling-in-business', 'fork-contract', 'no-duplicate-of-dsl-ui']);
 
 type Severity = 'error' | 'warning' | 'info';
 
@@ -56,6 +58,8 @@ export interface ModuleViolationsResult {
   violations: ModuleViolation[];
   // Problems of the run itself (a config that cannot be read, a rule that threw): never swallowed.
   problems: string[];
+  // The settings of the config that tried to lower or turn off a locked rule (ignored), one line each, naming the config file.
+  ignored: string[];
 }
 
 interface RuleSetting {
@@ -133,10 +137,11 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
   const files = componentFiles(root);
   // No component, nothing to judge (and no reason to ask for the rules).
   if (files.length === 0) {
-    return { violations: [], problems: [] };
+    return { violations: [], problems: [], ignored: [] };
   }
   const violations: ModuleViolation[] = [];
   const problems: string[] = [];
+  const ignored: string[] = [];
   // The config is optional; one that cannot be read is said, and the rules run as errors.
   let configured: Record<string, unknown> = {};
   const configFile = findViolationsConfig(root);
@@ -148,17 +153,26 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
       configured = read;
     }
   }
+  // Relative to the module when the config is inside it, else absolute (the config of a monorepo root).
+  const relativeConfig = configFile === undefined ? '' : path.relative(root, configFile).replace(/\\/g, '/');
+  const shownConfig = relativeConfig.startsWith('..') ? configFile?.replace(/\\/g, '/') : relativeConfig;
   const dslLibRules = await loadRules(root);
   if (typeof dslLibRules === 'string') {
-    return { violations: [], problems: [...problems, dslLibRules] };
+    return { violations: [], problems: [...problems, dslLibRules], ignored };
   }
   // Every rule at error, then what the config says about it.
   const settings = new Map<string, RuleSetting>(dslLibRules.map((rule) => [rule.id, { severity: DEFAULT_SEVERITY }]));
   for (const [key, value] of Object.entries(configured)) {
     const rule = dslLibRules.find((candidate) => candidate.id.split('/').pop() === shortName(key));
-    if (rule !== undefined) {
-      settings.set(rule.id, settingOf(value, DEFAULT_SEVERITY) ?? { severity: false });
+    if (rule === undefined) {
+      continue;
     }
+    const wanted = settingOf(value, DEFAULT_SEVERITY) ?? { severity: false };
+    if (LOCKED_RULES.has(shortName(key)) && wanted.severity !== DEFAULT_SEVERITY) {
+      ignored.push(`${shownConfig} sets ${rule.id} to ${wanted.severity === false ? 'off' : wanted.severity}: a module cannot lower or turn off this rule, the setting is ignored and every finding stays an error`);
+      continue;
+    }
+    settings.set(rule.id, wanted);
   }
   for (const rule of dslLibRules) {
     const setting = settings.get(rule.id);
@@ -174,7 +188,7 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
       problems.push(`${rule.id} could not run: ${(err as Error).message.split('\n')[0]}`);
     }
   }
-  return { violations, problems };
+  return { violations, problems, ignored };
 }
 
 // "rule: N info (file x3, file x2, ...)": one line per rule and severity, the files with the most findings first.

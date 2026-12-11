@@ -15,7 +15,7 @@ import { loadIconCheck } from './iconNames.js';
 import { checkDslUiImports } from './dslUiImports.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
-import { moduleViolations, summariseViolations } from './moduleViolations.js';
+import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
 
 export { OUTPUT_DIR };
 
@@ -615,6 +615,15 @@ function checkContributions(moduleDir: string, manifest: SourceManifest, links: 
 async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Promise<string[]> {
   const result = await moduleViolations(moduleDir);
   const errors = result.violations.filter((found) => found.severity === 'error');
+  // A config that tries to lower a layer rule is refused by name, whatever the module holds.
+  for (const line of result.ignored) {
+    const file = line.split(' sets ')[0] ?? VIOLATIONS_CONFIG;
+    issues.push({
+      file: path.isAbsolute(file) ? path.relative(moduleDir, file).replace(/\\/g, '/') : file,
+      problem: line,
+      fix: 'Remove that setting from the config: the three layer rules (no-styling-in-business, fork-contract, no-duplicate-of-dsl-ui) always fail `check` and `package`. Fix the findings instead: move markup to src/dsl-components/forks/ with a @fork block, or use the dsl-ui component.',
+    });
+  }
   for (const found of errors) {
     issues.push({
       file: found.file,

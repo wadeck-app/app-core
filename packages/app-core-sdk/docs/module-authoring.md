@@ -752,13 +752,7 @@ Your components run on the shell's copy of dsl-ui. `check` fails a file of `src/
 
 `check` (so `package`) runs the dsl-renderer rules about your components on every module that has some: `no-styling-in-business` (a business component renders dsl-ui components, never markup, `className` or `style`), `fork-contract` (a component that draws lives in `src/dsl-components/forks/` with a `@fork` block: `@upstream`, `@lacks`, `@considered`) and `no-duplicate-of-dsl-ui`. They run on `src/dsl-components` and on the `src` of the lib packages it imports. No file is needed, and **a finding fails `check`**, naming rule, file and line.
 
-`.violations/config.ts` can only soften that (the one of the module folder, else the nearest one above it up to the root of the git repository: a module of a monorepo uses the config of the repo), per rule (`'dsl-renderer/<name>': ...`, or the one-line local file that re-exports it):
-
-| Setting | `check` |
-| --- | --- |
-| nothing (default) | each finding fails `check` |
-| `{ $severity: 'warning' }` or `'info'` | one warning line per rule with its files and counts; the module is not stopped (a migration in progress) |
-| `false` | the rule does not run |
+**No config, flag or environment variable lowers these three rules.** A `.violations/config.ts` (the one of the module folder, else the nearest one above it up to the root of the git repository) that sets one of them to `$severity: 'warning' | 'info'` or `false` is ignored for that rule, and `check` fails with one problem per setting naming the config file and the rule. Writing `true` or `$severity: 'error'` is harmless. Fix the findings instead: move the markup to `src/dsl-components/forks/` with a `@fork` block, or use the dsl-ui component. Other rules of that config are not read by `check`.
 
 The rules come from the `@wadeck-app/dsl-renderer` installed in the module; when it cannot be resolved (or its `dsl-ui`), or the config cannot be read, `check` says so in a warning.
 
