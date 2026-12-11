@@ -21,7 +21,11 @@ export const moduleComponentCount = (moduleId: string): number => keysByModule.g
 // Registers a module's components as `<moduleId>:<entry.name>`; replaces any previous set of that module.
 export function registerModuleEntries(moduleId: string, entries: ComponentRegistryEntry[]): void {
   unregisterModuleEntries(moduleId);
-  const prefixed = createRegistry(entries.map((entry) => ({ ...entry, name: `${moduleId}:${entry.name}` })));
+  // `app-core-cli package` bundles a lib with NODE_ENV=production, which turns the known keys of its generated entries into `[]`: the renderer of
+  // the development shell would call every key of the component unknown. Without the field it says once per type that the keys are not checked.
+  const prefixed = createRegistry(
+    entries.map(({ knownKeys, ...entry }) => ({ ...entry, ...(knownKeys !== undefined && knownKeys.length === 0 ? {} : { knownKeys }), name: `${moduleId}:${entry.name}` })),
+  );
   Object.assign(appRegistry, prefixed);
   keysByModule.set(moduleId, Object.keys(prefixed));
 }

@@ -327,3 +327,26 @@ describe('ModuleLibGate: the components of the other modules', () => {
     expect(screen.getByText('content')).toBeInTheDocument();
   });
 });
+
+// `app-core-cli package` bundles a lib with NODE_ENV=production, which turns the known keys of every generated entry into `[]`; the shell in
+// development then called every key of every component of the module "unknown" ("Known keys: (none)", 14 times on one page).
+describe('module entries whose known keys were stripped by the production build', () => {
+  afterEach(() => {
+    unregisterModuleEntries('other');
+  });
+
+  it('are registered without known keys, so the renderer says "keys not checked" once instead of calling every key unknown', () => {
+    registerModuleEntries('other', [
+      { ...hello('v1'), name: 'Stripped', knownKeys: [] },
+      { ...hello('v1'), name: 'Real', knownKeys: ['who'] },
+    ]);
+    expect(appRegistry['other:Stripped']?.knownKeys).toBeUndefined();
+    expect(appRegistry['other:Real']?.knownKeys).toEqual(['who']);
+  });
+
+  it('leaves the entry of the module untouched (the registered one is a copy)', () => {
+    const entry = { ...hello('v1'), name: 'Stripped', knownKeys: [] as string[] };
+    registerModuleEntries('other', [entry]);
+    expect(entry.knownKeys).toEqual([]);
+  });
+});
