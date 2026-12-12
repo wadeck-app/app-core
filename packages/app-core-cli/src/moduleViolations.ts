@@ -22,6 +22,8 @@ type Severity = 'error' | 'warning' | 'info';
 interface DslLibRule {
   id: string;
   defaultSeverity: Severity;
+  // `false`: a measure, not a layer rule (the fork budget): it keeps its own severity, is listed in the warnings of `check` and never fails it or `package`.
+  blocking?: false;
   check(files: string[], config?: Record<string, unknown>): Promise<Array<{ file: string; line: number; message: string }>>;
 }
 
@@ -163,16 +165,17 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
   if (typeof dslLibRules === 'string') {
     return { violations: [], problems: [...problems, dslLibRules], ignored };
   }
-  // Every rule at error, then what the config says about it.
-  const settings = new Map<string, RuleSetting>(dslLibRules.map((rule) => [rule.id, { severity: DEFAULT_SEVERITY }]));
+  // Every rule at error (a rule that says it does not block, at its own severity), then what the config says about it.
+  const startsAt = (rule: DslLibRule): Severity => (rule.blocking === false ? rule.defaultSeverity : DEFAULT_SEVERITY);
+  const settings = new Map<string, RuleSetting>(dslLibRules.map((rule) => [rule.id, { severity: startsAt(rule) }]));
   for (const [key, value] of Object.entries(configured)) {
     const rule = dslLibRules.find((candidate) => candidate.id.split('/').pop() === shortName(key));
     if (rule === undefined) {
       continue;
     }
-    const wanted = settingOf(value, DEFAULT_SEVERITY) ?? { severity: false };
+    const wanted = settingOf(value, startsAt(rule)) ?? { severity: false };
     // Every rule the renderer lists is locked, the ones published after this CLI included.
-    if (wanted.severity !== DEFAULT_SEVERITY) {
+    if (rule.blocking !== false && wanted.severity !== DEFAULT_SEVERITY) {
       ignored.push(`${shownConfig} sets ${rule.id} to ${wanted.severity === false ? 'off' : wanted.severity}: a module cannot lower or turn off this rule, the setting is ignored and every finding stays an error`);
       continue;
     }

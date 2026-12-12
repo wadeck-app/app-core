@@ -233,3 +233,42 @@ describe('check and the dsl-renderer rules of the module', () => {
     expect(issue?.fix).toContain('@upstream');
   });
 });
+
+// A rule the renderer marks `blocking: false` (the fork budget) reports at its own severity: it is listed in the warnings of `check`, never fails it.
+describe('a rule the renderer marks as not blocking', () => {
+  const RULES = [
+    "export const dslLibRules = [{",
+    "  id: 'dsl-renderer/fork-budget',",
+    "  defaultSeverity: 'warning',",
+    "  blocking: false,",
+    "  async check(files) { return files.filter((file) => file.endsWith('Hello.tsx')).map((file) => ({ file, line: 1, message: '111 of 354 components are forks' })); },",
+    "}, {",
+    "  id: 'dsl-renderer/no-handwritten-css',",
+    "  defaultSeverity: 'info',",
+    "  async check(files) { return files.filter((file) => file.endsWith('.css')).map((file) => ({ file, line: 1, message: 'hand-written css' })); },",
+    "}];",
+  ].join('\n');
+  const withRules = (files: Record<string, string | null>): string => {
+    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files });
+    dirs.push(dir);
+    const pkg = path.join(dir, 'node_modules', '@wadeck-app', 'dsl-renderer');
+    fs.mkdirSync(pkg, { recursive: true });
+    fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@wadeck-app/dsl-renderer', version: '0.0.0', type: 'module', exports: { './violations': './violations.js' } }));
+    fs.writeFileSync(path.join(pkg, 'violations.js'), RULES);
+    return dir;
+  };
+
+  it('keeps its own severity, while the rules without the field stay errors', async () => {
+    const result = await moduleViolations(withRules({ 'src/dsl-components/look.css': '.a { color: red; }' }));
+    const budget = result.violations.filter((found) => found.rule === 'dsl-renderer/fork-budget');
+    expect(budget.length).toBeGreaterThan(0);
+    expect(budget.every((found) => found.severity === 'warning')).toBe(true);
+    expect(result.violations.filter((found) => found.rule === 'dsl-renderer/no-handwritten-css').every((found) => found.severity === 'error')).toBe(true);
+  });
+
+  it('is listed in the warnings of check and does not fail it', async () => {
+    const result = await checkModule(withRules({}), { viewCheck: loadViewCheckContext() });
+    expect(result.issues.filter((found) => found.problem.includes('fork-budget'))).toEqual([]);
+    expect(result.warnings.join('\n')).toContain('dsl-renderer/fork-budget');
+  });
+});
