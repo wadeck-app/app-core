@@ -9,10 +9,11 @@ export const SUBBAR_HEIGHT_VARIABLE = '--app-shell-subbar-height';
 export function usePublishedHeight<T extends HTMLElement>(variable: string): (node: T | null) => void {
   const [node, setNode] = useState<T | null>(null);
   useEffect(() => {
+    const root = document.documentElement;
     if (node === null) {
+      root.style.setProperty(variable, '0px');
       return undefined;
     }
-    const root = document.documentElement;
     const publish = (): void => root.style.setProperty(variable, `${node.offsetHeight}px`);
     publish();
     if (typeof ResizeObserver === 'undefined') {

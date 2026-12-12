@@ -61,7 +61,8 @@ describe('usePublishedHeight', () => {
 
   it('follows a bar that appears after the first render, and goes back to 0px when it goes away', () => {
     const view = render(<Bar height={60} present={false} />);
-    expect(value()).toBe('');
+    // Said from the first render: a page with no sub-bar is 0px, never a variable that is simply missing.
+    expect(value()).toBe('0px');
     view.rerender(<Bar height={60} />);
     expect(value()).toBe('60px');
     view.rerender(<Bar height={60} present={false} />);
