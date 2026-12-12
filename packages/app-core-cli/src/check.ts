@@ -163,7 +163,53 @@ function srcFolderOf(moduleDir: string, absolute: string): SrcDir | undefined {
   return SRC_DIRS.find((dir) => rel === dir || rel.startsWith(`${dir}/`));
 }
 
+interface PathAlias {
+  prefix: string;
+  suffix: string;
+  targets: string[];
+}
+
+// The `compilerOptions.paths` of the module's tsconfig.json (esbuild, so `package`, follows them): an import through an alias is a folder import like
+// a relative one, and must not slip past the layer rules. Absolute target patterns; none when there is no tsconfig.json or no paths.
+function loadPathAliases(moduleDir: string): PathAlias[] {
+  const file = path.join(moduleDir, 'tsconfig.json');
+  if (!fs.existsSync(file)) {
+    return [];
+  }
+  let parsed: { compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } };
+  try {
+    // tsconfig allows comments and trailing commas; strip them (only whole-line // comments and block comments, which is what is written in practice).
+    const text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1');
+    parsed = JSON.parse(text);
+  } catch (err) {
+    throw new Error(`Cannot read ${file} to follow its "paths" aliases in the layer checks (${getErrorMessage(err)}). Fix its syntax, or remove the "paths" option and use relative imports.`);
+  }
+  const base = path.resolve(moduleDir, parsed.compilerOptions?.baseUrl ?? '.');
+  return Object.entries(parsed.compilerOptions?.paths ?? {}).map(([pattern, targets]) => {
+    const star = pattern.indexOf('*');
+    return {
+      prefix: star === -1 ? pattern : pattern.slice(0, star),
+      suffix: star === -1 ? '' : pattern.slice(star + 1),
+      targets: targets.map((target) => path.resolve(base, target)),
+    };
+  });
+}
+
+// The absolute path an aliased import points at, or undefined when the specifier is no alias of the tsconfig.
+function aliasedPath(aliases: PathAlias[], spec: string): string | undefined {
+  for (const alias of aliases) {
+    if (spec.startsWith(alias.prefix) && spec.endsWith(alias.suffix) && spec.length >= alias.prefix.length + alias.suffix.length) {
+      const first = alias.targets[0];
+      if (first !== undefined) {
+        return first.replace('*', spec.slice(alias.prefix.length, spec.length - alias.suffix.length));
+      }
+    }
+  }
+  return undefined;
+}
+
 function checkSourceFile(moduleDir: string, folder: SrcDir, abs: string, scanned: ScannedFile, issues: CheckIssue[]): void {
+  const aliases = loadPathAliases(moduleDir);
   const rel = toPosix(path.relative(moduleDir, abs));
 
   for (const spec of scanned.imports) {
@@ -188,8 +234,9 @@ function checkSourceFile(moduleDir: string, folder: SrcDir, abs: string, scanned
         fix: 'Keep the mock backend free of Node: plain objects and the browser APIs only. Shared types and data go through src/commons.',
       });
     }
-    if (spec.startsWith('.')) {
-      const target = srcFolderOf(moduleDir, path.resolve(path.dirname(abs), spec));
+    const pointsAt = spec.startsWith('.') ? path.resolve(path.dirname(abs), spec) : aliasedPath(aliases, spec);
+    if (pointsAt !== undefined) {
+      const target = srcFolderOf(moduleDir, pointsAt);
       if (target !== undefined && FORBIDDEN_FOLDER_IMPORTS[folder].includes(target)) {
         issues.push({
           file: rel,

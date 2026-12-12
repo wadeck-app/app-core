@@ -368,6 +368,20 @@ describe('packageModule: dsl-lib', () => {
     await expect(packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.a {' }), outDir: outDir(), version: '1.0.0', shellCss: '' })).rejects.toThrow(/src\/dsl-components\/style\.css/);
   });
 
+  it('bundles a component that imports through a tsconfig "paths" alias (@/* -> src/*)', async () => {
+    const out = outDir();
+    const dir = module_({
+      ...DSL_COMPONENT_FILES,
+      'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
+      'src/commons/marker.ts': "export const MARKER = 'alias-marker-7f3a';\n",
+      'src/dsl-components/Hello.tsx': "import { MARKER } from '@/commons/marker.js';\nexport function Hello() { return <div>{MARKER}</div>; }\n",
+    });
+    await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0', shellCss: '' });
+    const bundle = read(out, 'dsl-lib/entries.mjs');
+    expect(bundle).toContain('alias-marker-7f3a');
+    expect(bundle).not.toContain('@/commons');
+  });
+
   it('emits no dsl-lib folder for a module without dslLib', async () => {
     const out = outDir();
     await packageModule({ moduleDir: module_(), outDir: out, version: '1.0.0' });

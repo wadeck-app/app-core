@@ -67,6 +67,7 @@ Rules, all enforced by `app-core-cli check`:
 | Scenarios entry | `src/dsl-scenarios/index.ts` must exist when the folder has files, with a default export. `package` builds it to `dsl-lib/scenarios.mjs` and writes `scenarios: { entry }` in the built manifest; no `dslLib` needed. |
 | Backend entry | `src/backend/index.ts`, with a default export. |
 | Publishing | `.gitignore` lists `dist-module`; `package.json` `"files"` is exactly `["dist-module"]`. |
+| Import aliases | `compilerOptions.paths` of the module's `tsconfig.json` (e.g. `"@/*": ["./src/*"]`) are followed by `package` (esbuild) and by the folder rules above, as relative imports are. An unreadable `tsconfig.json` makes `check` fail naming the file. |
 
 `check` also validates the manifest and that every referenced view exists. Each error names the file and the fix, and all problems are listed in one run.
 

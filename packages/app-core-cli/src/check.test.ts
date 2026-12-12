@@ -422,6 +422,30 @@ describe('checkModule: src/dsl-forks', () => {
     expect(only(issues, 'src/commons/greeting.ts').problem).toContain('src/commons must not import from src/dsl-forks');
   });
 
+  // An import through a tsconfig "paths" alias is a folder import like a relative one: the layer rules read it.
+  it('refuses a fork that imports a business component through a tsconfig paths alias', async () => {
+    const issue = only(
+      await issuesOf({
+        ...DSL_COMPONENT_FILES,
+        'tsconfig.json': '{\n  // aliases\n  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"], }, },\n}\n',
+        'src/dsl-forks/Fork.tsx': FORK.replace('export function', "import { x } from '@/dsl-components/Hello.js';\nexport const y = x;\nexport function"),
+      }),
+      'src/dsl-forks/Fork.tsx',
+    );
+    expect(issue.problem).toContain('src/dsl-forks must not import from src/dsl-components');
+  });
+
+  it('accepts an aliased import between allowed folders, and says what is wrong with a tsconfig it cannot read', async () => {
+    const allowed = await issuesOf({
+      ...DSL_COMPONENT_FILES,
+      'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
+      'src/commons/marker.ts': "export const MARKER = 'm';\n",
+      'src/dsl-components/Hello.tsx': "import { MARKER } from '@/commons/marker.js';\nexport function Hello() { return <div>{MARKER}</div>; }\n",
+    });
+    expect(allowed).toEqual([]);
+    await expect(issuesOf({ ...DSL_COMPONENT_FILES, 'tsconfig.json': '{ "compilerOptions": ' })).rejects.toThrow(/tsconfig\.json.*paths/);
+  });
+
   it('still refuses a fork that imports the backend', async () => {
     const issues = await issuesOf({
       ...DSL_COMPONENT_FILES,
