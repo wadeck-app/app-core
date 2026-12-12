@@ -163,6 +163,36 @@ function srcFolderOf(moduleDir: string, absolute: string): SrcDir | undefined {
   return SRC_DIRS.find((dir) => rel === dir || rel.startsWith(`${dir}/`));
 }
 
+// tsconfig.json allows comments and trailing commas. Removed outside the strings only: "@/*" holds a slash and a star that open nothing.
+export function stripJsonComments(text: string): string {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i] as string;
+    const next = text[i + 1];
+    if (char === '"') {
+      let end = i + 1;
+      while (end < text.length && text[end] !== '"') {
+        end += text[end] === '\\' ? 2 : 1;
+      }
+      out += text.slice(i, end + 1);
+      i = end + 1;
+    } else if (char === '/' && next === '/') {
+      while (i < text.length && text[i] !== '\n') {
+        i += 1;
+      }
+    } else if (char === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+    } else {
+      out += char;
+      i += 1;
+    }
+  }
+  // A comma before a closing bracket (outside strings, the strings having no such pattern worth keeping in a tsconfig).
+  return out.replace(/,(\s*[}\]])/g, '$1');
+}
+
 interface PathAlias {
   prefix: string;
   suffix: string;
@@ -178,9 +208,7 @@ function loadPathAliases(moduleDir: string): PathAlias[] {
   }
   let parsed: { compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } };
   try {
-    // tsconfig allows comments and trailing commas; strip them (only whole-line // comments and block comments, which is what is written in practice).
-    const text = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1');
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(stripJsonComments(fs.readFileSync(file, 'utf8')));
   } catch (err) {
     throw new Error(`Cannot read ${file} to follow its "paths" aliases in the layer checks (${getErrorMessage(err)}). Fix its syntax, or remove the "paths" option and use relative imports.`);
   }

@@ -435,6 +435,30 @@ describe('checkModule: src/dsl-forks', () => {
     expect(issue.problem).toContain('src/dsl-forks must not import from src/dsl-components');
   });
 
+  // The pattern "@/*" holds a slash and a star: not the start of a comment (a later real block comment must not be taken for its end).
+  it('reads a tsconfig whose paths patterns end with /* and which has real comments after them', async () => {
+    const tsconfig = [
+      '{',
+      '  "compilerOptions": {',
+      '    "baseUrl": ".",',
+      '    "paths": { "@/*": ["./src/*"], "@lib/*": ["./src/commons/*"] },',
+      '    /* real block comment */',
+      '    "strict": true, // trailing line comment',
+      '    "url": "http://example.test/a"',
+      '  }',
+      '}',
+    ].join('\n');
+    const issue = only(
+      await issuesOf({
+        ...DSL_COMPONENT_FILES,
+        'tsconfig.json': tsconfig,
+        'src/dsl-forks/Fork.tsx': FORK.replace('export function', "import { x } from '@/dsl-components/Hello.js';\nexport const y = x;\nexport function"),
+      }),
+      'src/dsl-forks/Fork.tsx',
+    );
+    expect(issue.problem).toContain('src/dsl-forks must not import from src/dsl-components');
+  });
+
   it('accepts an aliased import between allowed folders, and says what is wrong with a tsconfig it cannot read', async () => {
     const allowed = await issuesOf({
       ...DSL_COMPONENT_FILES,
