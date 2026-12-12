@@ -13,6 +13,7 @@ import { TopBarActions } from './TopBarActions.js';
 import { applyTabOrder, useHiddenModules, useTabOrder } from './useTabOrder.js';
 import { useTertiaryNav } from './tertiaryModel.js';
 import { TertiaryTabs } from './TertiaryTabs.js';
+import { SUBBAR_HEIGHT_VARIABLE, usePublishedHeight } from './usePublishedHeight.js';
 import { useHiddenEntries, usePushedIndicators } from './indicatorBus.js';
 import { indicatorRequest, useIndicators, type IndicatorRequest } from './useIndicators.js';
 import type { LayoutProps } from './types.js';
@@ -126,6 +127,9 @@ function AppLayoutBody({ modules, navModules, failed = [], standalone, children 
     </>
   );
 
+  // The height of the sticky sub-bar below, for dsl-ui's scroll margins (a section scrolled to must stop under it too).
+  const subbarRef = usePublishedHeight<HTMLDivElement>(SUBBAR_HEIGHT_VARIABLE);
+
   return (
     <AppShell
       brand={standalone === undefined ? 'app-core' : menuModule.title}
@@ -148,7 +152,7 @@ function AppLayoutBody({ modules, navModules, failed = [], standalone, children 
       {/* Decided: the trail sticks under the top bar, with the tabs of the third level under it when there are some: one block, because
           two sticky bars would stick at the same place and hide each other. */}
       {crumbs.length > 0 || tabsOn || collapsible ? (
-        <div data-surface-level="1" className={`sticky top-shell-bar z-10 border-b border-border ${tabsOn ? '' : 'pb-2'}`}>
+        <div ref={subbarRef} data-surface-level="1" className={`sticky top-shell-bar z-10 border-b border-border ${tabsOn ? '' : 'pb-2'}`}>
           {/* The row that names the page: the button of the collapsible menu (when the page has one), the trail, and what the page puts in its
               header slot (HeaderActions), laid out by the A/B test "Header row". The button stays where it is whether the menu is shown or hidden:
               it is the only way back when the menu is hidden, even on a page with no trail. The row is in the sticky block, so the header stays
