@@ -57,6 +57,16 @@ describe('checkModule: a valid module', () => {
     expect(result.issues).toEqual([]);
   });
 
+  it('warns that a style.css no component needs is shipped for nothing, with what to delete', async () => {
+    const result = await checkModule(module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.x{}' }));
+    expect(result.warnings.some((warning) => warning.includes('delete style.css and the css step'))).toBe(true);
+  });
+
+  it('does not warn about a style.css when a component carries a className', async () => {
+    const result = await checkModule(module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.x{}', 'src/dsl-components/Hello.tsx': 'export function Hello() { return <div className="p-2" />; }\n' }));
+    expect(result.warnings.some((warning) => warning.includes('style.css'))).toBe(false);
+  });
+
   it('passes with a dsl-components library and a style.css', async () => {
     const result = await checkModule(module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.x{}' }));
     expect(result.issues).toEqual([]);
