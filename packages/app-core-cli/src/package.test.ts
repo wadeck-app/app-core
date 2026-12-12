@@ -345,12 +345,27 @@ describe('packageModule: dsl-lib', () => {
     expect(fs.existsSync(path.join(out, 'dsl-lib/known-keys.json'))).toBe(false);
   });
 
-  it('copies src/dsl-components/style.css as built and declares it', async () => {
+  it('ships src/dsl-components/style.css without the rules the shell sheet already has, and declares it', async () => {
     const out = outDir();
-    await packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.hello { color: red; }\n' }), outDir: out, version: '1.0.0' });
+    const css = '.flex{display:flex}\n.hello { color: red; }\n';
+    const result = await packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': css }), outDir: out, version: '1.0.0', shellCss: '.flex{display:flex}' });
     expect(read(out, 'dsl-lib/style.css')).toBe('.hello { color: red; }\n');
+    expect(result.sheet).toEqual({ removed: 1, kept: 1 });
     const manifest = JSON.parse(read(out, 'manifest.json')) as { dslLib: { css: string } };
     expect(manifest.dslLib.css).toBe('./dsl-lib/style.css');
+  });
+
+  it('ships no stylesheet, and declares none, when the shell has every rule of it', async () => {
+    const out = outDir();
+    const result = await packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.flex{display:flex}' }), outDir: out, version: '1.0.0', shellCss: '.flex { display: flex; }' });
+    expect(fs.existsSync(path.join(out, 'dsl-lib/style.css'))).toBe(false);
+    expect(result.sheet).toEqual({ removed: 1, kept: 0 });
+    const manifest = JSON.parse(read(out, 'manifest.json')) as { dslLib: { css?: string } };
+    expect(manifest.dslLib.css).toBeUndefined();
+  });
+
+  it('refuses a stylesheet it cannot read, naming the file', async () => {
+    await expect(packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': '.a {' }), outDir: outDir(), version: '1.0.0', shellCss: '' })).rejects.toThrow(/src\/dsl-components\/style\.css/);
   });
 
   it('emits no dsl-lib folder for a module without dslLib', async () => {

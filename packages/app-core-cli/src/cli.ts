@@ -175,6 +175,9 @@ async function main(): Promise<void> {
       for (const warning of [...result.warnings, ...(await shellWarningsForModule(target))]) {
         console.error(`warning: ${warning}`);
       }
+      if (result.sheet !== undefined) {
+        console.log(`stylesheet: ${result.sheet.removed} rules already in the shell are not shipped, ${result.sheet.kept} kept${result.sheet.kept === 0 ? ' (no stylesheet shipped)' : ''}`);
+      }
       console.log(`OK: packaged ${target} (version ${version}) into ${result.outDir}`);
     } catch (err) {
       console.error(`app-core-cli package failed: ${getErrorMessage(err)}`);

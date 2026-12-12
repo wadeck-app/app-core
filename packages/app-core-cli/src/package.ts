@@ -10,6 +10,7 @@ import { CLI_VERSION } from './cliVersion.js';
 import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
+import { loadShellSheet, pruneModuleSheet } from './sheetPrune.js';
 import { validateManifestFile } from './validate.js';
 
 export interface PackageOptions {
@@ -20,6 +21,8 @@ export interface PackageOptions {
   links?: Links;
   // The version written as the checker of the bundle; this CLI's own when absent (tests give one).
   cliVersion?: string;
+  // The stylesheet of the shell the module will run in; the one bundled with this CLI when absent (tests give one).
+  shellCss?: string;
 }
 
 export interface PackageResult {
@@ -27,6 +30,8 @@ export interface PackageResult {
   manifestPath: string;
   // Non-fatal findings (e.g. unreferenced views); the caller prints them on stderr.
   warnings: string[];
+  // What the stylesheet of the module became (absent without one): the rules the shell already has are not shipped.
+  sheet?: { removed: number; kept: number };
 }
 
 export const DEFAULT_OUT_DIR = OUTPUT_DIR;
@@ -182,7 +187,7 @@ async function buildScenarios(moduleDir: string, outDir: string): Promise<boolea
   return true;
 }
 
-async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: boolean }> {
+async function buildDslLib(moduleDir: string, outDir: string, shellCss: string | undefined): Promise<{ css: boolean; sheet?: { removed: number; kept: number } }> {
   await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT);
   // The known keys of the components, next to their entries: what `check` of a module that uses them reads. A lib that did not commit the
   // file simply has none here (`check` of this module already warned).
@@ -190,13 +195,19 @@ async function buildDslLib(moduleDir: string, outDir: string): Promise<{ css: bo
   if (keys !== undefined) {
     fs.writeFileSync(path.join(outDir, DSL_LIB_KNOWN_KEYS_OUTPUT), keys.json);
   }
-  // Copied as built: compiling CSS (e.g. Tailwind) would be a new dependency of the CLI.
+  // Not compiled here (running Tailwind is the module's build step), but reduced: what the shell sheet already has (same rule, same declarations) is
+  // not shipped again, and a sheet with nothing left is not shipped at all.
   const cssSource = path.join(moduleDir, DSL_LIB_CSS_SOURCE);
   if (!fs.existsSync(cssSource)) {
     return { css: false };
   }
-  fs.copyFileSync(cssSource, path.join(outDir, DSL_LIB_CSS_OUTPUT));
-  return { css: true };
+  const pruned = pruneModuleSheet(fs.readFileSync(cssSource, 'utf8'), shellCss ?? loadShellSheet(), { moduleFile: DSL_LIB_CSS_SOURCE });
+  const sheet = { removed: pruned.removed, kept: pruned.kept };
+  if (pruned.kept === 0) {
+    return { css: false, sheet };
+  }
+  fs.writeFileSync(path.join(outDir, DSL_LIB_CSS_OUTPUT), pruned.css);
+  return { css: true, sheet };
 }
 
 function listFiles(dir: string): string[] {
@@ -336,7 +347,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
 
   await buildBackendFile(moduleDir, outDir, 'the backend', BACKEND_ENTRY, BACKEND_OUTPUT);
   const lifecycle = await buildHooks(moduleDir, outDir, manifest);
-  const lib = manifest.dslLib === undefined ? undefined : await buildDslLib(moduleDir, outDir);
+  const lib = manifest.dslLib === undefined ? undefined : await buildDslLib(moduleDir, outDir, options.shellCss);
   const hasScenarios = await buildScenarios(moduleDir, outDir);
   const extensionPoints = emitViews(moduleDir, outDir, manifest, warnings);
   const expose = emitTypes(moduleDir, outDir, manifest);
@@ -370,5 +381,5 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
   fs.writeFileSync(manifestPath, `${JSON.stringify(output, null, 2)}\n`);
 
   validatePackagedOutput(outDir);
-  return { outDir, manifestPath, warnings };
+  return { outDir, manifestPath, warnings, ...(lib?.sheet === undefined ? {} : { sheet: lib.sheet }) };
 }
