@@ -42,11 +42,11 @@ export function dslUiImportedNames(source: string): string[] {
 // The components of a module run on the dsl-ui of the shell: a name they import that the shell's copy does not export is `undefined` there, and the
 // page fails with "Element type is invalid" (or "is not a function") only when it renders. `exports` is what the shell publishes in build-info.json.
 export function checkDslUiImports(moduleDir: string, exports: readonly string[] | undefined): { issues: DslUiImportIssue[]; warnings: string[] } {
-  const componentsDir = path.join(moduleDir, 'src', 'dsl-components');
-  if (!fs.existsSync(componentsDir)) {
+  const roots = ['dsl-components', 'dsl-forks'].map((folder) => path.join(moduleDir, 'src', folder)).filter((dir) => fs.existsSync(dir));
+  if (roots.length === 0) {
     return { issues: [], warnings: [] };
   }
-  const files = sourceFiles(componentsDir);
+  const files = roots.flatMap(sourceFiles);
   if (exports === undefined) {
     const importsDslUi = files.some((file) => dslUiImportedNames(fs.readFileSync(file, 'utf8')).length > 0);
     return {

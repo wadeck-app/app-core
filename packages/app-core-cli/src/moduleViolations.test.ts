@@ -156,6 +156,11 @@ describe('moduleViolations with a rule the CLI does not know', () => {
     expect(result.violations.every((violation) => violation.severity === 'error')).toBe(true);
   });
 
+  it('gives the rules the files of src/dsl-forks too', async () => {
+    const result = await moduleViolations(withStub({ 'src/dsl-forks/look.css': '.a { color: red; }' }));
+    expect(result.violations.map((found) => found.file)).toContain('src/dsl-forks/look.css');
+  });
+
   it('does not read node_modules', async () => {
     const dir = withStub({ 'src/dsl-components/node_modules/x/look.css': 'a {}' });
     expect((await moduleViolations(dir)).violations.filter((violation) => violation.file.includes('node_modules'))).toEqual([]);

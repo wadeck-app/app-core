@@ -376,3 +376,47 @@ describe('checkModule: lifecycle hooks', () => {
     expect(only(await issuesOf({ 'manifest.json': JSON.stringify(manifest) }), 'manifest.json').problem).toContain('lifecycle');
   });
 });
+
+// The fork layer: the hand-written components that draw live in src/dsl-forks (each file carries an @fork block); business components import them, a fork never
+// imports a business component.
+describe('checkModule: src/dsl-forks', () => {
+  const FORK = "/**\n * @fork\n * @upstream none\n * @lacks x\n * @considered Text\n */\nexport function Fork() {\n  return <div />;\n}\n";
+
+  it('accepts a fork with markup there (.tsx is allowed), imported by a business component', async () => {
+    const issues = await issuesOf({
+      ...DSL_COMPONENT_FILES,
+      'src/dsl-forks/Fork.tsx': FORK,
+      'src/dsl-components/index.ts': "import { Fork } from '../dsl-forks/Fork.js';\nexport default [{ name: 'F', render: () => Fork }];\n",
+    });
+    expect(issues.filter((i) => i.file.startsWith('src/dsl-forks') || i.problem.includes('dsl-forks'))).toEqual([]);
+  });
+
+  it('refuses a fork that imports a business component, saying where the shared code goes', async () => {
+    const issue = only(
+      await issuesOf({
+        ...DSL_COMPONENT_FILES,
+        'src/dsl-forks/Fork.tsx': FORK.replace('export function', "import { x } from '../dsl-components/Hello.js';\nexport const y = x;\nexport function"),
+      }),
+      'src/dsl-forks/Fork.tsx',
+    );
+    expect(issue.problem).toContain('src/dsl-forks must not import from src/dsl-components');
+    expect(issue.fix).toContain('src/commons');
+  });
+
+  it('refuses a backend or commons file that imports a fork', async () => {
+    const issues = await issuesOf({
+      ...DSL_COMPONENT_FILES,
+      'src/dsl-forks/Fork.tsx': FORK,
+      'src/commons/greeting.ts': "import { Fork } from '../dsl-forks/Fork.js';\nexport const GREETING = String(Fork);\n",
+    });
+    expect(only(issues, 'src/commons/greeting.ts').problem).toContain('src/commons must not import from src/dsl-forks');
+  });
+
+  it('still refuses a fork that imports the backend', async () => {
+    const issues = await issuesOf({
+      ...DSL_COMPONENT_FILES,
+      'src/dsl-forks/Fork.tsx': FORK.replace('export function', "import { b } from '../backend/index.js';\nexport const y = b;\nexport function"),
+    });
+    expect(only(issues, 'src/dsl-forks/Fork.tsx').problem).toContain('src/dsl-forks must not import from src/backend');
+  });
+});

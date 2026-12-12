@@ -57,10 +57,11 @@ Rules, all enforced by `app-core-cli check`:
 | Rule | Detail |
 |---|---|
 | Root | Only `src`, `dist-module`, `node_modules`, dot folders, `manifest.json`, package/lock files, `README*`, `LICENSE*`, `CHANGELOG*`, `tsconfig*.json`, `*.config.*`. |
-| `src` | Only `backend`, `dsl-views`, `dsl-components`, `dsl-scenarios`, `commons`; no loose files. |
+| `src` | Only `backend`, `dsl-views`, `dsl-components`, `dsl-forks`, `dsl-scenarios`, `commons`; no loose files. |
 | `dsl-views` | `.yaml`, `.yml`, `.json` only. |
-| React / JSX | `.tsx`/`.jsx` files and `react`/`react-dom` imports only in `dsl-components`. |
-| `commons` | No `node:` or Node builtin imports (it is shared with the browser); imports neither `backend`, `dsl-components` nor `dsl-scenarios`. |
+| React / JSX | `.tsx`/`.jsx` files and `react`/`react-dom` imports only in `dsl-components` and `dsl-forks`. |
+| `commons` | No `node:` or Node builtin imports (it is shared with the browser); imports neither `backend`, `dsl-components`, `dsl-forks` nor `dsl-scenarios`. |
+| `dsl-forks` | The hand-written components that draw (each file starts with an `@fork` block). Business components in `dsl-components` import them; a fork never imports `dsl-components`, `backend` or `dsl-scenarios`, and `backend` and `commons` never import a fork. The component rules, the named-imports check and the bundle (through the imports of `dsl-components`) cover it like `dsl-components`. |
 | `backend` / `dsl-components` | Never import each other; share through `commons`. |
 | `dsl-scenarios` | Browser code: React and browser imports allowed, no `node:` or Node builtin imports; may import `commons`, never `backend`; `backend`, `dsl-components` and `commons` never import it. |
 | Scenarios entry | `src/dsl-scenarios/index.ts` must exist when the folder has files, with a default export. `package` builds it to `dsl-lib/scenarios.mjs` and writes `scenarios: { entry }` in the built manifest; no `dslLib` needed. |

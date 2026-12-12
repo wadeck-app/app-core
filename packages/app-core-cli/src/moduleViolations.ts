@@ -131,7 +131,7 @@ function ruleFiles(dir: string): string[] {
 // The components the rules look at: `src/dsl-components` of the module and the `src` of each component-lib package its components import (a package that commits
 // src/generated/known-keys.json); a library the components merely import (an engine, a client) is not judged as if it were a dsl-ui lib.
 function componentFiles(moduleDir: string): string[] {
-  const roots = [path.join(path.resolve(moduleDir), 'src', 'dsl-components'), ...findComponentLibRoots(moduleDir).map((root) => path.join(root, 'src'))];
+  const roots = [path.join(path.resolve(moduleDir), 'src', 'dsl-components'), path.join(path.resolve(moduleDir), 'src', 'dsl-forks'), ...findComponentLibRoots(moduleDir).map((root) => path.join(root, 'src'))];
   return [...new Set(roots.flatMap(ruleFiles))].sort();
 }
 

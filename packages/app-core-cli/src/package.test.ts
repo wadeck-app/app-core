@@ -501,3 +501,17 @@ describe('packageModule writes the checker record', () => {
     expect((JSON.parse(read(out, 'manifest.json')) as { checked?: { cli?: unknown } }).checked?.cli).toBe(CLI_VERSION);
   });
 });
+
+// A fork lives in src/dsl-forks, outside src/dsl-components: the lib bundles it through the imports of the business components.
+describe('packageModule bundles the forks of src/dsl-forks', () => {
+  it('puts a fork imported by the components into the entries of the lib', async () => {
+    const out = outDir();
+    const dir = module_({
+      ...DSL_COMPONENT_FILES,
+      'src/dsl-forks/Fork.tsx': "/**\n * @fork\n * @upstream none\n * @lacks x\n * @considered Text\n */\nexport const FORK_MARKER = 'zz-fork-in-the-bundle';\n",
+      'src/dsl-components/index.ts': "import { Hello } from './Hello.js';\nimport { FORK_MARKER } from '../dsl-forks/Fork.js';\nexport default [{ name: 'Hello', component: Hello, tag: FORK_MARKER }];\n",
+    });
+    await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0' });
+    expect(read(out, 'dsl-lib/entries.mjs')).toContain('zz-fork-in-the-bundle');
+  });
+});

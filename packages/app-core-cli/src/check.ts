@@ -41,7 +41,8 @@ export interface CheckResult {
   manifest?: SourceManifest;
 }
 
-export const SRC_DIRS = ['backend', 'dsl-views', 'dsl-components', 'dsl-scenarios', 'commons'] as const;
+// `dsl-forks`: the hand-written components that draw (each file carries an @fork block); business components import them, a fork never imports a business component.
+export const SRC_DIRS = ['backend', 'dsl-views', 'dsl-components', 'dsl-forks', 'dsl-scenarios', 'commons'] as const;
 type SrcDir = (typeof SRC_DIRS)[number];
 
 export const TYPES_OUTPUT = 'types/index.d.ts';
@@ -60,9 +61,10 @@ const NODE_BUILTINS = new Set(builtinModules);
 
 // Dependencies the forbidden-import rules guard: which source folder may not import which.
 const FORBIDDEN_FOLDER_IMPORTS: Record<SrcDir, SrcDir[]> = {
-  backend: ['dsl-components', 'dsl-scenarios'],
-  commons: ['backend', 'dsl-components', 'dsl-scenarios'],
+  backend: ['dsl-components', 'dsl-forks', 'dsl-scenarios'],
+  commons: ['backend', 'dsl-components', 'dsl-forks', 'dsl-scenarios'],
   'dsl-components': ['backend', 'dsl-scenarios'],
+  'dsl-forks': ['backend', 'dsl-components', 'dsl-scenarios'],
   'dsl-scenarios': ['backend'],
   'dsl-views': [],
 };
@@ -262,8 +264,8 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
         issues.push({ file: rel, problem: `only .yaml, .yml and .json files are allowed in src/dsl-views, got "${ext || '(no extension)'}"`, fix: 'Move code to src/dsl-components (React) or src/backend, or delete the file.' });
         continue;
       }
-      if (folder !== 'dsl-components' && folder !== 'dsl-views' && JSX_EXTENSION.test(abs)) {
-        issues.push({ file: rel, problem: `${ext} files are only allowed in src/dsl-components`, fix: 'Move the component to src/dsl-components, or rename the file to .ts/.js if it has no JSX.' });
+      if (folder !== 'dsl-components' && folder !== 'dsl-forks' && folder !== 'dsl-views' && JSX_EXTENSION.test(abs)) {
+        issues.push({ file: rel, problem: `${ext} files are only allowed in src/dsl-components and src/dsl-forks`, fix: 'Move the component to src/dsl-components, or rename the file to .ts/.js if it has no JSX.' });
       }
       if (folder !== 'dsl-views' && CODE_EXTENSION.test(abs)) {
         codeFiles.push({ folder, abs });

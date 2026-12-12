@@ -37,6 +37,11 @@ describe('named imports of the components of a module against the dsl-ui exports
     expect(result.issues[0]?.fix).toContain('app-core-cli update');
   });
 
+  it('reads the forks of src/dsl-forks like the components', () => {
+    const dir = moduleWith({ 'src/dsl-forks/Fork.tsx': "import { Ghost } from '@wadeck-app/dsl-ui';\nexport const x = Ghost;\n" });
+    expect(checkDslUiImports(dir, ['Button']).issues[0]?.file).toBe('src/dsl-forks/Fork.tsx');
+  });
+
   it('ignores type imports, aliases count by their original name, and other packages are left alone', () => {
     const dir = moduleWith({
       'src/dsl-components/a.tsx': [
