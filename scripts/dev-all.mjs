@@ -181,6 +181,28 @@ while (pending.size > 0 && !shuttingDown && Date.now() < deadline) {
   }
   if (pending.size > 0) await new Promise((done) => setTimeout(done, 500));
 }
+// `tsx watch` stays alive when the server it runs crashes (it waits for a file change), so no child exits and nothing is logged while the port
+// is dead. Say so, once per outage, and say when it is back; the cause is in the [server] lines above.
+const WATCHDOG_MS = 5000;
+const down = new Set();
+const watchdog = setInterval(async () => {
+  if (shuttingDown) {
+    clearInterval(watchdog);
+    return;
+  }
+  for (const s of services) {
+    if (pending.has(s.name)) continue;
+    const listening = await isPortInUse(s.port);
+    if (!listening && !down.has(s.name)) {
+      down.add(s.name);
+      console.error(`[dev-all] ERROR: "${s.name}" no longer listens on port ${s.port} but its process is still running (it crashed or is stuck). The cause is in the [${s.name}] lines above; fix it and save a file, or restart this job: orch restart-job app-core-dev.`);
+    } else if (listening && down.has(s.name)) {
+      down.delete(s.name);
+      console.log(`[dev-all] "${s.name}" listens again on port ${s.port}.`);
+    }
+  }
+}, WATCHDOG_MS);
+
 if (!shuttingDown) {
   if (pending.size > 0) {
     console.error(`[dev-all] WARNING: ${[...pending].join(', ')} not listening after ${READY_TIMEOUT_MS / 1000} s; check the [${[...pending][0]}] lines above.`);
