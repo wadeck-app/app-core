@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { installedCliEnv } from '../packages/server/dev/installedCli.mjs';
 import { serverWatchExcludes } from '../packages/server/dev/watchExcludes.mjs';
+import { createRestartPolicy } from '../packages/server/dev/restartPolicy.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -126,19 +127,25 @@ function shutdown() {
 const { FORCE_COLOR: _forceColor, ...inheritedEnv } = process.env;
 const childEnv = { ...inheritedEnv, NO_COLOR: '1' };
 
-const running = services.map((s) => {
+// Names of the services being restarted on purpose: their exit must not stop the others.
+const restarting = new Set();
+
+function startService(s) {
   const child = spawn(process.execPath, [s.bin, ...s.args], { cwd: s.cwd, env: { ...childEnv, ...s.env }, stdio: ['ignore', 'pipe', 'pipe'] });
   const prefix = `[${s.name}] `;
   pipeWithPrefix(child.stdout, process.stdout, prefix);
   pipeWithPrefix(child.stderr, process.stderr, prefix);
   child.on('error', (err) => { console.error(`[dev-all] ERROR: failed to start "${s.name}": ${err.message}`); shutdown(); process.exitCode = 1; });
   child.on('exit', (code) => {
+    if (restarting.has(s.name)) return;
     if (!shuttingDown) console.error(`[dev-all] "${s.name}" exited with code ${code} -- stopping the other process.`);
     process.exitCode ||= code ?? 1;
     shutdown();
   });
   return { name: s.name, child };
-});
+}
+
+const running = services.map(startService);
 
 // The tray icon (blue: a dev server) lives and dies with this script. It is optional: without the CLI build or the
 // tray binary the servers still run, and the reason is printed. "Quit" in its menu (exit 0) stops everything.
@@ -181,31 +188,37 @@ while (pending.size > 0 && !shuttingDown && Date.now() < deadline) {
   }
   if (pending.size > 0) await new Promise((done) => setTimeout(done, 500));
 }
-// `tsx watch` stays alive when the server it runs crashes (it waits for a file change), so no child exits and nothing is logged while the port
-// is dead. Say so, once per outage, and say when it is back; the cause is in the [server] lines above.
+// `tsx watch` stays alive when the server it runs crashes (it waits for a file change), so no child exits and the port is the only signal.
+// The server is restarted (bounded: restartPolicy.mjs, loud: each attempt and the give-up are logged); the frontend restarts itself on a dsl
+// change (~55 s, --force re-optimizes) and is only reported when its port stays down.
 const WATCHDOG_MS = 5000;
-// Vite restarts itself when the dsl changes and needs ~55 s (--force re-optimizes): a port down for less than this is not reported.
-const DOWN_GRACE_MS = 90_000;
-const downSince = new Map();
-const reported = new Set();
+const SERVER_GRACE_MS = 20_000;
+const FRONTEND_GRACE_MS = 90_000;
+const policies = new Map(
+  services.map((s) => [s.name, createRestartPolicy({ graceMs: s.name === 'server' ? SERVER_GRACE_MS : FRONTEND_GRACE_MS, maxAttempts: s.name === 'server' ? 5 : 0, backoffMs: [5000, 10_000, 20_000, 40_000, 60_000] })]),
+);
 const watchdog = setInterval(async () => {
   if (shuttingDown) {
     clearInterval(watchdog);
     return;
   }
   for (const s of services) {
-    if (pending.has(s.name)) continue;
-    const listening = await isPortInUse(s.port);
-    if (listening) {
-      downSince.delete(s.name);
-      if (reported.delete(s.name)) console.log(`[dev-all] "${s.name}" listens again on port ${s.port}.`);
-      continue;
+    if (pending.has(s.name) || restarting.has(s.name)) continue;
+    const decision = policies.get(s.name).check({ listening: await isPortInUse(s.port), now: Date.now() });
+    if (decision.action === 'recovered') {
+      console.log(`[dev-all] "${s.name}" listens again on port ${s.port}.`);
+    } else if (decision.action === 'restart' && s.name === 'server') {
+      console.error(`[dev-all] ERROR: "server" has not listened on port ${s.port} for ${SERVER_GRACE_MS / 1000} s while its watcher is still alive (it crashed: the cause is in the [server] lines above). Restarting it, attempt ${decision.attempt} of ${decision.of}.`);
+      restarting.add('server');
+      const entry = running.find((r) => r.name === 'server');
+      killTree(entry.child);
+      entry.child = startService(s).child;
+      setTimeout(() => restarting.delete('server'), 2000);
+    } else if (s.name !== 'server' && decision.action === 'give-up') {
+      console.error(`[dev-all] ERROR: "${s.name}" has not listened on port ${s.port} for ${s.name === 'server' ? SERVER_GRACE_MS / 1000 : FRONTEND_GRACE_MS / 1000} s but its process is still running (it crashed or is stuck). The cause is in the [${s.name}] lines above; fix it, or restart this job: orch restart-job app-core-dev.`);
     }
-    const since = downSince.get(s.name) ?? Date.now();
-    downSince.set(s.name, since);
-    if (!reported.has(s.name) && Date.now() - since >= DOWN_GRACE_MS) {
-      reported.add(s.name);
-      console.error(`[dev-all] ERROR: "${s.name}" has not listened on port ${s.port} for ${DOWN_GRACE_MS / 1000} s but its process is still running (it crashed or is stuck). The cause is in the [${s.name}] lines above; fix it and save a file, or restart this job: orch restart-job app-core-dev.`);
+    if (decision.action === 'give-up' && s.name === 'server') {
+      console.error(`[dev-all] ERROR: "server" is still down after ${decision.of} restarts: not trying again. Fix the cause shown in the [server] lines above, then restart this job: orch restart-job app-core-dev.`);
     }
   }
 }, WATCHDOG_MS);
