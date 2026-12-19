@@ -390,7 +390,7 @@ describe('checkModule: lifecycle hooks', () => {
 // The fork layer: the hand-written components that draw live in src/dsl-forks (each file carries an @fork block); business components import them, a fork never
 // imports a business component.
 describe('checkModule: src/dsl-forks', () => {
-  const FORK = "/**\n * @fork\n * @upstream none\n * @lacks x\n * @considered Text\n */\nexport function Fork() {\n  return <div />;\n}\n";
+  const FORK = "/**\n * @fork\n * @upstream none\n * @lacks nothing in dsl-ui draws this diagram\n * @considered Text\n */\nexport function Fork() {\n  return <div />;\n}\n";
 
   it('accepts a fork with markup there (.tsx is allowed), imported by a business component', async () => {
     const issues = await issuesOf({
@@ -464,7 +464,7 @@ describe('checkModule: src/dsl-forks', () => {
       ...DSL_COMPONENT_FILES,
       'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
       'src/commons/marker.ts': "export const MARKER = 'm';\n",
-      'src/dsl-components/Hello.tsx': "import { MARKER } from '@/commons/marker.js';\nexport function Hello() { return <div>{MARKER}</div>; }\n",
+      'src/dsl-components/Hello.tsx': "import { createElement } from 'react';\nimport { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js';\nimport { MARKER } from '@/commons/marker.js';\ninterface HelloProps { who: string }\n/** @registryCategory atomic */\nexport function Hello({ who }: HelloProps) { return createElement(Badge, { label: MARKER + who }); }\n",
     });
     expect(allowed).toEqual([]);
     await expect(issuesOf({ ...DSL_COMPONENT_FILES, 'tsconfig.json': '{ "compilerOptions": ' })).rejects.toThrow(/tsconfig\.json.*paths/);

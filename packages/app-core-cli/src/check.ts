@@ -15,7 +15,8 @@ import { loadIconCheck } from './iconNames.js';
 import { checkDslUiImports } from './dslUiImports.js';
 import { unusedStylesheetWarning } from './unusedStylesheet.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
-import { LIB_KNOWN_KEYS, loadOwnKeys } from './libKnownKeys.js';
+import { loadOwnKeys } from './libKnownKeys.js';
+import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './ownKeys.js';
 import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
 
 export { OUTPUT_DIR };
@@ -414,7 +415,7 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
   }
 }
 
-function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string[], viewCheck: ViewCheckContext): SourceManifest | undefined {
+function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string[], viewCheck: ViewCheckContext, generated: OwnKeysResult | undefined): SourceManifest | undefined {
   const result = validateSourceManifestFile(path.join(moduleDir, 'manifest.json'));
   if (!result.ok) {
     issues.push({
@@ -431,12 +432,19 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
   const hasComponents = fs.existsSync(componentsDir) && listFiles(componentsDir).length > 0;
   let own: OwnComponents | undefined;
   if (hasComponents) {
-    try {
-      const keys = loadOwnKeys(moduleDir, manifest.id);
-      own = { id: manifest.id, ...(keys === undefined ? {} : { keys: keys.manifest }) };
-      if (keys === undefined) {
-        warnings.push(`src/dsl-components has components of its own and no ${LIB_KNOWN_KEYS}: the component types and keys of the views are not checked (only the components of dsl-ui are known to \`check\`); the contexts and prop groups of dsl-ui components still are. Generate the file with generateKnownKeysManifest of @wadeck-app/dsl-renderer (from the generate-entries script of the lib) and commit it.`);
+    // The keys of the module's own components are computed (ownKeys.ts): never missing, never stale. What stops them from being computed stops the module.
+    if (generated !== undefined && !generated.ok) {
+      issues.push({ file: 'src/dsl-components', problem: generated.problem, fix: generated.fix });
+    }
+    if (generated?.ok === true) {
+      const stale = committedKeysProblem(moduleDir, generated.manifest);
+      if (stale !== undefined) {
+        issues.push({ file: 'src/dsl-components/known-keys.json', problem: stale.problem, fix: stale.fix });
       }
+    }
+    try {
+      const keys = loadOwnKeys(moduleDir, manifest.id, generated?.ok === true ? generated.manifest : {});
+      own = { id: manifest.id, ...(keys === undefined ? {} : { keys: keys.manifest }) };
     } catch (err) {
       own = { id: manifest.id };
       issues.push({ file: 'src/dsl-components', problem: (err as Error).message, fix: 'Regenerate it with the generate-entries script of the lib (generateKnownKeysManifest of @wadeck-app/dsl-renderer) and commit it.' });
@@ -729,7 +737,9 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   const baseViewCheck = options.viewCheck ?? loadViewCheckContext();
   // The icons of the views are judged by the names of the dsl-ui installed in the module; when they cannot be read the check says so.
   const viewCheck: ViewCheckContext = { ...baseViewCheck, icons: baseViewCheck.icons ?? (await loadIconCheck(moduleDir)) };
-  const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck);
+  const componentsDir = path.join(moduleDir, 'src', 'dsl-components');
+  const generated = fs.existsSync(componentsDir) && listFiles(componentsDir).length > 0 ? await generateOwnKeys(moduleDir) : undefined;
+  const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck, generated);
   // Said once, however many views write an icon.
   manifestWarnings.splice(0, manifestWarnings.length, ...new Set(manifestWarnings));
   // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.

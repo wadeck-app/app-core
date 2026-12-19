@@ -314,7 +314,6 @@ describe('packageModule: dsl-lib', () => {
 
     const entry = read(out, 'dsl-lib/entries.mjs');
     expect(entry).toContain('__APP_CORE_SHARED__');
-    expect(entry).toContain('react/jsx-runtime');
     expect(entry).toContain('@wadeck-app/dsl-ui');
     expect(entry).not.toContain('never referenced');
     expect(entry).toMatch(/export\s*\{/);
@@ -324,13 +323,12 @@ describe('packageModule: dsl-lib', () => {
     expect(manifest.dslLib).toEqual({ entry: './dsl-lib/entries.mjs', shared: { react: '^19' } });
   });
 
-  it('copies the known keys of the lib next to its entries, from the module and from a package its components import', async () => {
+  it('writes the known keys of the lib next to its entries: computed from the components of the module, plus the ones of a package its components import', async () => {
     const out = outDir();
-    const own = { Hello: { knownKeys: ['who'], category: 'atomic', tags: [] } };
+    const own = { Hello: { knownKeys: ['who'], category: 'atomic' } };
     const theirs = { Gauge: { knownKeys: ['value'], category: 'atomic', tags: [] } };
     const dir = module_({
       ...DSL_COMPONENT_FILES,
-      'src/dsl-components/known-keys.json': JSON.stringify(own),
       'src/dsl-components/Gauge.ts': "import type {} from 'some-lib';\n",
       'node_modules/some-lib/package.json': JSON.stringify({ name: 'some-lib' }),
       'node_modules/some-lib/src/generated/known-keys.json': JSON.stringify(theirs),
@@ -339,10 +337,15 @@ describe('packageModule: dsl-lib', () => {
     expect(JSON.parse(read(out, 'dsl-lib/known-keys.json'))).toEqual({ ...own, ...theirs });
   });
 
-  it('writes no known-keys file for a lib that has none', async () => {
+  it('writes the computed known keys with no committed file, and from the components, not from a stale one', async () => {
     const out = outDir();
     await packageModule({ moduleDir: module_(DSL_COMPONENT_FILES), outDir: out, version: '1.0.0' });
-    expect(fs.existsSync(path.join(out, 'dsl-lib/known-keys.json'))).toBe(false);
+    expect(JSON.parse(read(out, 'dsl-lib/known-keys.json'))).toEqual({ Hello: { knownKeys: ['who'], category: 'atomic' } });
+  });
+
+  it('refuses to package components whose keys cannot be computed (no @registryCategory)', async () => {
+    const untagged = { 'src/dsl-components/Hello.tsx': 'export function Hello({ who }: { who: string }) { return <div>{who}</div>; }\n' };
+    await expect(packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, ...untagged }), outDir: outDir(), version: '1.0.0' })).rejects.toThrow(/registryCategory/);
   });
 
   it('ships src/dsl-components/style.css without the rules the shell sheet already has, and declares it', async () => {
@@ -374,7 +377,7 @@ describe('packageModule: dsl-lib', () => {
       ...DSL_COMPONENT_FILES,
       'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
       'src/commons/marker.ts': "export const MARKER = 'alias-marker-7f3a';\n",
-      'src/dsl-components/Hello.tsx': "import { MARKER } from '@/commons/marker.js';\nexport function Hello() { return <div>{MARKER}</div>; }\n",
+      'src/dsl-components/Hello.tsx': "import { createElement } from 'react';\nimport { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js';\nimport { MARKER } from '@/commons/marker.js';\ninterface HelloProps { who: string }\n/** @registryCategory atomic */\nexport function Hello({ who }: HelloProps) { return createElement(Badge, { label: MARKER + who }); }\n",
     });
     await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0', shellCss: '' });
     const bundle = read(out, 'dsl-lib/entries.mjs');
@@ -537,7 +540,7 @@ describe('packageModule bundles the forks of src/dsl-forks', () => {
     const out = outDir();
     const dir = module_({
       ...DSL_COMPONENT_FILES,
-      'src/dsl-forks/Fork.tsx': "/**\n * @fork\n * @upstream none\n * @lacks x\n * @considered Text\n */\nexport const FORK_MARKER = 'zz-fork-in-the-bundle';\n",
+      'src/dsl-forks/Fork.tsx': "/**\n * @fork\n * @upstream none\n * @lacks nothing in dsl-ui draws this diagram\n * @considered Text\n */\nexport const FORK_MARKER = 'zz-fork-in-the-bundle';\n",
       'src/dsl-components/index.ts': "import { Hello } from './Hello.js';\nimport { FORK_MARKER } from '../dsl-forks/Fork.js';\nexport default [{ name: 'Hello', component: Hello, tag: FORK_MARKER }];\n",
     });
     await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0' });

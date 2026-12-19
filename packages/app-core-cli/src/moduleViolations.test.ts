@@ -21,7 +21,7 @@ const STYLED = { 'src/dsl-components/Styled.tsx': 'export function Styled() {\n 
 const installed = (name: string): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app', name));
 
 function moduleWith(files: Record<string, string | null>, installRules = true): string {
-  const dir = makeModule({ ...DSL_COMPONENT_FILES, ...STYLED, ...files });
+  const dir = makeModule({ ...DSL_COMPONENT_FILES, ...STYLED, ...files }, { withRenderer: false });
   dirs.push(dir);
   if (installRules) {
     fs.mkdirSync(path.join(dir, 'node_modules', '@wadeck-app'), { recursive: true });
@@ -136,7 +136,7 @@ describe('moduleViolations with a rule the CLI does not know', () => {
     "}];",
   ].join('\n');
   const withStub = (files: Record<string, string | null>): string => {
-    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files });
+    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files }, { withRenderer: false });
     dirs.push(dir);
     const pkg = path.join(dir, 'node_modules', '@wadeck-app', 'dsl-renderer');
     fs.mkdirSync(pkg, { recursive: true });
@@ -249,7 +249,7 @@ describe('a rule the renderer marks as not blocking', () => {
     "}];",
   ].join('\n');
   const withRules = (files: Record<string, string | null>): string => {
-    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files });
+    const dir = makeModule({ ...DSL_COMPONENT_FILES, ...files }, { withRenderer: false });
     dirs.push(dir);
     const pkg = path.join(dir, 'node_modules', '@wadeck-app', 'dsl-renderer');
     fs.mkdirSync(pkg, { recursive: true });

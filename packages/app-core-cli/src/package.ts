@@ -10,6 +10,7 @@ import { CLI_VERSION } from './cliVersion.js';
 import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
+import { generateOwnKeys } from './ownKeys.js';
 import { loadShellSheet, pruneModuleSheet } from './sheetPrune.js';
 import { validateManifestFile } from './validate.js';
 
@@ -191,7 +192,11 @@ async function buildDslLib(moduleDir: string, outDir: string, shellCss: string |
   await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT);
   // The known keys of the components, next to their entries: what `check` of a module that uses them reads. A lib that did not commit the
   // file simply has none here (`check` of this module already warned).
-  const keys = mergedLibKnownKeys(moduleDir);
+  const own = await generateOwnKeys(moduleDir);
+  if (!own.ok) {
+    throw new Error(`Packaging the dsl-lib: ${own.problem}. ${own.fix}`);
+  }
+  const keys = mergedLibKnownKeys(moduleDir, own.manifest);
   if (keys !== undefined) {
     fs.writeFileSync(path.join(outDir, DSL_LIB_KNOWN_KEYS_OUTPUT), keys.json);
   }

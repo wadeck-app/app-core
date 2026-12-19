@@ -15,8 +15,8 @@ afterEach(() => {
   }
 });
 
-async function check(view: string, providedContexts: string[] = SHELL, extra: Record<string, string | null> = {}) {
-  const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra });
+async function check(view: string, providedContexts: string[] = SHELL, extra: Record<string, string | null> = {}, options: { withRenderer?: boolean } = {}) {
+  const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra }, options);
   dirs.push(dir);
   return checkModule(dir, { viewCheck: { providedContexts } });
 }
@@ -57,51 +57,69 @@ describe('check: the views are compiled', () => {
     expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n')).issues)).toEqual([]);
   });
 
-  it('says so when a module has components of its own: their types and keys are not checked', async () => {
-    const result = await check('$type: Hello\nwho: me\n', SHELL, DSL_COMPONENT_FILES);
-    expect(viewIssues(result.issues)).toEqual([]);
-    expect(result.warnings.join('\n')).toContain('src/dsl-components');
-    expect(result.warnings.join('\n')).toContain('not checked');
-  });
+  // The known keys of the components of the module are computed from them (generateKnownKeysManifest of the dsl-renderer installed in the module): no file
+  // to write, none to forget, none stale. The views write them "<moduleId>:<Name>".
+  describe('with the components of the module', () => {
+    const GENERATED = { Hello: { knownKeys: ['who'], category: 'atomic' } };
 
-  // The lib of a module commits the known keys of its components (src/dsl-components/known-keys.json); the views write them "<moduleId>:<Name>".
-  describe('with the known keys of the components of the module', () => {
-    const KEYS = { 'src/dsl-components/known-keys.json': JSON.stringify({ Hello: { knownKeys: ['who'], category: 'atomic', tags: [] } }) };
-    const withKeys = { ...DSL_COMPONENT_FILES, ...KEYS };
-
-    it('passes a component of the module used with its keys, and no longer says its keys are not checked', async () => {
-      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, withKeys);
+    it('checks a component of the module with no known-keys file, and no longer says its keys are not checked', async () => {
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, DSL_COMPONENT_FILES);
       expect(viewIssues(result.issues)).toEqual([]);
-      expect(result.warnings.join('\n')).not.toContain('keys are not checked');
+      expect(result.warnings.join('\n')).not.toContain('not checked');
     });
 
     it('fails a key the component does not know, naming the node', async () => {
-      const issues = viewIssues((await check('$type: tiny:Hello\nwho: me\nwhoo: oops\n', SHELL, withKeys)).issues);
+      const issues = viewIssues((await check('$type: tiny:Hello\nwho: me\nwhoo: oops\n', SHELL, DSL_COMPONENT_FILES)).issues);
       expect(issues).toHaveLength(1);
       expect(issues[0]?.problem).toContain('whoo');
     });
 
-    it('fails a component of the module that is not in the file, instead of letting a typo through', async () => {
-      const issues = viewIssues((await check('$type: tiny:Helo\nwho: me\n', SHELL, withKeys)).issues);
+    it('fails a component of the module that does not exist, instead of letting a typo through', async () => {
+      const issues = viewIssues((await check('$type: tiny:Helo\nwho: me\n', SHELL, DSL_COMPONENT_FILES)).issues);
       expect(issues).toHaveLength(1);
       expect(issues[0]?.problem).toContain('tiny:Helo');
     });
 
     it('still leaves the components of other modules alone', async () => {
-      expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n', SHELL, withKeys)).issues)).toEqual([]);
+      expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n', SHELL, DSL_COMPONENT_FILES)).issues)).toEqual([]);
     });
 
-    it('fails with the file and the way out when the file is not valid JSON', async () => {
+    it('accepts a committed known-keys.json equal to the computed one', async () => {
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, { ...DSL_COMPONENT_FILES, 'src/dsl-components/known-keys.json': JSON.stringify(GENERATED) });
+      expect(result.issues).toEqual([]);
+    });
+
+    it('fails a committed known-keys.json that differs from the components, saying to delete it or regenerate it', async () => {
+      const stale = { Hello: { knownKeys: ['whoo'], category: 'atomic' } };
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, { ...DSL_COMPONENT_FILES, 'src/dsl-components/known-keys.json': JSON.stringify(stale) });
+      const issue = result.issues.find((found) => found.file === 'src/dsl-components/known-keys.json');
+      expect(issue?.problem).toContain('out of date');
+      expect(issue?.fix).toContain('Delete');
+    });
+
+    it('fails with the file and the way out when the committed file is not valid JSON', async () => {
       const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, { ...DSL_COMPONENT_FILES, 'src/dsl-components/known-keys.json': '{ nope' });
       const issue = result.issues.find((found) => found.problem.includes('known-keys.json'));
       expect(issue?.problem).toContain('not valid JSON');
-      expect(issue?.fix).toContain('generate-entries');
+      expect(issue?.fix).toContain('Delete');
     });
-  });
 
-  it('names the missing known-keys file when the module has components and no such file', async () => {
-    const result = await check('$type: Hello\nwho: me\n', SHELL, DSL_COMPONENT_FILES);
-    expect(result.warnings.join('\n')).toContain('src/dsl-components/known-keys.json');
+    it('fails components that carry no @registryCategory, instead of leaving the keys of the views unchecked', async () => {
+      const untagged = { 'src/dsl-components/Hello.tsx': 'export function Hello({ who }: { who: string }) { return <div>{who}</div>; }\n' };
+      const result = await check('$type: tiny:Hello\nwho: me\n', SHELL, { ...DSL_COMPONENT_FILES, ...untagged });
+      const issue = result.issues.find((found) => found.file === 'src/dsl-components');
+      expect(issue?.problem).toContain('registryCategory');
+      expect(issue?.fix).toContain('@registryCategory');
+    });
+
+    it('fails a module whose dsl-renderer is not installed, saying what to install', async () => {
+      const dir = makeModule({ 'src/dsl-views/home.yaml': '$type: tiny:Hello\nwho: me\n', ...DSL_COMPONENT_FILES }, { withRenderer: false });
+      dirs.push(dir);
+      const result = await checkModule(dir, { viewCheck: { providedContexts: SHELL } });
+      const issue = result.issues.find((found) => found.file === 'src/dsl-components');
+      expect(issue?.problem).toContain('@wadeck-app/dsl-renderer');
+      expect(issue?.fix).toContain('Install');
+    });
   });
 
   it('compiles an inline view of the manifest too, and names the manifest entry', async () => {
@@ -128,7 +146,7 @@ describe('check: the views are compiled', () => {
 describe('check: the icon names of the views', () => {
   const dslUi = (): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app/dsl-ui'));
   const withDslUi = (view: string, extra: Record<string, string | null> = {}) => {
-    const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra });
+    const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra }, { withRenderer: false });
     dirs.push(dir);
     fs.mkdirSync(path.join(dir, 'node_modules', '@wadeck-app'), { recursive: true });
     fs.symlinkSync(dslUi(), path.join(dir, 'node_modules', '@wadeck-app', 'dsl-ui'), 'junction');
@@ -154,7 +172,7 @@ describe('check: the icon names of the views', () => {
   });
 
   it('says the icons were not checked when the module has no dsl-ui to read the names from, and does not stop the module for it', async () => {
-    const result = await check('$type: ButtonAction\nlabel: Add\nicon: Plus\n');
+    const result = await check('$type: ButtonAction\nlabel: Add\nicon: Plus\n', SHELL, {}, { withRenderer: false });
     expect(viewIssues(result.issues)).toEqual([]);
     const warning = result.warnings.find((text) => text.includes('icon names are not checked'));
     expect(warning).toContain('@wadeck-app/dsl-ui');

@@ -25,7 +25,8 @@ export function validModuleFiles(): Record<string, string> {
 }
 
 // Writes `files` (relative path -> content; null removes a file of the base set) into a fresh temp dir.
-export function makeModule(overrides: Record<string, string | null> = {}): string {
+// `withRenderer: false` leaves the module without an installed dsl-renderer (the case of a module that forgot to install it).
+export function makeModule(overrides: Record<string, string | null> = {}, options: { withRenderer?: boolean } = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-cli-module-'));
   const files: Record<string, string | null> = { ...validModuleFiles(), ...overrides };
   for (const [rel, content] of Object.entries(files)) {
@@ -36,7 +37,23 @@ export function makeModule(overrides: Record<string, string | null> = {}): strin
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content);
   }
+  if (options.withRenderer !== false) {
+    installDslPackages(dir);
+  }
   return dir;
+}
+
+// The dsl-renderer and dsl-ui of this repo as the module's own install of them: `check` runs the rules and generates the known keys with the
+// dsl-renderer installed in the module. Idempotent (a test may link them itself).
+export function installDslPackages(dir: string): void {
+  const scope = path.join(dir, 'node_modules', '@wadeck-app');
+  fs.mkdirSync(scope, { recursive: true });
+  for (const name of ['dsl-renderer', 'dsl-ui']) {
+    const link = path.join(scope, name);
+    if (!fs.existsSync(link)) {
+      fs.symlinkSync(fs.realpathSync(path.resolve(import.meta.dirname, '../../../../node_modules/@wadeck-app', name)), link, 'junction');
+    }
+  }
 }
 
 export function removeModule(dir: string): void {
@@ -48,8 +65,10 @@ export const DSL_COMPONENT_FILES: Record<string, string> = {
   'src/dsl-components/Hello.tsx':
     "import { createElement } from 'react';\n" +
     "import { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js';\n" +
-    "export function Hello({ who }: { who: string }) { return <div>{createElement(Badge, { label: who })}</div>; }\n" +
-    "export function Unused() { return <span>never referenced</span>; }\n",
+    "interface HelloProps { who: string }\n" +
+    "/** @registryCategory atomic */\n" +
+    "export function Hello({ who }: HelloProps) { return createElement(Badge, { label: who }); }\n" +
+    "export function Unused() { return createElement(Badge, { label: 'never referenced' }); }\n",
   'src/dsl-components/index.ts':
     "import { Hello } from './Hello.js';\n" +
     "export default [{ name: 'Hello', component: Hello }];\n",
