@@ -20,7 +20,9 @@
     "test:violations-rules": "vitest run --config .violations/vitest.config.ts",
     "copy-app": "node scripts/copy-app.mjs",
     "build:full": "npm run build && npm run copy-app",
-    "dev:all": "node scripts/dev-all.mjs"
+    "dev:all": "node scripts/dev-all.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "devDependencies": {
     "@wadeck-app/app-core-sdk": "*",

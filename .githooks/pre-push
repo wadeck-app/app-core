@@ -1,0 +1,3 @@
+#!/bin/sh
+# Versioned pre-push hook (core.hooksPath is set by "npm run hooks:install"): a HEAD that does not compile or whose CLI tests fail is not pushed.
+exec node scripts/prepush-check.mjs
