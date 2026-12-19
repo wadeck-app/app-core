@@ -42,7 +42,8 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
     const result = await moduleViolations(moduleWith({}));
     expect(result.problems).toEqual([]);
     expect(result.violations.length).toBeGreaterThan(0);
-    expect(result.violations.every((found) => found.severity === 'error')).toBe(true);
+    // component-has-story is a warning until the renderer's own date, then an error: it is not part of this assertion.
+    expect(result.violations.filter((found) => found.rule !== 'dsl-renderer/component-has-story').every((found) => found.severity === 'error')).toBe(true);
     expect(result.violations.some((found) => found.rule === 'dsl-renderer/no-styling-in-business' && found.file === 'src/dsl-components/Styled.tsx' && found.line > 0)).toBe(true);
   });
 
