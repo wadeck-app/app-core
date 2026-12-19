@@ -349,6 +349,17 @@ function checkTabGroups(manifest: { id: string; extensionPoints: TabbedPoint[] }
   }
 }
 
+// The route of the module that answers { header, token }: when a module guards its writes with a CSRF token, the shell fetcher gets it from here once,
+// sends it in the header on every non-GET call to the module, and repeats a call once when the module answers 403 csrf-invalid. A path of the
+// module itself (relative to /api/modules/<id>), never an address: the token request must stay on this app.
+const CsrfSchema = z
+  .object({
+    route: z
+      .string()
+      .regex(/^\/(?!\/)[^\s]*$/, 'csrf.route must be a path of the module starting with a single "/" (for example "/csrf"), with no space: the shell fetches the token from /api/modules/<id><route>.'),
+  })
+  .strict();
+
 // The manifest a running app-core loads (what `package` writes into dist-module/).
 export const ManifestSchema = z.object({
   // Must equal the id the module is registered under (decision 83); the loader refuses a mismatch.
@@ -357,6 +368,7 @@ export const ManifestSchema = z.object({
   backendEntryPath: z.string().min(1),
   extensionPoints: z.array(ExtensionPointSchema).min(1),
   dslLib: DslLibSchema.optional(),
+  csrf: CsrfSchema.optional(),
   scenarios: ScenariosSchema.optional(),
   requires: RequiresSchema.optional(),
   optionalRequires: RequiresSchema.optional(),
@@ -377,6 +389,7 @@ export const SourceManifestSchema = z
     id: ModuleIdSchema,
     extensionPoints: z.array(ExtensionPointSchema).min(1),
     dslLib: z.object({ shared: z.record(z.string(), z.string().min(1)).default({}) }).strict().optional(),
+    csrf: CsrfSchema.optional(),
     requires: RequiresSchema.optional(),
     optionalRequires: RequiresSchema.optional(),
     expose: ExposeSchema.optional(),

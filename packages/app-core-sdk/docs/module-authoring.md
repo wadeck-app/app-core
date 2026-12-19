@@ -114,6 +114,7 @@ You write the source manifest; app-core loads the packaged one.
 | `optionalRequires` | optional; same shape as `requires`, an id is in one of the two | copied (see [Contributing to a module you can do without](#contributing-to-a-module-you-can-do-without-optionalrequires)) |
 | `expose` | optional; `types` is `./src/commons/<file>.ts` | `types` becomes `./types/index.d.ts` |
 | `lifecycle` | optional; `teardown` / `migrate` are `./src/backend/<file>.ts` | `./api-backend/teardown.cjs` / `./api-backend/migrate.cjs` |
+| `csrf` | optional `{ "route": "/csrf" }` (see [CSRF token of a module](#csrf-token-of-a-module-csrf)) | copied |
 | `showInNav` | optional boolean, `true` when absent | copied |
 | `title` | optional non-blank string | copied |
 
@@ -325,6 +326,10 @@ Limits:
 - With daily use the PIN is asked about once; again after 7 days idle.
 
 Setup, files and lockout: [`app-core-cli/docs/pin.md`](../../app-core-cli/docs/pin.md). The route list of `GET /api/modules` does not show effects (it lists no routes).
+
+### CSRF token of a module (`csrf`)
+
+A module that guards its writes with a CSRF token declares the route that gives it: `"csrf": { "route": "/csrf" }` in `manifest.json` (a path of the module, a single leading `/`). The route answers `GET` with `{ "header": "<header name>", "token": "<token>" }`. The shell fetcher then fetches the token once, sends it in that header on every non-GET call to `/api/modules/<id>/...` (the page runner's `$actions`, row and batch actions, and `appFetcher`), and repeats a call once, with a new token, when the module answers 403 `csrf-invalid`. A 403 `csrf-required` (no token sent) is not repeated: the caller reads it. A route that fails or answers something else is an error that names the module and the route. A header the caller sets itself wins.
 
 ### Calling a sensitive route from a dsl-lib component
 

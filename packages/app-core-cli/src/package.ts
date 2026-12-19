@@ -365,6 +365,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     // Who checked this module: the shell refuses a bundle checked by a CLI older than the one that locked the layer rules (server/src/checkerGate.ts).
     // `package` stops on any finding of those rules (check above), so the count written is the one that passed: 0.
     checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0 },
+    ...(manifest.csrf === undefined ? {} : { csrf: manifest.csrf }),
     ...(manifest.requires === undefined ? {} : { requires: manifest.requires }),
     ...(manifest.optionalRequires === undefined ? {} : { optionalRequires: manifest.optionalRequires }),
     ...(expose === undefined ? {} : { expose }),

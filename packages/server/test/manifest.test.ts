@@ -16,6 +16,15 @@ describe('parseManifest', () => {
     expect(manifest.extensionPoints).toHaveLength(1);
   });
 
+  it('accepts a csrf route the shell fetches the token of the module from, and refuses one that is not a path of the module', () => {
+    const base = { id: 'queue', version: '1.0.0', backendEntryPath: './backend.mjs', extensionPoints: [{ kind: 'widget', slot: 'dashboard', view: { type: 'inline', value: {} } }] };
+    expect(parseManifest({ ...base, csrf: { route: '/csrf' } }).csrf).toEqual({ route: '/csrf' });
+    for (const route of ['csrf', 'https://evil.example/csrf', '//evil.example/csrf', '/a b', '']) {
+      expect(() => parseManifest({ ...base, csrf: { route } }), route).toThrow(/csrf/);
+    }
+    expect(() => parseManifest({ ...base, csrf: { route: '/csrf', header: 'x' } })).toThrow();
+  });
+
   // zod 4 says "Invalid key in record" for a bad key of a record: the keys are checked by hand so that the author reads why.
   it('says which module id of "requires" is wrong and what an id looks like, under the path of that key', () => {
     const base = { id: 'queue', version: '1.0.0', backendEntryPath: './backend.mjs', extensionPoints: [{ kind: 'widget', slot: 'dashboard', view: { type: 'inline', value: {} } }] };

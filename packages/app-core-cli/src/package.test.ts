@@ -125,6 +125,15 @@ describe('packageModule: output manifest and views', () => {
     expect(validated.manifest.dslLib).toBeUndefined();
   });
 
+  describe('csrf', () => {
+    it('copies the csrf route of the source manifest to the packaged one', async () => {
+      const out = outDir();
+      const dir = module_({ 'manifest.json': JSON.stringify({ ...BASE_MANIFEST, csrf: { route: '/csrf' } }) });
+      await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0' });
+      expect(JSON.parse(read(out, 'manifest.json')).csrf).toEqual({ route: '/csrf' });
+    });
+  });
+
   describe('showInNav', () => {
     const withShowInNav = (value: unknown) => module_({ 'manifest.json': JSON.stringify({ ...BASE_MANIFEST, showInNav: value }) });
 

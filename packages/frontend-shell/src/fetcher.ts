@@ -1,6 +1,7 @@
 import type { Fetcher } from '@wadeck-app/dsl-renderer';
 import { getAccessToken } from './auth/accessToken.js';
 import { choosePin, elevate } from './auth/elevation.js';
+import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid } from './csrf.js';
 
 // What the user reads when the answer has no usable body: where it came from, the status, and the usual cause. A dev proxy (Vite on
 // 5173 to app-core on 4850) answers an empty 500 while its target is down or restarting.
@@ -40,11 +41,14 @@ export const fetcher: Fetcher = async (
   }
   const send = async (): Promise<{ res: Response; text: string; data: unknown; parsed: boolean }> => {
     const token = sameOrigin ? getAccessToken() : undefined;
+    // The CSRF token of a module that declares a csrf route (csrf.ts); an explicit header of the caller still wins.
+    const csrf = sameOrigin ? await csrfHeaderFor(method, path, token) : undefined;
     const res = await fetch(path, {
       method,
       headers: {
         ...(payload !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token !== undefined ? { Authorization: `Bearer ${token}` } : {}),
+        ...csrf,
         ...extraHeaders,
       },
       body: payload !== undefined ? JSON.stringify(payload) : undefined,
@@ -67,6 +71,11 @@ export const fetcher: Fetcher = async (
     return { res, text, data, parsed };
   };
   let attempt = await send();
+  // The token of the module is stale: fetch a new one and repeat the call ONCE (csrf-required, no token sent, is the caller's to read).
+  if (sameOrigin && isCsrfInvalid(attempt.res.status, attempt.data)) {
+    dropCsrfToken(path);
+    attempt = await send();
+  }
   // A route a module declared sensitive wants the PIN: get an access token (refresh cookie, else the PIN dialog), then repeat the
   // request ONCE. A second refusal is an error like any other: no loop.
   if (sameOrigin && attempt.res.status === 401 && (attempt.data as { error?: unknown } | undefined)?.error === 'elevation-required') {

@@ -203,6 +203,8 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
         ...(m.manifest.optionalRequires === undefined ? {} : { optionalRequires: m.manifest.optionalRequires }),
         ...(m.manifest.expose?.slots === undefined ? {} : { exposedSlots: Object.keys(m.manifest.expose.slots) }),
         dslLib: m.dslLib,
+        // The route the shell fetches the module's CSRF token from (see CsrfSchema in manifest.ts).
+        ...(m.manifest.csrf === undefined ? {} : { csrf: m.manifest.csrf }),
         ...(m.scenariosUrl === undefined ? {} : { scenariosUrl: m.scenariosUrl }),
         // Always present for the shell (the manifest field is optional and means true when absent).
         showInNav: m.manifest.showInNav ?? true,
