@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 // run (Node environment, backend-only) doesn't pick up its browser-only tests.
 export default defineConfig({
   test: {
+    // The 0-500 ms wait of every request (requestJitter.ts) is for the running server, not for the tests.
+    env: { APP_CORE_REQUEST_JITTER_MAX_MS: '0' },
     // At most 4 test workers: more slows the whole desktop (user order, 2026-12-11).
     maxWorkers: 4,
     exclude: ['**/node_modules/**', 'app/**'],

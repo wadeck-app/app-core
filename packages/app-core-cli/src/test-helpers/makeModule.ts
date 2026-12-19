@@ -37,10 +37,24 @@ export function makeModule(overrides: Record<string, string | null> = {}, option
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content);
   }
+  addForkStories(dir, files);
   if (options.withRenderer !== false) {
     installDslPackages(dir);
   }
   return dir;
+}
+
+// dsl-renderer's component-has-story is a warning until its date and an error after it (2026-12-19T20:20Z): a fixture must not depend on the clock, so
+// every fork a test writes gets its story file (the rule looks for the file next to the fork, not at its content).
+function addForkStories(dir: string, files: Record<string, string | null>): void {
+  for (const [rel, content] of Object.entries(files)) {
+    if (content !== null && /^src\/dsl-forks\/.+\.tsx$/.test(rel) && !rel.endsWith('.stories.tsx')) {
+      const story = path.join(dir, rel.replace(/\.tsx$/, '.stories.tsx'));
+      if (!fs.existsSync(story)) {
+        fs.writeFileSync(story, 'export {};\n');
+      }
+    }
+  }
 }
 
 // The dsl-renderer and dsl-ui of this repo as the module's own install of them: `check` runs the rules and generates the known keys with the

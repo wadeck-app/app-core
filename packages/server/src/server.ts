@@ -6,6 +6,7 @@ import fastifyStatic from '@fastify/static';
 import { modulesRoutes } from './routes/modules.js';
 import { slotsRoutes } from './routes/slots.js';
 import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './requestGuard.js';
+import { jitterMaxFrom, registerRequestJitter } from './requestJitter.js';
 import { ensureCliToken } from './cliToken.js';
 import { createRegisterGuard, resolveRegisterProtection } from './auth/registerGuard.js';
 import { libContentType, resolveLibRequest, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
@@ -150,6 +151,8 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   });
 
   const server = Fastify({ logger: false });
+  // A random 0-500 ms wait before every request (see requestJitter.ts); registered first, so it covers the guard's answers too. Throws here when its variable is not a number.
+  registerRequestJitter(server, { maxMs: jitterMaxFrom() });
   // Before every route, the modules' included (see requestGuard.ts).
   registerRequestGuard(server, allowedHostsFrom(opts.allowedHosts));
   // The policy of the HTML pages, and the route the browser reports what it blocked to. Throws here when APP_CORE_CSP is not a mode.
