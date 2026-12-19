@@ -33,6 +33,11 @@ const COMMANDS: Record<string, CommandHelp> = {
     usage: DEV_USAGE,
     summary: 'Starts a real app-core server with the module and what it requires, then prints the address. Keeps its data in <module-dir>/.app-core-dev.',
   },
+  storybook: {
+    usage: 'app-core-cli storybook <module-dir> [--port <n>]',
+    summary:
+      'Starts Storybook on the stories of the module (src/dsl-components and src/dsl-forks, *.stories.tsx), with the theme of dsl-ui, the stylesheet of the shell and the aliases of the module tsconfig. Storybook is the module\'s own dev dependency (npm install --save-dev storybook @storybook/react-vite). Writes its config to <module-dir>/.app-core-storybook (git-ignore it).',
+  },
   serve: {
     usage: 'app-core-cli serve [--module <built-module-dir|manifest.json> [--config-dir <dir>]] [--port <n>] [--no-tray] [--no-update] [--ab-tests] [--scenarios]',
     summary:

@@ -194,7 +194,7 @@ export function stripJsonComments(text: string): string {
   return out.replace(/,(\s*[}\]])/g, '$1');
 }
 
-interface PathAlias {
+export interface PathAlias {
   prefix: string;
   suffix: string;
   targets: string[];
@@ -202,7 +202,7 @@ interface PathAlias {
 
 // The `compilerOptions.paths` of the module's tsconfig.json (esbuild, so `package`, follows them): an import through an alias is a folder import like
 // a relative one, and must not slip past the layer rules. Absolute target patterns; none when there is no tsconfig.json or no paths.
-function loadPathAliases(moduleDir: string): PathAlias[] {
+export function loadPathAliases(moduleDir: string): PathAlias[] {
   const file = path.join(moduleDir, 'tsconfig.json');
   if (!fs.existsSync(file)) {
     return [];

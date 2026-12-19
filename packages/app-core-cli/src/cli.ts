@@ -13,6 +13,7 @@ import { checkModule, formatCheckIssues } from './check.js';
 import { DEFAULT_OUT_DIR, packageModule, parsePackageArgs, resolveVersion } from './package.js';
 import { parseLinkArgs } from './providers.js';
 import { INIT_USAGE, initModule, parseInitArgs } from './init.js';
+import { loadShellSheet } from './sheetPrune.js';
 import { shellWarningsForModule } from './shellPreflight.js';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { createRestartOnce, requireRestart } from './restartOnce.js';
@@ -27,6 +28,7 @@ import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help.js';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { startNextServe } from './restartSpawn.js';
 import { runPin } from './pin.js';
+import { runStorybook } from './storybook.js';
 import { readHidden } from './hiddenPrompt.js';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 
@@ -181,6 +183,21 @@ async function main(): Promise<void> {
       console.log(`OK: packaged ${target} (version ${version}) into ${result.outDir}`);
     } catch (err) {
       console.error(`app-core-cli package failed: ${getErrorMessage(err)}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (command === 'storybook') {
+    if (!target) {
+      console.error('Usage: app-core-cli storybook <module-dir> [--port <n>]');
+      process.exitCode = 1;
+      return;
+    }
+    try {
+      process.exitCode = await runStorybook(target, rest, loadShellSheet());
+    } catch (err) {
+      console.error(`app-core-cli storybook failed: ${getErrorMessage(err)}`);
       process.exitCode = 1;
     }
     return;

@@ -743,6 +743,10 @@ Declare it in the source manifest with the ranges you built against; `package` a
 
 Errors (never warnings): no `@registryCategory` on any component, `@wadeck-app/dsl-renderer` not installed, or a committed `src/dsl-components/known-keys.json` that differs from the computed keys (delete it). `check` merges both sources and prefixes the names with the module id; `package` writes the result to `dist-module/dsl-lib/known-keys.json`.
 
+### Stories of the components
+
+`app-core-cli storybook <module-dir> [--port <n>]` serves the stories (`X.stories.tsx` next to `X.tsx`, in `src/dsl-components` and `src/dsl-forks`) with the theme of dsl-ui, the stylesheet of the shell and the `paths` aliases of the module tsconfig. Storybook is the module's own dev dependency: `npm install --save-dev storybook @storybook/react-vite`. The command writes its config to `.app-core-storybook/` (git-ignore it).
+
 ### Icon names in the views
 
 `check` fails a view that writes an icon name dsl-ui does not draw (`unknown-icon`), naming the node, the closest names and the lowercase-with-dashes rule. Only props tagged `@iconProp` in the component (`icon`, `ribbonIcon`, `Icon.name`, ...) are judged; expressions (`$sources...`) are not. The names come from the `@wadeck-app/dsl-ui` installed in the module (`ICON_NAMES`, from 2026.12.11-498): without it, or with an older one, `check` warns `icon names are not checked` when a view writes an icon, and does not fail. Tag the icon prop of your own components with `@iconProp` so their views are judged too.
