@@ -75,6 +75,30 @@ describe('fetcher: the CSRF token of a module that declares a csrf route', () =>
     expect(calls[3]!.headers['x-csrf']).toBe('t2');
   });
 
+  it('also repeats on the nested refusal { ok: false, error: { code: "csrf-invalid" } } (the shape of agent-manager), and reads its message', async () => {
+    const calls = fakeServer([
+      { status: 403, body: { ok: false, error: { code: 'csrf-invalid', message: 'token not issued by this run', hint: 'reload' } } },
+      { status: 200, body: { done: true } },
+    ]);
+    expect(await fetcher('POST /api/modules/agent-manager/x', undefined, {})).toEqual({ done: true });
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(2);
+    expect(calls.filter((c) => c.path.endsWith('/csrf'))).toHaveLength(2);
+  });
+
+  it('shows the message of a nested error, not "[object Object]", when the repeat is refused too', async () => {
+    fakeServer([
+      { status: 403, body: { ok: false, error: { code: 'csrf-invalid', message: 'first' } } },
+      { status: 403, body: { ok: false, error: { code: 'csrf-invalid', message: 'token not issued by this run' } } },
+    ]);
+    await expect(fetcher('POST /api/modules/agent-manager/x', undefined, {})).rejects.toMatchObject({ message: 'token not issued by this run', status: 403 });
+  });
+
+  it('does not repeat a nested csrf-required either', async () => {
+    const calls = fakeServer([{ status: 403, body: { ok: false, error: { code: 'csrf-required', message: 'no token sent' } } }]);
+    await expect(fetcher('POST /api/modules/agent-manager/x', undefined, {})).rejects.toMatchObject({ message: 'no token sent' });
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
+  });
+
   it('does not loop: a second csrf-invalid is an error with the status and the message of the module', async () => {
     const calls = fakeServer([
       { status: 403, body: { error: 'csrf-invalid', message: 'stale' } },

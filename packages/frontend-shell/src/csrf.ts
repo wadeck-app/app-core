@@ -86,7 +86,32 @@ export function dropCsrfToken(path: string): void {
   }
 }
 
+// The code of a module's refusal: `{ error: "code" }` or the nested `{ ok: false, error: { code, message } }`.
+export function refusalCode(data: unknown): string | undefined {
+  const error = (data as { error?: unknown } | undefined)?.error;
+  if (typeof error === 'string') {
+    return error;
+  }
+  const code = (error as { code?: unknown } | null | undefined)?.code;
+  return typeof code === 'string' ? code : undefined;
+}
+
+// The text of a module's refusal: its `message` (top-level or inside a nested error), else the code.
+export function refusalMessage(data: unknown): string | undefined {
+  if (typeof data !== 'object' || data === null) {
+    return undefined;
+  }
+  const { message, error } = data as { message?: unknown; error?: unknown };
+  const nested = typeof error === 'object' && error !== null ? (error as { message?: unknown }).message : undefined;
+  for (const candidate of [message, nested, refusalCode(data)]) {
+    if (typeof candidate === 'string' && candidate !== '') {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
 // True when this answer says the token of the module is no longer valid (the one case a call is repeated).
 export function isCsrfInvalid(status: number, data: unknown): boolean {
-  return status === 403 && (data as { error?: unknown } | undefined)?.error === 'csrf-invalid';
+  return status === 403 && refusalCode(data) === 'csrf-invalid';
 }

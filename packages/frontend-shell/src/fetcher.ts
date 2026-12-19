@@ -1,7 +1,7 @@
 import type { Fetcher } from '@wadeck-app/dsl-renderer';
 import { getAccessToken } from './auth/accessToken.js';
 import { choosePin, elevate } from './auth/elevation.js';
-import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid } from './csrf.js';
+import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalMessage } from './csrf.js';
 
 // What the user reads when the answer has no usable body: where it came from, the status, and the usual cause. A dev proxy (Vite on
 // 5173 to app-core on 4850) answers an empty 500 while its target is down or restarting.
@@ -91,8 +91,8 @@ export const fetcher: Fetcher = async (
     return undefined;
   }
   if (!res.ok) {
-    const { message, error } = (parsed && typeof data === 'object' && data !== null ? data : {}) as { message?: string; error?: string };
-    const reason = message ?? error;
+    // The text of the refusal, whether the module answers { error, message } or the nested { ok: false, error: { code, message } }.
+    const reason = parsed ? refusalMessage(data) : undefined;
     if (reason === undefined) {
       throw Object.assign(new Error(noBodyMessage(method, path, res.status, res.statusText)), { status: res.status });
     }
