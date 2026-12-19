@@ -3,7 +3,12 @@ import { Text } from '@wadeck-app/dsl-ui';
 import { EVENTS_URL, parseTickEvent } from '../commons/items.js';
 
 // Shows the tick counter pushed by the module's SSE route. A business component: it calls dsl-ui's Text and draws nothing itself.
-export function LiveTicks() {
+// The generator reads the props from this interface; the component takes none.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+interface LiveTicksProps {}
+
+/** @registryCategory atomic */
+export function LiveTicks(_props: LiveTicksProps) {
   const [tick, setTick] = useState<number | null>(null);
   const [connected, setConnected] = useState(false);
 
