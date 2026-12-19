@@ -35,6 +35,9 @@ function visitRules(container: Container, parents: AtRule[], visit: (rule: Rule,
   for (const node of [...(container.nodes ?? [])] as ChildNode[]) {
     if (node.type === 'rule') {
       visit(node, contextOf(parents), container);
+    } else if (node.type === 'atrule' && node.name.toLowerCase() === 'layer' && node.nodes !== undefined) {
+      // The tier layers of the shell sheet (cssTiers.mjs) do not tell two rules apart: the same rule unlayered is the same rule.
+      visitRules(node, parents, visit);
     } else if (node.type === 'atrule' && !OPAQUE_AT_RULES.has(node.name.toLowerCase()) && node.nodes !== undefined) {
       visitRules(node, [...parents, node], visit);
     }

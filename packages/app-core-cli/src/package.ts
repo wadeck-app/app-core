@@ -11,6 +11,7 @@ import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, 
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
 import { generateOwnKeys } from './ownKeys.js';
+import { layerByTier } from '../../frontend-shell/cssTiers.mjs';
 import { loadShellSheet, pruneModuleSheet } from './sheetPrune.js';
 import { validateManifestFile } from './validate.js';
 
@@ -211,7 +212,8 @@ async function buildDslLib(moduleDir: string, outDir: string, shellCss: string |
   if (pruned.kept === 0) {
     return { css: false, sheet };
   }
-  fs.writeFileSync(path.join(outDir, DSL_LIB_CSS_OUTPUT), pruned.css);
+  // In the tier layers of the shell: the order the sheets load in no longer decides between a base and a variant utility of two modules.
+  fs.writeFileSync(path.join(outDir, DSL_LIB_CSS_OUTPUT), layerByTier(pruned.css, DSL_LIB_CSS_SOURCE));
   return { css: true, sheet };
 }
 

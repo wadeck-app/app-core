@@ -73,3 +73,13 @@ describe('pruneModuleSheet: same meaning, written differently', () => {
     expect(pruneModuleSheet('.a{margin:10.5rem}', '.a{margin:1.5rem}').removed).toBe(0);
   });
 });
+
+describe('pruneModuleSheet: shell sheet in tier layers', () => {
+  it('sees through the layers of the shell sheet (a layered rule is the same rule)', () => {
+    const shell = '@layer tw-base, tw-state;@layer tw-base{.flex{display:flex}}@layer tw-md{@media (min-width:768px){.md\\:flex{display:flex}}}';
+    const result = pruneModuleSheet('.flex{display:flex}.only{color:red}@media (min-width:768px){.md\\:flex{display:flex}}', shell);
+    expect(result.css).toContain('.only');
+    expect(result.css).not.toContain('.flex{');
+    expect(result.removed).toBe(2);
+  });
+});
