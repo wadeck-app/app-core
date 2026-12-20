@@ -23,7 +23,9 @@ export interface Crumb {
 const segmentsOf = (path: string): string[] => path.split('/').filter((s) => s !== '');
 const isParam = (segment: string): boolean => segment.startsWith(':');
 const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-const shorten = (value: string): string => (value.length > 16 ? `${value.slice(0, 15)}...` : value);
+// 32: a job named "local-marketplace-update" (24) showed as "local-marketpla..." at 16; the crumb is not clipped by CSS, so the cut is the only limit.
+const MAX_PARAM_CHARS = 32;
+const shorten = (value: string): string => (value.length > MAX_PARAM_CHARS ? `${value.slice(0, MAX_PARAM_CHARS - 1)}...` : value);
 
 // What a route is called when its extension point has no label: its last fixed segment, in the singular when a parameter
 // follows ("/executions/:id" -> "Execution"). A module should give a label; this keeps the trail readable when it does not.

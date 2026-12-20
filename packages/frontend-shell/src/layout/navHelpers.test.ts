@@ -86,7 +86,8 @@ describe('breadcrumbFor', () => {
   });
 
   it('shortens a long parameter value', () => {
-    expect(labels('/modules/task/tasks/0123456789abcdef0123').at(-1)).toBe('Task 0123456789abcde...');
+    expect(labels('/modules/task/tasks/0123456789abcdef0123456789abcdef0123').at(-1)).toBe('Task 0123456789abcdef0123456789abcde...');
+    expect(labels('/modules/orchestrator/jobs/local-marketplace-update').at(-1)).toBe('Job local-marketplace-update');
   });
 
   it('puts a page contributed to another module under that module', () => {
