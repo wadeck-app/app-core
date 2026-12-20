@@ -1,6 +1,7 @@
 import { MAX_PIN_LENGTH, MIN_PIN_LENGTH } from '@wadeck-app/app-core-server/auth/pin';
 import { DEV_USAGE } from './dev.js';
 import { INIT_USAGE } from './init.js';
+import { INSTALL_LOCAL_USAGE } from './installLocal.js';
 import { STANDALONE_HELP, STANDALONE_SUMMARY } from './helpStandalone.js';
 import { PIN_USAGE } from './pin.js';
 import { LINK_USAGE } from './providers.js';
@@ -28,6 +29,11 @@ const COMMANDS: Record<string, CommandHelp> = {
   package: {
     usage: `app-core-cli package <module-dir> [--out <dir>] [--version <v>] [${LINK_USAGE}]...`,
     summary: 'Builds the module into <module-dir>/dist-module, or into --out. Writes files there only.',
+  },
+  'install-local': {
+    usage: INSTALL_LOCAL_USAGE,
+    summary:
+      'Packages the module (as package does, into <module-dir>/dist-module) and registers that working tree in the RUNNING app-core, replacing the path it served for that id (version: --version, else BUNDLE_VERSION, else 0.0.0-local.<UTC timestamp>). The replaced path is kept in <config dir>/local-installs/<id>.json; --revert registers it again (or unregisters the id when there was none). The module daemon registers its installed path again at its next start, which also goes back. Needs a running app-core (app-core-cli serve).',
   },
   dev: {
     usage: DEV_USAGE,
@@ -110,8 +116,8 @@ export function helpText(argv: readonly string[]): string {
   }
   const lines = Object.entries(COMMANDS)
     .filter(([name]) => name !== 'tray')
-    .map(([name, c]) => `  ${name.padEnd(11)} ${c.summary}`);
-  const guides = Object.entries(TOPICS).map(([topic, t]) => `  ${topic.padEnd(11)} ${t.summary}`);
+    .map(([name, c]) => `  ${name.padEnd(14)} ${c.summary}`);
+  const guides = Object.entries(TOPICS).map(([topic, t]) => `  ${topic.padEnd(14)} ${t.summary}`);
   const unknown = name !== undefined && !HELP_FLAGS.has(name) ? `Unknown command "${name}".\n\n` : '';
   return `${unknown}Usage: app-core-cli <command> [options]\n\nCommands:\n${lines.join('\n')}\n\nGuides (app-core-cli help <guide>):\n${guides.join('\n')}\n\nRun \`app-core-cli <command> --help\` for the usage of one command; it never runs the command.\n\`app-core-cli --version\` (-v, -V) prints the installed version.\n`;
 }

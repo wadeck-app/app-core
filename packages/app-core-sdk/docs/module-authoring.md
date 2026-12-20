@@ -81,8 +81,18 @@ In this repo the same layout rules also run as `violations` rules (`app-module/*
 app-core-cli check ./app-module-queue                  # layout + manifest, writes nothing
 BUNDLE_VERSION=2026.10.18-001 app-core-cli package ./app-module-queue
 app-core-cli dev ./app-module-queue --watch            # real app-core with your module and its dependencies, rebuilt on change
+app-core-cli install-local ./app-module-queue          # your working tree into the running app-core, no CI; --revert goes back
 npm publish                                            # ships dist-module only
 ```
+
+### `install-local`
+
+`app-core-cli install-local <module-dir> [--version <v>] [--revert] [--link <package>=<folder>]...` packages the working tree as `package` does (`<module-dir>/dist-module`, `checked` record included) and registers that manifest in the running app-core, which reloads the module; open pages follow at once.
+
+- Version: `--version`, else `BUNDLE_VERSION`, else `0.0.0-local.<UTC yyyyMMddHHmmss>`.
+- It replaces the registered path of the id until the module's daemon registers its installed path again (its next start); that also goes back.
+- The path it replaced is saved in `<config dir>/local-installs/<id>.json`; a second install keeps the first (published) path. `--revert` registers it again (or unregisters the id when there was none) and deletes the record; it takes no `--version`.
+- Needs a running app-core (`app-core-cli serve`): without it, or when the registration is refused or unconfirmed, the exit code is non-zero and the output says why. A packaging failure registers nothing.
 
 ### `package`
 
@@ -213,6 +223,7 @@ Publish `dist-module` as a folder, not a zip: an npm tarball is already an archi
 - **Dependencies**: each id in `requires` is resolved to a built package the way `check` finds providers (a `package.json` dependency in `node_modules` whose `dist-module/manifest.json` has that id; `--link <package>=<folder>` overrides it), recursively from each dependency's own folder, each id once (first location wins). Their `dist-module` manifests are registered; the server loads them in `requires` order. Nothing starts when an id has no built package (the error names the id, who requires it, where it looked, and says install / build / `--link`), when a dependency is only a source module (build it yourself: `dev` never packages modules you do not develop), or on a require cycle (the error shows the cycle).
 - **`--watch`**: `src/` and `manifest.json` of the module under development are watched (`fs.watch` recursive, 200 ms debounce; where recursive watch is unavailable, or with `--poll`, mtimes are polled every 500 ms and the banner says so). Each change runs `check` + `package` and pushes the result through the server's own `POST /api/modules/update`; one line per rebuild: `ok` with its duration, or the full error. A failed rebuild exits nothing: the previous version keeps serving (if the update fails after the old version's teardown, the server message says the module is failed until the next good build). Rebuilds run one at a time; changes during a rebuild queue exactly one more. Dependencies are not watched: rebuild one and restart `dev`.
 - **Open pages follow the rebuild.** The server pushes "the list of modules changed" on `GET /api/events/modules` (Server-Sent Events, event `modules`, no data); the dashboard fetches `GET /api/modules` at once and swaps the module's components in place (the old ones stay until the new bundle is imported, no reload, no "component not found"). The dashboard's poll (2 s, doubling to 60 s when nothing changes) stays as the fallback, and a browser without `EventSource` says so in the console and polls only.
+- **Open tabs follow an app-core update.** Each shell bundle carries its build id (`builtAt` of `/build-info.json`); every 60 s while visible and when the tab becomes visible, it fetches that file (no cache). A different id means the tab is stale: a hidden tab reloads at once, a visible one shows "app-core was updated: reload to use the new version" with a Reload button and reloads when it next goes hidden. Never twice within 30 s; a reload that does not change the id is logged once with `console.error`. The dev server (5173) has no id and checks nothing (`shellFreshness.ts`).
 - **Config dir**: `<module-dir>/.app-core-dev/` (for a built `dist-module`, the folder that holds it), kept between runs: `data/` (`ctx.dataDir`) and `state/` (the persisted previous version) survive, for the module and its dependencies alike. Only the registry (`modules/`) is rewritten at each start. Add `.app-core-dev` to `.gitignore`; `check` accepts it and `package` never copies it.
 - **`--reset`**: wipes `.app-core-dev` before starting (banner line `--reset: wiped ...`). If the wipe fails, the error names the folder.
 - **`--ab-tests`**: shows the A/B test dock (`AbTest` nodes of your views) in the bundled dashboard, which hides it otherwise.

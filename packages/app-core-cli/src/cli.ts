@@ -27,6 +27,7 @@ import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help.js';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { startNextServe } from './restartSpawn.js';
 import { runPin } from './pin.js';
+import { runInstallLocal } from './installLocal.js';
 import { readHidden } from './hiddenPrompt.js';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 
@@ -183,6 +184,15 @@ async function main(): Promise<void> {
       console.error(`app-core-cli package failed: ${getErrorMessage(err)}`);
       process.exitCode = 1;
     }
+    return;
+  }
+
+  if (command === 'install-local') {
+    process.exitCode = await runInstallLocal([target, ...rest].filter((arg): arg is string => arg !== undefined), {
+      env: process.env,
+      stdout: process.stdout,
+      stderr: process.stderr,
+    });
     return;
   }
 
@@ -461,7 +471,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.error('Usage: app-core-cli <validate|init|check|package|dev|serve|pin|tray|version|update|self-check> [path] (app-core-cli --version prints the installed version, app-core-cli --help lists the commands)');
+  console.error('Usage: app-core-cli <validate|init|check|package|dev|serve|install-local|pin|tray|version|update|self-check> [path] (app-core-cli --version prints the installed version, app-core-cli --help lists the commands)');
   process.exitCode = 1;
 }
 
