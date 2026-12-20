@@ -695,6 +695,10 @@ A number, or an icon in place of it, next to a side-menu entry or a tab: open it
 - A menu entry has no parameters, so its route has none. The route of a tab may use the `:params` of its page (the figure of *this* task), no others; `check` and `package` fail otherwise. 0 is shown: an entry that says "0" is an answer. An entry without `count` shows nothing.
 - In the side menu the shell shows the number now; the icon and the tone there need the release of dsl-ui that draws them. On tabs, all of it is shown.
 
+### Density and fonts: the host's, not the module's
+
+Text density is one setting of the whole app (Theme popup of the top bar: Compact, Default, Comfortable; kept in this browser). The shell sets the tokens dsl-ui reads on `<html>`: `--text-xs/-sm/-base` and `--leading-xs/-sm/-base` (Default sets none: dsl-ui keeps Tailwind's sizes). Icon buttons follow the line heights. Paddings and gaps are not scaled. A module has no density of its own: use dsl-ui components and Tailwind text sizes (`text-sm`), never fixed `px`/`rem` font sizes, and do not set these variables. The font families are tokens too (`--font-sans`, `--font-mono`, set by the host).
+
 ### Dates and times
 
 Never format a date yourself: the shell has one formatter, set by the user (calendar-clock button in the top bar) and applied to every date, so a module that formats its own ignores the user's choices. Settings, kept in the browser: language (English `en-GB` by default, never the browser's language unless the user picks "auto"), ISO 8601 or the language's conventions, 12h/24h, time zone (computer, UTC or a name), first day of the week, weekday names.
