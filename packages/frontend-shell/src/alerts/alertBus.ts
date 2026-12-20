@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ALERT_EVENT, ALERT_STORE, parseAlert } from './alert.js';
+import { isAlertClosed, rememberClosedAlert } from './closedAlerts.js';
 import type { StackedAlert } from './alertOrder.js';
 
 // A module pushes an alert with the SDK's pushAlert (`@wadeck-app/app-core-sdk/alerts`): it writes the alert in a map on globalThis and
@@ -13,6 +14,10 @@ const storeOf = (): Map<string, unknown> | undefined => {
 // One warning per alert and problem: a component that pushes a wrong value on every render must not flood the console.
 const warned = new Set<string>();
 function accept(id: string, raw: unknown): StackedAlert | undefined {
+  // The user closed this id in this tab: a push of it does not reopen it (a new event needs a new id).
+  if (isAlertClosed(id)) {
+    return undefined;
+  }
   const read = parseAlert(raw);
   if ('problem' in read) {
     const key = `${id}|${read.problem}`;
@@ -25,8 +30,12 @@ function accept(id: string, raw: unknown): StackedAlert | undefined {
   return { ...read.alert, id };
 }
 
-// The user closes an alert: it leaves the store and the stack, and the module's `update` on it does nothing from then on.
-export function closeAlert(id: string): void {
+// The user closes an alert: it leaves the store and the stack, and the module's `update` on it does nothing from then on. Its id is remembered for
+// this tab unless `remember` is false (an alert that ended by itself, `autoDismissMs`, may come back).
+export function closeAlert(id: string, remember = true): void {
+  if (remember) {
+    rememberClosedAlert(id);
+  }
   if (storeOf()?.delete(id) === true) {
     window.dispatchEvent(new CustomEvent(ALERT_EVENT, { detail: { id, alert: null } }));
   }

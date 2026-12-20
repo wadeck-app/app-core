@@ -793,7 +793,8 @@ useAlert(failed ? { id: 'sync', tone: 'danger', title: 'Sync failed', actions: [
 - The same `id` updates the alert in place (no duplicate, same place). Without `id` the SDK makes one.
 - `useAlert(spec | null)`: shown while the component is mounted and `spec` is not null; the buttons call the latest `onClick`.
 - A wrong value (unknown tone, empty title, `progress` outside 0..1, an action without `label` or with both/neither of `onClick` and `href`, a bad `href`) throws where you call, naming the problem.
-- An alert the user closed stays closed: `update` on it does nothing; push it again to show it again.
+- The stack leaves room under the page (the page scrolls past it): it never hides your bottom row (Save/Cancel) for good. Do not add your own bottom margin for it.
+- An alert the user closed stays closed in this tab, also after a reload: `update` on it does nothing, and a push with the same `id` is ignored. Use a new `id` for a new event. `autoDismissMs` is not a user close: the same `id` can show again.
 - `warning` and `danger` are announced as `role="alert"`, the others as `role="status"` (all `aria-live="polite"`).
 - One notice is drawn by dsl-ui's `AlertCard` (tone icon, title, close button, optional progress); the shell adds the live-region role.
 

@@ -1,13 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { usePublishedHeight } from '../layout/usePublishedHeight.js';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { AlertNotice } from './AlertNotice.js';
 import { closeAlert, useAlerts } from './alertBus.js';
 import { ALERT_CORNER, ALERT_MAX_VISIBLE, stackAlerts } from './alertOrder.js';
 
+// The stack's height, on <html>: the page leaves that room at its bottom (index.css), so its last row can always be scrolled above the stack.
+// The bottom corners keep their 1rem margin as padding, so the published height includes it.
+export const ALERT_STACK_HEIGHT_VARIABLE = '--alert-stack-height';
+
 // Classes of each corner (whole names, for Tailwind). Only ALERT_CORNER is used; the others make a move a one-line change.
 const CORNER_CLASS: Record<typeof ALERT_CORNER | 'bottom-left' | 'top-right' | 'top-left', string> = {
-  'bottom-right': 'bottom-4 right-4 items-end',
-  'bottom-left': 'bottom-4 left-4 items-start',
+  'bottom-right': 'bottom-0 right-4 pb-4 items-end',
+  'bottom-left': 'bottom-0 left-4 pb-4 items-start',
   'top-right': 'top-4 right-4 items-end',
   'top-left': 'top-4 left-4 items-start',
 };
@@ -16,6 +21,7 @@ const CORNER_CLASS: Record<typeof ALERT_CORNER | 'bottom-left' | 'top-right' | '
 // the order and the close button; a notice closes by itself only when its alert has `autoDismissMs`.
 export function AlertStack(): React.ReactElement | null {
   const alerts = useAlerts();
+  const stackRef = usePublishedHeight<HTMLDivElement>(ALERT_STACK_HEIGHT_VARIABLE);
   const [expanded, setExpanded] = useState(false);
   const timers = useRef(new Map<string, { ms: number; handle: number }>());
 
@@ -34,7 +40,7 @@ export function AlertStack(): React.ReactElement | null {
           ms,
           handle: window.setTimeout(() => {
             timers.current.delete(id);
-            closeAlert(id);
+            closeAlert(id, false);
           }, ms),
         });
       }
@@ -64,7 +70,7 @@ export function AlertStack(): React.ReactElement | null {
     return null;
   }
   return (
-    <div data-testid="alert-stack" className={`fixed z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 ${CORNER_CLASS[ALERT_CORNER]}`}>
+    <div ref={stackRef} data-testid="alert-stack" className={`fixed z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 ${CORNER_CLASS[ALERT_CORNER]}`}>
       {folded || (expanded && canFold) || alerts.length >= 2 ? (
         <div data-testid="alert-controls" className="flex flex-wrap justify-end gap-2">
           {folded ? <ButtonAction label={`+${hidden} more`} variant="neutral" size="xs" onClick={() => setExpanded(true)} /> : null}

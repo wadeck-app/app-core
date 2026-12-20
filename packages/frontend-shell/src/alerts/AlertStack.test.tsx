@@ -7,6 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dismissAlert, pushAlert, useAlert } from '../../../app-core-sdk/src/alerts.js';
 import { ALERT_STORE } from './alert.js';
 import { AlertStack } from './AlertStack.js';
+import { CLOSED_ALERTS_KEY } from './closedAlerts.js';
+
+const HEIGHT_VARIABLE = '--alert-stack-height';
 
 const clear = (): void => {
   for (const id of [...((Reflect.get(globalThis, ALERT_STORE) as Map<string, unknown> | undefined)?.keys() ?? [])]) {
@@ -14,12 +17,24 @@ const clear = (): void => {
   }
 };
 
+// Closed ids are remembered in sessionStorage: every test starts and ends without any.
+beforeEach(() => sessionStorage.clear());
+afterEach(() => {
+  sessionStorage.clear();
+  document.documentElement.style.removeProperty(HEIGHT_VARIABLE);
+  vi.unstubAllGlobals();
+});
+
 describe('AlertStack', () => {
   beforeEach(() => {
     vi.useRealTimers();
+    sessionStorage.clear();
   });
   afterEach(() => {
     cleanup();
+    sessionStorage.clear();
+    document.documentElement.style.removeProperty(HEIGHT_VARIABLE);
+    vi.unstubAllGlobals();
     clear();
     Reflect.deleteProperty(globalThis, ALERT_STORE);
   });
@@ -256,5 +271,78 @@ describe('useAlert (from the SDK), shown by the stack', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close T' }));
     rerender({ onClick: second, title: 'T2' });
     expect(screen.queryByText('T2')).not.toBeInTheDocument();
+  });
+
+  describe('room under the page', () => {
+    let observers: Array<() => void>;
+    beforeEach(() => {
+      observers = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: () => void) {
+            observers.push(callback);
+          }
+          observe(): void {}
+          disconnect(): void {}
+        },
+      );
+    });
+    afterEach(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, 'offsetHeight');
+    });
+    const height = (value: number): void => {
+      Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => value });
+    };
+
+    it('publishes its height as --alert-stack-height on <html>, follows resizes, and goes back to 0px when empty', () => {
+      height(120);
+      render(<AlertStack />);
+      expect(document.documentElement.style.getPropertyValue(HEIGHT_VARIABLE)).toBe('0px');
+      act(() => void pushAlert({ id: 'a', tone: 'info', title: 'A' }));
+      expect(document.documentElement.style.getPropertyValue(HEIGHT_VARIABLE)).toBe('120px');
+      height(200);
+      act(() => observers.forEach((callback) => callback()));
+      expect(document.documentElement.style.getPropertyValue(HEIGHT_VARIABLE)).toBe('200px');
+      act(() => dismissAlert('a'));
+      expect(document.documentElement.style.getPropertyValue(HEIGHT_VARIABLE)).toBe('0px');
+    });
+  });
+
+  describe('closed notices', () => {
+    it('records the id when the user closes a notice', async () => {
+      render(<AlertStack />);
+      act(() => void pushAlert({ id: 'a', tone: 'info', title: 'A' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Close A' }));
+      expect(JSON.parse(sessionStorage.getItem(CLOSED_ALERTS_KEY) ?? '[]')).toEqual(['a']);
+    });
+
+    it('ignores a push of a closed id (event), but not another id', () => {
+      sessionStorage.setItem(CLOSED_ALERTS_KEY, JSON.stringify(['a']));
+      render(<AlertStack />);
+      act(() => {
+        pushAlert({ id: 'a', tone: 'info', title: 'Closed one' });
+        pushAlert({ id: 'b', tone: 'info', title: 'New one' });
+      });
+      expect(screen.queryByText('Closed one')).not.toBeInTheDocument();
+      expect(screen.getByText('New one')).toBeInTheDocument();
+    });
+
+    it('ignores a closed id found in the store at start', () => {
+      sessionStorage.setItem(CLOSED_ALERTS_KEY, JSON.stringify(['early']));
+      pushAlert({ id: 'early', tone: 'info', title: 'Early' });
+      render(<AlertStack />);
+      expect(screen.queryByText('Early')).not.toBeInTheDocument();
+    });
+
+    it('"Dismiss all" remembers every id', async () => {
+      render(<AlertStack />);
+      act(() => {
+        pushAlert({ id: 'a', tone: 'info', title: 'A' });
+        pushAlert({ id: 'b', tone: 'info', title: 'B' });
+      });
+      await userEvent.click(screen.getByRole('button', { name: 'Dismiss all' }));
+      expect(JSON.parse(sessionStorage.getItem(CLOSED_ALERTS_KEY) ?? '[]')).toEqual(expect.arrayContaining(['a', 'b']));
+    });
   });
 });

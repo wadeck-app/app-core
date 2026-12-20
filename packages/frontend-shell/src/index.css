@@ -11,3 +11,9 @@
 [data-testid="ab-dock-spacer"] {
   display: none;
 }
+
+/* The floating alert stack (alerts/AlertStack.tsx) publishes its height: the page leaves that room at its bottom, so its last row (Save/Cancel...)
+   can be scrolled above the stack. 0px with no notice. */
+body {
+  padding-bottom: var(--alert-stack-height, 0px);
+}
