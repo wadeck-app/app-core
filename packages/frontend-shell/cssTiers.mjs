@@ -50,16 +50,11 @@ function tierOfNode(node) {
   return undefined;
 }
 
-// `from` names the stylesheet in the error. A sheet that already has layers is returned as it is.
-export function layerByTier(css, from = 'the stylesheet') {
-  let root;
-  try {
-    root = postcss.parse(css, { from });
-  } catch (err) {
-    throw new Error(`Cannot read the stylesheet ${from}: ${err instanceof Error ? err.message : String(err)}. Fix its syntax, or delete it if it is not needed.`);
-  }
+// The same sheet as a postcss root, in layers; the nodes keep their `source` (the file they come from: Vite resolves the relative `url()` of an
+// imported sheet, dsl-ui's fonts, from it). A root that already has layers is returned as it is.
+export function layerRoot(root) {
   if (root.nodes.some((node) => node.type === 'atrule' && node.name.toLowerCase() === 'layer')) {
-    return css;
+    return root;
   }
   const out = postcss.root();
   out.append(postcss.atRule({ name: 'layer', params: TIER_LAYERS.join(', ') }));
@@ -79,16 +74,30 @@ export function layerByTier(css, from = 'the stylesheet') {
     }
     current.append(node.clone());
   }
-  return out.toString();
+  return out;
+}
+
+// `from` names the stylesheet in the error. A sheet that already has layers is returned as it is.
+export function layerByTier(css, from = 'the stylesheet') {
+  let root;
+  try {
+    root = postcss.parse(css, { from });
+  } catch (err) {
+    throw new Error(`Cannot read the stylesheet ${from}: ${err instanceof Error ? err.message : String(err)}. Fix its syntax, or delete it if it is not needed.`);
+  }
+  const layered = layerRoot(root);
+  return layered === root ? css : layered.toString();
 }
 
 // A postcss plugin for the build of the shell: runs after Tailwind, on every stylesheet (dsl-ui's included).
 export const tiersPlugin = () => ({
   postcssPlugin: 'app-core-css-tiers',
-  Once(root, { result }) {
-    const layered = postcss.parse(layerByTier(root.toString(), result.opts.from ?? 'a stylesheet of the shell'));
-    root.removeAll();
-    root.append(layered.nodes);
+  Once(root) {
+    const layered = layerRoot(root);
+    if (layered !== root) {
+      root.removeAll();
+      root.append(layered.nodes);
+    }
   },
 });
 tiersPlugin.postcss = true;

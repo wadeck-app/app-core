@@ -1,6 +1,6 @@
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { TIER_LAYERS, layerByTier, tierOfRule } from './cssTiers.mjs';
+import { TIER_LAYERS, layerByTier, tierOfRule, tiersPlugin } from './cssTiers.mjs';
 
 const layered = (css: string): string => layerByTier(css);
 
@@ -44,5 +44,18 @@ describe('layerByTier', () => {
 
   it('names the stylesheet it cannot read', () => {
     expect(() => layerByTier('.a{', 'src/dsl-components/style.css')).toThrow(/src\/dsl-components\/style\.css/);
+  });
+});
+
+describe('tiersPlugin', () => {
+  // dsl-ui's theme.css is imported by the sheet of the shell: Vite resolves its `url(./fonts/...)` from the file each declaration comes from.
+  it('keeps the source file of every declaration, so the relative urls of an imported sheet still resolve', async () => {
+    const result = await postcss([tiersPlugin()]).process('', { from: undefined });
+    expect(result.css).toContain('@layer');
+    const root = postcss.parse('@font-face{src:url(./a.woff2)}.x{color:red}', { from: '/pkg/theme.css' });
+    const out = await postcss([tiersPlugin()]).process(root, { from: '/pkg/theme.css' });
+    const decls: string[] = [];
+    out.root.walkDecls((decl) => decls.push(decl.source?.input.file ?? 'none'));
+    expect(decls).toEqual(['/pkg/theme.css', '/pkg/theme.css']);
   });
 });
