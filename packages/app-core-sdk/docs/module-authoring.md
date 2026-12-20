@@ -410,6 +410,32 @@ no base-path logic to worry about. Keep the module id a fixed literal in the URL
 a `$route`/dynamic placeholder -- an empty-placeholder path silently skips the fetch in the
 underlying DSL renderer, so a fixed literal is the safe pattern.
 
+#### Sources with `$type: http`
+
+A source written with `$type: http` reads through the shell's fetcher (auth, PIN, CSRF) and is checked by `check`. Pages migrate entry by entry: an entry without `$type` (string or `{ url, poll, ... }`) keeps working unchanged.
+
+```yaml
+$sources:
+  task:
+    $type: http
+    url: /api/modules/my-module/tasks/{id}?day={day?}
+    params: { id: $route.id, day: $urlParam.day }
+    poll: 30s
+    strictParams: true
+```
+
+| Key | Meaning |
+|---|---|
+| `url` | Required. `{name}` is filled from `params`, encoded. |
+| `params` | Resolved by the page. A param no placeholder uses is appended as `?name=value`; an empty one is skipped. |
+| `poll` | `5s`, `1m`. Paused while the tab is hidden, one reload when it is back. |
+| `cache` | `30s`, `5m`. Serves the first load only; poll ticks always request. |
+| `strictParams` | A required `{name}` with no value is an error naming it. Without it the source is not requested and the console warns once. |
+
+- `{name?}` is only allowed as a query value: the whole `name=...` pair is dropped when the value is empty. In the path it is an error.
+- `pollWhen` is not supported by this type: drop it or keep that source in the legacy form.
+- The `$sources.x.poll` note below on reloading every source applies to the legacy form only; here each source polls alone.
+
 ### Update test of app-core-cli (`GET /health`)
 
 Before `app-core-cli` switches to a new version, the updater starts that version's server on a copy of this machine's registry and refuses the update if it fails. For each loaded module:

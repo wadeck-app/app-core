@@ -24,3 +24,25 @@ describe('viewProblems: the $actions keys the shell reads itself', () => {
     expect([...(base.hostActionKeys ?? [])].sort()).toEqual(['omitUrlParamsFromBody', 'strictParams']);
   });
 });
+
+describe('viewProblems: sources written with $type: http', () => {
+  const base = loadViewCheckContext();
+  const page = (source: Record<string, unknown>): Record<string, unknown> => ({
+    $type: 'Text',
+    text: 'hello',
+    $sources: { thing: source },
+  });
+  const text = (source: Record<string, unknown>): string => viewProblems(page(source), base).map((p) => p.problem).join('\n');
+
+  it('accepts a valid typed entry', () => {
+    expect(text({ $type: 'http', url: '/api/x/{id}', params: { id: '$route.id' }, poll: '5s' })).toBe('');
+  });
+
+  it('reports a key the type does not know', () => {
+    expect(text({ $type: 'http', url: '/api/x', pool: '5s' })).toContain('pool');
+  });
+
+  it('reports a wrong value of the type', () => {
+    expect(text({ $type: 'http', url: '/api/x', poll: 'soon' })).toContain('poll');
+  });
+});
