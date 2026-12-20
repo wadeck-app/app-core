@@ -6,7 +6,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import semver from 'semver';
 import { foldRuleHints, localVersion, runInstallLocal } from './installLocal.js';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
 
 type Mode = 'ok' | 'refuse' | 'reset';
 
@@ -299,5 +299,19 @@ describe('install-local: the profile it targets (prod | dev)', () => {
     err = '';
     expect(await runInstallLocal([s.moduleDir, '--version', '1.2.3'], { ...deps, env: s.env })).toBe(0);
     expect(out).toMatch(/target: dev /);
+  });
+});
+
+describe('install-local: the lib it builds for the dev app-core', () => {
+  it('keeps the generated known keys of the entries on the dev target, and strips them on the prod one', async () => {
+    const index = "import { Hello } from './Hello.js';\nexport default [{ name: 'Hello', component: Hello, knownKeys: process.env.NODE_ENV === 'production' ? [] : ['who'] }];\n";
+    const manifest = JSON.stringify({ ...BASE_MANIFEST, id: 'tiny', dslLib: { shared: { react: '^19' } } });
+    const files = { ...DSL_COMPONENT_FILES, 'manifest.json': manifest, 'src/dsl-components/index.ts': index };
+    const s = await setup({ moduleOverrides: files });
+    const libFile = path.join(s.moduleDir, 'dist-module', 'dsl-lib', 'entries.mjs');
+    const dev = await run([s.moduleDir, '--version', '1.0.0'], s.env);
+    expect(dev.code).toBe(0);
+    expect(fs.readFileSync(libFile, 'utf8')).toContain('"who"');
+    // The prod target refuses a local build once dev comes first, so the strip is shown through the option of the packager (package.devLib.test.ts).
   });
 });
