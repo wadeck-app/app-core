@@ -481,6 +481,20 @@ $actions:
   replay: { url: "POST /api/modules/queue/jobs/{id}/replay", successMessage: "Job queued again", errorPrefix: "Could not replay" }
 ```
 
+
+### The URL of an action (`{placeholders}`)
+
+The shell builds the request of every named action (a form or button with a `url`); the page runner only tells it the template, the route and query params and the form data (`beforeRequest` hook, `packages/frontend-shell/src/actionRequest.ts`).
+
+- `{key}` in the url is filled from the route, then the query string of the page, then the form data. A value that is missing or empty is sent empty with one console warning, or, with `strictParams: true`, fails before any request naming the placeholder and what is available. Values are URL-encoded only with `strictParams: true`.
+- `?name={key?}` is an optional query value: when `key` has no value (or an empty one) the whole `name=...` pair is dropped, and the `?` when no pair is left. A value that is present is always URL-encoded. `{key?}` in the path is an error: a path segment cannot be left out.
+- `omitUrlParamsFromBody: true` leaves out of the request body the form fields that the url took (a route or query value of the same name is not a form field and stays); a body left empty is not sent.
+- Only named handlers go through this. Row and batch actions keep the runner's own behaviour.
+
+```yaml
+$actions:
+  denials: { url: "GET /api/modules/agent-manager/denials?day={day?}&category={category?}&session={session?}", strictParams: true }
+```
 ### Navbar and overlay widgets
 
 Two more widget slots exist for things that live outside any page:

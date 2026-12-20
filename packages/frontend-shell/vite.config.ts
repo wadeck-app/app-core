@@ -4,6 +4,7 @@ import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { entriesGeneratorUrl, restartOnDslUpdate } from './viteRestartOnDslUpdate';
 import { providedHostContexts } from './src/hostContexts';
+import { HOST_ACTION_KEYS } from './src/actionRequest';
 
 // Phase 1c: wires the real @wadeck-app/dsl-renderer entriesGenerator (the actual
 // working precedent is orchestrator/packages/orch-app's vite.config.ts, not
@@ -13,6 +14,8 @@ import { providedHostContexts } from './src/hostContexts';
 // custom component package of its own (unlike orch-app's "@orch": "orch-ui").
 // Read and removed by scripts/build-info.mjs, which writes its content as `providedContexts` of build-info.json.
 const HOST_CONTEXTS_FILE = 'host-contexts.json';
+// The `$actions` keys this shell reads itself (src/actionRequest.ts): read and removed by scripts/build-info.mjs the same way, as `hostActionKeys`.
+const HOST_ACTION_KEYS_FILE = 'host-action-keys.json';
 
 export default defineConfig(async () => {
   // Imported by a URL that carries the installed version, and so is everything it imports (dslFreshLoader.mjs): Vite's own restart
@@ -34,6 +37,7 @@ export default defineConfig(async () => {
       react(),
       // The host contexts this shell provides (src/hostContexts.ts), next to the build: scripts/build-info.mjs moves them into build-info.json.
       { name: 'app-core-host-contexts', generateBundle() { this.emitFile({ type: 'asset', fileName: HOST_CONTEXTS_FILE, source: JSON.stringify(providedHostContexts()) }); } },
+      { name: 'app-core-host-action-keys', generateBundle() { this.emitFile({ type: 'asset', fileName: HOST_ACTION_KEYS_FILE, source: JSON.stringify([...HOST_ACTION_KEYS].sort()) }); } },
       entriesGenerator(), restartOnDslUpdate({ root, lockfile: fileURLToPath(new URL('../../package-lock.json', import.meta.url)) })],
     build: {
       outDir: 'dist',
