@@ -124,3 +124,13 @@ describe('fetcher: requests that change something carry a JSON body', () => {
     expect(init.headers).not.toHaveProperty('Content-Type');
   });
 });
+
+describe('fetcher: refusal code', () => {
+  it('carries the code of a refusal (flat and nested) next to the status', async () => {
+    answer('{"error":"agent-busy","message":"No PIN is set yet."}', { status: 403, headers: { 'content-type': 'application/json' } });
+    const flat = (await rejection('PUT /api/modules/x/y')) as Error & { code?: string };
+    expect(flat.code).toBe('agent-busy');
+    answer('{"ok":false,"error":{"code":"bad-input","message":"Too long"}}', { status: 400, headers: { 'content-type': 'application/json' } });
+    expect(((await rejection('PUT /api/modules/x/y')) as Error & { code?: string }).code).toBe('bad-input');
+  });
+});

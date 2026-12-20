@@ -128,14 +128,14 @@ describe('fetcher: sensitive routes (elevation)', () => {
     script['POST /api/modules/agent/launch'] = [needsPin];
     script['POST /api/auth/refresh'] = [() => json(401, { error: 'refresh-required', message: 'PIN needed' })];
     setPinAsker(async () => false);
-    await expect(launch()).rejects.toThrow('Sensitive action cancelled: PIN not entered');
+    await expect(launch()).rejects.toMatchObject({ code: 'pin-cancelled', message: 'Sensitive action cancelled: PIN not entered' });
     expect(calls.map((c) => c.url)).toEqual(['/api/modules/agent/launch', '/api/auth/refresh']);
   });
 
   it('says so when no dialog is mounted to ask the PIN', async () => {
     script['POST /api/modules/agent/launch'] = [needsPin];
     script['POST /api/auth/refresh'] = [() => json(401, { error: 'refresh-required', message: 'PIN needed' })];
-    await expect(launch()).rejects.toThrow(/PIN dialog/);
+    await expect(launch()).rejects.toMatchObject({ code: 'pin-unavailable', message: expect.stringMatching(/PIN dialog/) });
   });
 
   const notSet = (): Response => json(403, { error: 'pin-not-set', message: 'No PIN is set yet. Choose one in the dashboard or run "app-core-cli pin set".' });
@@ -193,7 +193,7 @@ describe('fetcher: sensitive routes (elevation)', () => {
   it('rejects with a clear error when the choose dialog is cancelled, and when none is mounted', async () => {
     script['POST /api/modules/agent/launch'] = [notSet, notSet];
     setPinAsker(async () => false);
-    await expect(launch()).rejects.toThrow('Sensitive action cancelled: no PIN chosen');
+    await expect(launch()).rejects.toMatchObject({ code: 'pin-cancelled', message: 'Sensitive action cancelled: no PIN chosen' });
     setPinAsker(undefined);
     await expect(launch()).rejects.toThrow(/PIN dialog/);
   });

@@ -1,7 +1,7 @@
 import type { Fetcher } from '@wadeck-app/dsl-renderer';
 import { getAccessToken } from './auth/accessToken.js';
 import { choosePin, elevate } from './auth/elevation.js';
-import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalMessage } from './csrf.js';
+import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalCode, refusalMessage } from './csrf.js';
 
 // What the user reads when the answer has no usable body: where it came from, the status, and the usual cause. A dev proxy (Vite on
 // 5173 to app-core on 4850) answers an empty 500 while its target is down or restarting.
@@ -96,7 +96,9 @@ export const fetcher: Fetcher = async (
     if (reason === undefined) {
       throw Object.assign(new Error(noBodyMessage(method, path, res.status, res.statusText)), { status: res.status });
     }
-    throw Object.assign(new Error(reason), { status: res.status });
+    // `code`: the refusal code of the answer (`agent-busy`, `csrf-invalid`...; `pin-not-set` and `elevation-required` open the dialog first), so a module tests it instead of reading the message.
+    const code = refusalCode(data);
+    throw Object.assign(new Error(reason), { status: res.status, ...(code === undefined ? {} : { code }) });
   }
   if (!parsed) {
     // A successful answer with nothing in it is a valid "no content"; one that is not JSON is a wrong target (an HTML page for an API route).

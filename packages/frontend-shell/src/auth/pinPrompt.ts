@@ -17,7 +17,7 @@ export function setPinAsker(next: PinAsker | undefined): void {
 
 export function askForPin(verify: (pin: string) => Promise<PinVerdict>, mode: PinPromptMode = 'enter'): Promise<boolean> {
   if (asker === undefined) {
-    return Promise.reject(new Error('This action needs the PIN, but no PIN dialog is mounted in this page (PinPromptHost). Reload the page; if it persists, the shell is broken.'));
+    return Promise.reject(Object.assign(new Error('This action needs the PIN, but no PIN dialog is mounted in this page (PinPromptHost). Reload the page; if it persists, the shell is broken.'), { code: 'pin-unavailable' }));
   }
   return asker(verify, mode);
 }

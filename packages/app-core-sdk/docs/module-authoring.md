@@ -316,6 +316,8 @@ A sensitive route is dispatched only with `Authorization: Bearer <access token>`
 
 Calls from the dashboard need nothing from you: its fetcher refreshes the token or opens the PIN dialog (or the "Choose a PIN" one when none exists), then repeats the call once (a failure is thrown with the server's message, a cancelled dialog with "Sensitive action cancelled: PIN not entered"). Any other client (a CLI, another module's server-side `fetch`) gets the 401 and cannot unlock: that is the point.
 
+An error thrown by the shell's fetcher (`appFetcher`, `elevate`, the page runner) carries `status` and `code`; its `message` is already the text to show, so a module displays `error.message` and maps nothing. `code`: `pin-cancelled` (the PIN or the "Choose a PIN" dialog was cancelled), `pin-unavailable` (no PIN dialog is mounted in the page: reload), else the refusal code of the answer (`{ error: "code" }` or `{ error: { code } }`). Several calls needing the PIN at once share one dialog: do not serialise them yourself. An old shell throws plain errors with no `code`: then show `message` as well.
+
 Limits:
 
 - Only routes declared `sensitive` are protected; `write` is not gated yet.

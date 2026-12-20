@@ -1,6 +1,9 @@
 import { storeAccessToken } from './accessToken.js';
 import { askForPin, type PinVerdict } from './pinPrompt.js';
 
+// Typed outcomes of the PIN: `error.code` of what the fetcher throws, `error.message` is the text to show.
+export const PIN_CANCELLED = 'pin-cancelled';
+export const PIN_UNAVAILABLE = 'pin-unavailable';
 export const CANCELLED_MESSAGE = 'Sensitive action cancelled: PIN not entered';
 export const CHOOSE_CANCELLED_MESSAGE = 'Sensitive action cancelled: no PIN chosen';
 
@@ -59,7 +62,7 @@ export const changePin = (currentPin: string, newPin: string): Promise<PinVerdic
 
 async function chooseOnce(): Promise<void> {
   if (!(await askForPin(setFirstPin, 'choose'))) {
-    throw new Error(CHOOSE_CANCELLED_MESSAGE);
+    throw Object.assign(new Error(CHOOSE_CANCELLED_MESSAGE), { code: PIN_CANCELLED });
   }
 }
 
@@ -73,7 +76,7 @@ async function elevateOnce(): Promise<void> {
     throw Object.assign(new Error(messageOf('/api/auth/refresh', refreshed.status, refreshed.data)), { status: refreshed.status });
   }
   if (!(await askForPin(verifyPin))) {
-    throw new Error(CANCELLED_MESSAGE);
+    throw Object.assign(new Error(CANCELLED_MESSAGE), { code: PIN_CANCELLED });
   }
 }
 
