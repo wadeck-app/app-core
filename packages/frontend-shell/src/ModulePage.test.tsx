@@ -33,7 +33,7 @@ describe('ModulePage (live data via $sources + fetcher)', () => {
             label: 'Module C Page',
             view: {},
             rawYaml:
-              '$sources:\n  greeting:\n    url: GET /api/modules/module-c/greeting\n\n$type: Badge\nlabel: $sources.greeting.message\nvariant: info\n',
+              '$sources:\n  greeting:\n    $type: http\n    url: GET /api/modules/module-c/greeting\n\n$type: Badge\nlabel: $sources.greeting.message\nvariant: info\n',
           },
         ],
       },

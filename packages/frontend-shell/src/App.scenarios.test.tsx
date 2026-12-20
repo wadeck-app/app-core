@@ -10,9 +10,12 @@ vi.mock('./useShellSettings.js', () => ({ useShellSettings: () => settings }));
 // The runner of the page shows what its fetcher answers.
 vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => {
   const original = await importOriginal<typeof import('@wadeck-app/dsl-renderer')>();
+  const { useFetcher: useFetcherInEffect } = await import('./fetcherContext.js');
   return {
     ...original,
-    GenericPageRunner: ({ fetcher }: { fetcher: (url: string) => Promise<unknown> }) => {
+    GenericPageRunner: () => {
+      // The fetcher in effect for the page (the real one, or the one of a scenario): ModuleView hands it to the source type.
+      const fetcher = useFetcherInEffect();
       const [text, setText] = React.useState('loading');
       React.useEffect(() => {
         void Promise.resolve(fetcher('GET /api/modules/m/items')).then((data) => setText(JSON.stringify(data)));

@@ -22,7 +22,7 @@ const page = (id: string, withLib: boolean): LoadedModuleSummary =>
         label: 'T',
         path: '/table',
         view: {},
-        rawYaml: '$sources:\n  sessions:\n    url: GET /api/modules/' + id + '/sessions\n    poll: 5s\n\n$type: Badge\nlabel: $sources.sessions.n\nvariant: info\n',
+        rawYaml: '$sources:\n  sessions:\n    $type: http\n    url: GET /api/modules/' + id + '/sessions\n    poll: 5s\n\n$type: Badge\nlabel: $sources.sessions.n\nvariant: info\n',
       },
     ],
   }) as unknown as LoadedModuleSummary;

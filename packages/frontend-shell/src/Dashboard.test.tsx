@@ -85,7 +85,7 @@ describe('Dashboard (base slot: widget/dashboard -> grid, frontend-shell.md)', (
             label: 'Fixture D Widget',
             view: {},
             rawYaml:
-              '$sources:\n  stats:\n    url: GET /api/modules/module-d/count\n\n$type: Badge\nlabel: $sources.stats.count\nvariant: info\n',
+              '$sources:\n  stats:\n    $type: http\n    url: GET /api/modules/module-d/count\n\n$type: Badge\nlabel: $sources.stats.count\nvariant: info\n',
           },
         ],
       },

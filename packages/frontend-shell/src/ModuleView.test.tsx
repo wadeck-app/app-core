@@ -9,7 +9,7 @@ import { ShellNotifier } from './ShellNotifier.js';
 // reach the user through the notifier.
 const rawYaml = `
 $actions:
-  clear: { url: "POST /api/modules/queue/dlq/{id}/clear", successMessage: "Cleared" }
+  clear: { $type: http, url: "POST /api/modules/queue/dlq/{id}/clear", successMessage: "Cleared" }
 $type: DataTable
 rows:
   - { id: "7", name: "job" }

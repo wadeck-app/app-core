@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
 import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
+import { createHttpSourceType } from './sources/httpSourceType.js';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { appRegistry } from './registry.js';
 
@@ -12,8 +13,10 @@ import { appRegistry } from './registry.js';
 const HOST = [
   '$sources:',
   '  project:',
+  '    $type: http',
   '    url: "GET /host/project"',
   '  panels:',
+  '    $type: http',
   '    url: "GET /api/slots/project:project-panels"',
   '',
   '$type: ExtensionSlot',
@@ -37,7 +40,7 @@ function renderHost(panels: unknown[], extra: Record<string, unknown> = {}) {
   render(
     <MemoryRouter initialEntries={['/modules/project/p/42']}>
       <Routes>
-        <Route path="/modules/project/p/:project" element={<GenericPageRunner yamlText={HOST} registry={appRegistry} fetcher={fetcher} />} />
+        <Route path="/modules/project/p/:project" element={<GenericPageRunner yamlText={HOST} registry={appRegistry} sourceTypes={{ http: createHttpSourceType(fetcher) }} />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -60,7 +63,7 @@ describe('a view contributed to a slot, in the context of the host page', () => 
   // component of its own module that fetches by itself.
   it('does not load a $sources declared on the contributed node itself', async () => {
     const fetcher = renderHost(
-      [{ $type: 'Badge', label: '$sources.related.title', $sources: { related: { url: 'GET /api/modules/task/related' } } }],
+      [{ $type: 'Badge', label: '$sources.related.title', $sources: { related: { $type: 'http', url: 'GET /api/modules/task/related' } } }],
       { 'GET /api/modules/task/related': { title: 'Tasks of the project' } },
     );
     const asked = (): unknown[] => (fetcher as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((c) => c[0]);

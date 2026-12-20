@@ -7,10 +7,14 @@ import { ModulePage } from './ModulePage.js';
 import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
+import { useFetcher as useFetcherInEffect } from './fetcherContext.js';
+
 // The page runner of the test asks the fetcher it was given what the list is: the real one or the one of a scenario.
 vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@wadeck-app/dsl-renderer')>()),
-  GenericPageRunner: ({ fetcher }: { fetcher: (url: string) => Promise<unknown> }) => {
+  GenericPageRunner: () => {
+    // The fetcher in effect for the page (the real one, or the one of a scenario): ModuleView hands it to the source type.
+    const fetcher = useFetcherInEffect();
     const [text, setText] = React.useState('loading');
     React.useEffect(() => {
       void Promise.resolve(fetcher('GET /api/modules/m/items')).then((data) => setText(JSON.stringify(data)));

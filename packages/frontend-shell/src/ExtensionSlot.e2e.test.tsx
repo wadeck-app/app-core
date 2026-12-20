@@ -8,6 +8,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { appRegistry } from './registry.js';
 import { fetcher } from './fetcher.js';
+import { createHttpSourceType } from './sources/httpSourceType.js';
 
 // Real end-to-end test, not mocked: a real app-core server process (the actual
 // built dist/index.js, not an in-process stub), the real published
@@ -84,6 +85,7 @@ describe('ExtensionSlot real end-to-end', () => {
     const yamlText = [
       '$sources:',
       '  contributions:',
+      '    $type: http',
       `    url: "GET ${BASE_URL}/api/slots/slot-provider:shared-slot"`,
       '',
       '$type: ExtensionSlot',
@@ -93,7 +95,7 @@ describe('ExtensionSlot real end-to-end', () => {
 
     render(
       <MemoryRouter>
-        <GenericPageRunner yamlText={yamlText} registry={appRegistry} fetcher={fetcher} />
+        <GenericPageRunner yamlText={yamlText} registry={appRegistry} sourceTypes={{ http: createHttpSourceType(fetcher) }} />
       </MemoryRouter>,
     );
 
@@ -120,6 +122,7 @@ describe('ExtensionSlot real end-to-end', () => {
     const yamlText = [
       '$sources:',
       '  contributions:',
+      '    $type: http',
       `    url: "GET ${BASE_URL}/api/slots/nothing:here"`,
       '',
       '$type: ExtensionSlot',
@@ -129,7 +132,7 @@ describe('ExtensionSlot real end-to-end', () => {
 
     const { container } = render(
       <MemoryRouter>
-        <GenericPageRunner yamlText={yamlText} registry={appRegistry} fetcher={fetcher} />
+        <GenericPageRunner yamlText={yamlText} registry={appRegistry} sourceTypes={{ http: createHttpSourceType(fetcher) }} />
       </MemoryRouter>,
     );
     await waitFor(() => expect(container.textContent).not.toContain('contributor'));
