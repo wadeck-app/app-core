@@ -47,6 +47,15 @@ describe('layerByTier', () => {
   });
 });
 
+describe('layerByTier with a sublayer', () => {
+  // The module sheet loads after the shell's: in the same layer its `.px-3` would beat the shell's `.pl-9` of a dsl-ui input (icon padding lost).
+  it('puts the rules in <tier>.<sublayer>, which loses to the rules of <tier> itself', () => {
+    const root = postcss.parse(layerByTier('.px-3{padding-left:1px}.hover\\:flex:hover{display:flex}@media (min-width:768px){.md\\:flex{display:flex}}', 'x.css', 'module'));
+    const layers = root.nodes.filter((n): n is postcss.AtRule => n.type === 'atrule' && n.nodes !== undefined).map((n) => n.params);
+    expect(layers).toEqual(['tw-base.module', 'tw-state.module', 'tw-md.module']);
+  });
+});
+
 describe('tiersPlugin', () => {
   // dsl-ui's theme.css is imported by the sheet of the shell: Vite resolves its `url(./fonts/...)` from the file each declaration comes from.
   it('keeps the source file of every declaration, so the relative urls of an imported sheet still resolve', async () => {

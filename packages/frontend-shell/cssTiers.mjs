@@ -52,7 +52,9 @@ function tierOfNode(node) {
 
 // The same sheet as a postcss root, in layers; the nodes keep their `source` (the file they come from: Vite resolves the relative `url()` of an
 // imported sheet, dsl-ui's fonts, from it). A root that already has layers is returned as it is.
-export function layerRoot(root) {
+// `sublayer`: the rules go in `<tier>.<sublayer>` instead of `<tier>`. A sublayer loses to the rules of its parent layer whatever the order the sheets load
+// in, so a module sheet (`module`) never beats the shell's own rule of the same tier (`.pl-9` of a dsl-ui input against the module's `.px-3`).
+export function layerRoot(root, sublayer) {
   if (root.nodes.some((node) => node.type === 'atrule' && node.name.toLowerCase() === 'layer')) {
     return root;
   }
@@ -68,7 +70,7 @@ export function layerRoot(root) {
       continue;
     }
     if (current === undefined || currentTier !== tier) {
-      current = postcss.atRule({ name: 'layer', params: tier, nodes: [] });
+      current = postcss.atRule({ name: 'layer', params: sublayer === undefined ? tier : `${tier}.${sublayer}`, nodes: [] });
       currentTier = tier;
       out.append(current);
     }
@@ -78,14 +80,14 @@ export function layerRoot(root) {
 }
 
 // `from` names the stylesheet in the error. A sheet that already has layers is returned as it is.
-export function layerByTier(css, from = 'the stylesheet') {
+export function layerByTier(css, from = 'the stylesheet', sublayer = undefined) {
   let root;
   try {
     root = postcss.parse(css, { from });
   } catch (err) {
     throw new Error(`Cannot read the stylesheet ${from}: ${err instanceof Error ? err.message : String(err)}. Fix its syntax, or delete it if it is not needed.`);
   }
-  const layered = layerRoot(root);
+  const layered = layerRoot(root, sublayer);
   return layered === root ? css : layered.toString();
 }
 

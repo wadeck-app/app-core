@@ -363,7 +363,7 @@ describe('packageModule: dsl-lib', () => {
     const out = outDir();
     const css = '.flex{display:flex}\n.hello { color: red; }\n';
     const result = await packageModule({ moduleDir: module_({ ...DSL_COMPONENT_FILES, 'src/dsl-components/style.css': css }), outDir: out, version: '1.0.0', shellCss: '.flex{display:flex}' });
-    expect(read(out, 'dsl-lib/style.css')).toMatch(/^@layer tw-base, tw-state[^;]*;\s*@layer tw-base \{\s*\.hello \{ color: red; \}\s*\}/);
+    expect(read(out, 'dsl-lib/style.css')).toMatch(/^@layer tw-base, tw-state[^;]*;\s*@layer tw-base\.module \{\s*\.hello \{ color: red; \}\s*\}/);
     expect(result.sheet).toEqual({ removed: 1, kept: 1 });
     const manifest = JSON.parse(read(out, 'manifest.json')) as { dslLib: { css: string } };
     expect(manifest.dslLib.css).toBe('./dsl-lib/style.css');

@@ -217,8 +217,9 @@ async function buildDslLib(moduleDir: string, outDir: string, shellCss: string |
   if (pruned.kept === 0) {
     return { css: false, sheet };
   }
-  // In the tier layers of the shell: the order the sheets load in no longer decides between a base and a variant utility of two modules.
-  fs.writeFileSync(path.join(outDir, DSL_LIB_CSS_OUTPUT), layerByTier(pruned.css, DSL_LIB_CSS_SOURCE));
+  // In the tier layers of the shell, as their `module` sublayer: the order the sheets load in no longer decides between a base and a variant utility, and
+  // a utility of the module never beats the shell's own rule of the same tier (its `.px-3` against the `.pl-9` of a dsl-ui input).
+  fs.writeFileSync(path.join(outDir, DSL_LIB_CSS_OUTPUT), layerByTier(pruned.css, DSL_LIB_CSS_SOURCE, 'module'));
   return { css: true, sheet };
 }
 
