@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
-import { registerModuleEntries, unregisterModuleEntries } from './registry.js';
+import { moduleComponentCount, registerModuleEntries, unregisterModuleEntries } from './registry.js';
 import { getErrorMessage } from './errors.js';
 import { reportClientError } from './clientReport.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
@@ -101,6 +101,14 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
     };
 
     const drop = (id: string): void => {
+      // The pages that still show a component of this module say "Unknown component type" from now on: leave the reason in the console and in
+      // the server log (a module absent from one answer of GET /api/modules, a failed update...), so an "Unknown component" is never unexplained.
+      const removed = moduleComponentCount(id);
+      if (removed > 0) {
+        const why = `components of module "${id}" removed (${removed} component${removed === 1 ? '' : 's'}): the module is no longer listed by GET /api/modules`;
+        console.warn(`[app-core] ${why}. Pages that use them show "Unknown component type" until it is listed again.`);
+        reportClientError('lib-load', why, id);
+      }
       loaded.current.get(id)?.link?.remove();
       loaded.current.delete(id);
       attempts.current.delete(id);

@@ -140,6 +140,25 @@ describe('useModuleLibs', () => {
     expect(document.head.querySelector('link[data-module-lib]')).toBeNull();
   });
 
+  it('says in the console and to the server log when it removes the components of a module the list no longer has', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const posted: string[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      posted.push(String(init?.body ?? ''));
+      return new Response('{}');
+    });
+    const importer = vi.fn<LibImporter>(async () => ({ default: [hello('v1')] }));
+    const { result, rerender } = renderHook(({ list }) => useModuleLibs(list, importer), {
+      initialProps: { list: [moduleWithLib('dropme', '/lib/a.mjs?v=1')] },
+    });
+    await waitFor(() => expect(result.current['dropme']?.state).toBe('ready'));
+    rerender({ list: [] });
+    await waitFor(() => expect(result.current['dropme']).toBeUndefined());
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(/components of module "dropme" removed.*1 component.*no longer listed/);
+    expect(posted.join('\n')).toMatch(/dropme.*no longer listed/);
+    vi.restoreAllMocks();
+  });
+
   it('reports an import failure with the module id and URL', async () => {
     const importer: LibImporter = async () => {
       throw new Error('boom');
