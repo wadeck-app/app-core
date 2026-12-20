@@ -67,3 +67,37 @@ describe('ModuleView: actions and queries written with $type', () => {
     expect(error.mock.calls.map((c) => String(c[0])).join('\n')).not.toMatch(/unknown action type|query-type-not-read/);
   });
 });
+
+const flowYaml = `
+$route: /jobs
+$actions:
+  create: { $type: http, url: "POST /api/jobs", then: open }
+  open: { $type: navigate, to: "/modules/orch/jobs/{id}" }
+$type: ActionButton
+action: create
+label: Create
+body: { name: nightly }
+`;
+
+describe('ModuleView: then and navigate through the real runner', () => {
+  it('create then open: the response of the request fills the path the page navigates to, client-side', async () => {
+    const fetcher = vi.fn().mockResolvedValue({ id: 'j7' });
+    render(
+      <FetcherContext.Provider value={fetcher}>
+        <MemoryRouter initialEntries={['/jobs']}>
+          <ToastProvider>
+            <ShellNotifier>
+              <Routes>
+                <Route path="/jobs" element={<ModuleView rawYaml={flowYaml} />} />
+                <Route path="/modules/orch/jobs/:id" element={<p>job page</p>} />
+              </Routes>
+            </ShellNotifier>
+          </ToastProvider>
+        </MemoryRouter>
+      </FetcherContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+    expect(await screen.findByText('job page')).toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GET_ACTION, HTTP_ACTION, splitMethod } from './httpAction.mjs';
+import { GET_ACTION, HTTP_ACTION, NAVIGATE_ACTION, splitMethod } from './httpAction.mjs';
 
 const names: string[] = [];
 
@@ -15,9 +15,11 @@ describe('splitMethod', () => {
 describe('descriptors', () => {
   it('declares the keys and the access of each type', () => {
     expect(HTTP_ACTION.access).toBe('write');
-    expect([...HTTP_ACTION.specKeys].sort()).toEqual(['omitUrlParamsFromBody', 'strictParams', 'url']);
+    expect([...HTTP_ACTION.specKeys].sort()).toEqual(['omitUrlParamsFromBody', 'strictParams', 'then', 'url']);
     expect(GET_ACTION.access).toBe('read');
-    expect([...GET_ACTION.specKeys].sort()).toEqual(['strictParams', 'url']);
+    expect([...GET_ACTION.specKeys].sort()).toEqual(['strictParams', 'then', 'url']);
+    expect(NAVIGATE_ACTION.access).toBe('write');
+    expect([...NAVIGATE_ACTION.specKeys].sort()).toEqual(['replace', 'strictParams', 'to']);
   });
 });
 
@@ -75,5 +77,49 @@ describe('typeOf (page-types.ts)', () => {
   });
   it('get: an unknown response and no body', () => {
     expect(GET_ACTION.typeOf('load', { url: '/api/x' })).toEqual({ response: { typeExpr: 'unknown' } });
+  });
+});
+
+describe('then of http and get', () => {
+  const handlers = ['save', 'open'];
+  it('accepts a known handler', () => {
+    expect(HTTP_ACTION.validate('save', { url: 'POST /x', then: 'open' }, handlers)).toEqual([]);
+    expect(GET_ACTION.validate('load', { url: '/x', then: 'open' }, handlers)).toEqual([]);
+  });
+  it('refuses an unknown handler, naming the known ones', () => {
+    const message = HTTP_ACTION.validate('save', { url: 'POST /x', then: 'opn' }, handlers).map((p) => p.message).join();
+    expect(message).toContain('"opn"');
+    expect(message).toContain('open');
+  });
+  it('refuses a non-string then and a then that names the action itself', () => {
+    expect(HTTP_ACTION.validate('save', { url: 'POST /x', then: 3 }, handlers).map((p) => p.message).join()).toContain('"then" must be');
+    expect(HTTP_ACTION.validate('save', { url: 'POST /x', then: 'save' }, handlers).map((p) => p.message).join()).toContain('itself');
+  });
+});
+
+describe('validate of $type: navigate', () => {
+  const run = (spec: Record<string, unknown>) => NAVIGATE_ACTION.validate('go', spec, names).map((p) => p.message).join('\n');
+  it('accepts a path with placeholders and the flags', () => {
+    expect(run({ to: '/jobs/{id}?tab={tab?}', replace: true, strictParams: true })).toBe('');
+  });
+  it('requires to', () => {
+    expect(run({})).toContain('"to" is required');
+  });
+  it('refuses a non-string or empty to', () => {
+    expect(run({ to: 3 })).toContain('non-empty string');
+    expect(run({ to: '' })).toContain('non-empty string');
+  });
+  it.each(['https://evil.example/x', '//evil.example/x', '/\\evil', 'javascript:alert(1)', 'jobs/1', '/redirect?u=https://evil.example'])('refuses %s with the fix', (to) => {
+    const message = run({ to });
+    expect(message).toContain('application path');
+    expect(message).toContain('to: "/');
+  });
+  it('refuses an optional placeholder in the path and non-boolean flags', () => {
+    expect(run({ to: '/jobs/{id?}' })).toContain('optional placeholder');
+    expect(run({ to: '/x', replace: 'yes' })).toContain('"replace" must be true or false');
+    expect(run({ to: '/x', strictParams: 1 })).toContain('"strictParams" must be true or false');
+  });
+  it('types a body and no response', () => {
+    expect(NAVIGATE_ACTION.typeOf('go', { to: '/x' })).toEqual({ body: { typeExpr: 'Record<string, unknown>' } });
   });
 });

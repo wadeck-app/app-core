@@ -1,4 +1,4 @@
-// The `http` and `get` action types of the shell, the part with no React and no DOM: the descriptors (keys, access, check). One file for the shell
+// The `http`, `get` and `navigate` action types of the shell, the part with no React and no DOM: the descriptors (keys, access, check). One file for the shell
 // (src/actions/httpActionTypes.ts runs them) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` / `get` entries with it).
 // A .mjs with a .d.mts, like httpSource.mjs: the CLI's tsc cannot read a .ts outside its rootDir. The url grammar is httpSource.mjs's `buildHttpUrl`.
 import { buildHttpUrl } from './httpSource.mjs';
@@ -37,7 +37,22 @@ function checkFlag(spec, key, error) {
   }
 }
 
-function validateHttp(name, spec) {
+// `then: "<handler>"`: another handler of the page, run with the response once the request succeeded.
+function checkThen(name, spec, actionNames, error) {
+  const then = spec['then'];
+  if (then === undefined) {
+    return;
+  }
+  if (typeof then !== 'string' || then === '') {
+    error(`"then" must be the name of another $actions / $queries entry, got ${JSON.stringify(then)}.`);
+  } else if (then === name) {
+    error(`"then" names the action itself ("${then}"), which would run forever: name another handler of the page.`);
+  } else if (!actionNames.includes(then)) {
+    error(`"then" names "${then}", which is not a handler of this page. Known handlers: ${actionNames.filter((n) => n !== name).join(', ') || 'none'}.`);
+  }
+}
+
+function validateHttp(name, spec, actionNames = []) {
   const problems = [];
   const error = (message) => problems.push({ message });
   const parts = checkUrl(spec, error, 'http');
@@ -46,10 +61,11 @@ function validateHttp(name, spec) {
   }
   checkFlag(spec, 'strictParams', error);
   checkFlag(spec, 'omitUrlParamsFromBody', error);
+  checkThen(name, spec, actionNames, error);
   return problems;
 }
 
-function validateGet(name, spec) {
+function validateGet(name, spec, actionNames = []) {
   const problems = [];
   const error = (message) => problems.push({ message });
   const parts = checkUrl(spec, error, 'get');
@@ -57,11 +73,45 @@ function validateGet(name, spec) {
     error(`url "${spec['url']}" uses ${parts.method}: $type: get only reads, use $type: http for writes.`);
   }
   checkFlag(spec, 'strictParams', error);
+  checkThen(name, spec, actionNames, error);
   return problems;
 }
 
+// A navigate target stays inside the app: one leading "/", no "//host", no backslash trick, no scheme anywhere (a "?next=https://..." is a redirect).
+const NOT_AN_APP_PATH = /^\/[\\/]|:\/\/|^[A-Za-z][A-Za-z0-9+.-]*:/;
+
+function validateNavigate(name, spec) {
+  const problems = [];
+  const error = (message) => problems.push({ message });
+  const to = spec['to'];
+  if (to === undefined) {
+    error('"to" is required for $type: navigate. Write to: "/<module-page>/{id}" (placeholders {name} are filled from the row, the route, the query string and the form data).');
+  } else if (typeof to !== 'string' || to === '') {
+    error(`"to" must be a non-empty string, got ${JSON.stringify(to)}.`);
+  } else if (!to.startsWith('/') || NOT_AN_APP_PATH.test(to)) {
+    error(`"to" must be an application path starting with a single "/", got ${JSON.stringify(to)}: external urls, "//host", backslashes and schemes (javascript:, https:) are refused. Write to: "/<path>".`);
+  } else {
+    try {
+      buildHttpUrl(to, {});
+    } catch (failure) {
+      error(failure instanceof Error ? failure.message : String(failure));
+    }
+  }
+  checkFlag(spec, 'replace', error);
+  checkFlag(spec, 'strictParams', error);
+  return problems;
+}
+
+/** Is `to` (after its placeholders are filled) still an application path? The runtime check behind the same rule. */
+export function isAppPath(to) {
+  return to.startsWith('/') && !NOT_AN_APP_PATH.test(to);
+}
+
 /** `$type: http`: a request that may change something (`$actions` only). */
-export const HTTP_ACTION = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
+export const HTTP_ACTION = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody', 'then'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
 
 /** `$type: get`: a read (`$queries`, or an `$actions` entry that only reads). `strictParams` defaults to true here (a read fails before the request). */
-export const GET_ACTION = { specKeys: ['url', 'strictParams'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
+export const GET_ACTION = { specKeys: ['url', 'strictParams', 'then'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
+
+/** `$type: navigate`: client-side navigation inside the app (`$actions` only); nothing is sent, nothing comes back. */
+export const NAVIGATE_ACTION = { specKeys: ['to', 'replace', 'strictParams'], access: 'write', validate: validateNavigate, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' } }) };

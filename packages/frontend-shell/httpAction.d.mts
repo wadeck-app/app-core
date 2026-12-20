@@ -7,3 +7,5 @@ export interface HttpActionDescriptor {
 export declare function splitMethod(url: string): { method: string | undefined; target: string };
 export declare const HTTP_ACTION: HttpActionDescriptor;
 export declare const GET_ACTION: HttpActionDescriptor;
+export declare const NAVIGATE_ACTION: HttpActionDescriptor;
+export declare function isAppPath(to: string): boolean;

@@ -1,10 +1,10 @@
-import type { ActionCall, ActionType, ActionTypes, Fetcher } from '@wadeck-app/dsl-renderer';
-import { GET_ACTION, HTTP_ACTION, splitMethod } from '../../httpAction.mjs';
+import type { ActionCall, ActionType, ActionTypes, Fetcher, RunHandler } from '@wadeck-app/dsl-renderer';
+import { GET_ACTION, HTTP_ACTION, isAppPath, NAVIGATE_ACTION, splitMethod } from '../../httpAction.mjs';
 import { buildHttpUrl } from '../../httpSource.mjs';
 
-// The `http` (write) and `get` (read) action types, sending through the fetcher in effect (auth, PIN and CSRF are the fetcher's). Descriptors and
+// The `http` (write), `get` (read) and `navigate` (client-side navigation) action types, sending through the fetcher in effect (auth, PIN and CSRF are the fetcher's). Descriptors and
 // checks: ../../httpAction.mjs. The same request semantics as the untyped path (actionRequest.ts `shapeActionRequest`, and dsl-renderer's legacy row
-// and batch handlers); the url grammar is httpSource.mjs `buildHttpUrl`. There is no then-chain: the legacy runner has none.
+// and batch handlers); the url grammar is httpSource.mjs `buildHttpUrl`. `then` chains a handler of the page (`run`) after a successful request.
 
 const PLACEHOLDER = /\{([^}]+)\}/g;
 
@@ -61,10 +61,8 @@ function fail(call: ActionCall, template: string, keys: string[], available: str
 
 type Built = { url: string; body: Record<string, unknown> | undefined };
 
-// Builds the request of one call: the url with its method prefix, and the body (named: the form data; row: the click body; batch: the ids).
-function build(spec: Readonly<Record<string, unknown>>, call: ActionCall, strictDefault: boolean, kind: 'http' | 'get'): Built {
-  const template = String(spec['url']);
-  const { method, target } = splitMethod(template);
+// Fills the placeholders of `target` from the call (`template` is what the error shows). Shared by the urls of http / get and the `to` of navigate.
+function fill(spec: Readonly<Record<string, unknown>>, call: ActionCall, template: string, target: string, strictDefault: boolean): { url: string; values: Record<string, string>; from: Record<string, Layer> } {
   const { values, from } = paramsOf(call);
   const named: Record<string, string> = {};
   for (const key of usedKeys(target)) {
@@ -96,6 +94,14 @@ function build(spec: Readonly<Record<string, unknown>>, call: ActionCall, strict
     }
     url = tokens.reduce((text, [, token]) => text.split(token).join(''), built.url);
   }
+  return { url, values, from };
+}
+
+// Builds the request of one call: the url with its method prefix, and the body (named: the form data; row: the click body; batch: the ids).
+function build(spec: Readonly<Record<string, unknown>>, call: ActionCall, strictDefault: boolean, kind: 'http' | 'get'): Built {
+  const template = String(spec['url']);
+  const { method, target } = splitMethod(template);
+  const { url, from } = fill(spec, call, template, target, strictDefault);
   const prefix = kind === 'get' ? 'GET ' : method === undefined ? '' : `${method} `;
   let body: Record<string, unknown> | undefined;
   if (kind === 'get') {
@@ -121,22 +127,54 @@ async function send(fetcher: Fetcher, request: Built, call: ActionCall): Promise
   return fetcher(request.url, call.kind === 'row' ? { id: String(call.row?.['id'] ?? '') } : undefined, request.body, undefined);
 }
 
-/** The action types of the shell, over the fetcher in effect: `http` (write) and `get` (read, for `$queries`). */
-export function createActionTypes(fetcher: Fetcher): ActionTypes {
+// `then`: once the request succeeded, runs another handler of the page with the response (a plain object, else {}) as its body. Its failure fails the action.
+async function sendThen(fetcher: Fetcher, spec: Readonly<Record<string, unknown>>, request: Built, call: ActionCall, run: RunHandler): Promise<unknown> {
+  const response = await send(fetcher, request, call);
+  const then = spec['then'];
+  if (typeof then === 'string' && then !== '') {
+    const proto: unknown = typeof response === 'object' && response !== null ? Object.getPrototypeOf(response) : undefined;
+    const plain = typeof response === 'object' && response !== null && (proto === Object.prototype || proto === null);
+    await run(then, plain ? (response as Record<string, unknown>) : {});
+  }
+  return response;
+}
+
+/** What the shell gives the types that act on the page: `navigate(path, { replace })` is the router's (react-router `useNavigate`). */
+export interface ActionHost {
+  navigate: (path: string, options: { replace: boolean }) => void;
+}
+
+/** The action types of the shell, over the fetcher in effect: `http` (write), `get` (read, for `$queries`) and `navigate` (needs `host.navigate`; without it the action rejects). */
+export function createActionTypes(fetcher: Fetcher, host?: ActionHost): ActionTypes {
   const http: ActionType = {
     ...HTTP_ACTION,
-    async execute(spec, call) {
-      return send(fetcher, build(spec, call, false, 'http'), call);
+    async execute(spec, call, run) {
+      return sendThen(fetcher, spec, build(spec, call, false, 'http'), call, run);
     },
   };
   const get: ActionType = {
     ...GET_ACTION,
-    async execute(spec, call) {
+    async execute(spec, call, run) {
       if (call.kind === 'batch') {
         throw new Error(`[$actions.${call.name}] $type: get cannot run as a batch action (a read sends nothing): use $type: http.`);
       }
-      return send(fetcher, build(spec, call, true, 'get'), call);
+      return sendThen(fetcher, spec, build(spec, call, true, 'get'), call, run);
     },
   };
-  return { http, get };
+  const navigate: ActionType = {
+    ...NAVIGATE_ACTION,
+    async execute(spec, call) {
+      if (host === undefined) {
+        throw new Error(`[$actions.${call.name}] $type: navigate has no router to use: the host that creates the action types must pass { navigate } (createActionTypes(fetcher, { navigate })).`);
+      }
+      const template = String(spec['to']);
+      const { url } = fill(spec, call, template, template, false);
+      // The filled path is judged again: a value from the form or the query string must not turn it into an external target.
+      if (!isAppPath(url)) {
+        throw new Error(`[$actions.${call.name}] navigate target "${url}" (from "${template}") is not an application path starting with a single "/": external urls, "//host" and schemes are refused. Fix "to" or the value that fills it.`);
+      }
+      host.navigate(url, { replace: spec['replace'] === true });
+    },
+  };
+  return { http, get, navigate };
 }

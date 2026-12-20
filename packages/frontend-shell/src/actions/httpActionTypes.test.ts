@@ -169,3 +169,125 @@ describe('get', () => {
     await expect(get.execute({ url: '/api/x' }, call({}), run)).rejects.toBe(failure);
   });
 });
+
+describe('then', () => {
+  it('http: runs the handler with the response object as its payload, after the request, and keeps the response', async () => {
+    const order: string[] = [];
+    const fetcher = vi.fn<Fetcher>(async () => {
+      order.push('fetch');
+      return { id: 'j1', n: 2 };
+    });
+    const fakeRun = vi.fn(async () => {
+      order.push('run');
+    });
+    const result = await createActionTypes(fetcher)['http']!.execute({ url: 'POST /api/x', then: 'open' }, call({}), fakeRun);
+    expect(fakeRun).toHaveBeenCalledWith('open', { id: 'j1', n: 2 });
+    expect(order).toEqual(['fetch', 'run']);
+    expect(result).toEqual({ id: 'j1', n: 2 });
+  });
+
+  it.each([[[1, 2]], ['text'], [null], [undefined], [7]])('passes {} when the response is not a plain object (%j)', async (answer) => {
+    const http = createActionTypes(vi.fn<Fetcher>().mockResolvedValue(answer))['http']!;
+    const fakeRun = vi.fn(async () => undefined);
+    await http.execute({ url: 'POST /api/x', then: 'open' }, call({}), fakeRun);
+    expect(fakeRun).toHaveBeenCalledWith('open', {});
+  });
+
+  it('get: also chains', async () => {
+    const { get } = setup({ id: 3 });
+    const fakeRun = vi.fn(async () => undefined);
+    await get.execute({ url: '/api/x', then: 'open' }, call({ name: 'load' }), fakeRun);
+    expect(fakeRun).toHaveBeenCalledWith('open', { id: 3 });
+  });
+
+  it('does not run the handler when the request fails', async () => {
+    const { fetcher, http } = setup();
+    fetcher.mockRejectedValue(new Error('boom'));
+    const fakeRun = vi.fn(async () => undefined);
+    await expect(http.execute({ url: 'POST /api/x', then: 'open' }, call({}), fakeRun)).rejects.toThrow('boom');
+    expect(fakeRun).not.toHaveBeenCalled();
+  });
+
+  it('rejects the action when the handler fails', async () => {
+    const { http } = setup();
+    const failure = new Error('handler failed');
+    await expect(http.execute({ url: 'POST /api/x', then: 'open' }, call({}), vi.fn().mockRejectedValue(failure))).rejects.toBe(failure);
+  });
+
+  it('does not call run without then', async () => {
+    const { http } = setup();
+    const fakeRun = vi.fn();
+    await http.execute({ url: 'POST /api/x' }, call({}), fakeRun);
+    expect(fakeRun).not.toHaveBeenCalled();
+  });
+});
+
+describe('navigate', () => {
+  function withNavigate() {
+    const navigate = vi.fn();
+    const types = createActionTypes(vi.fn<Fetcher>(), { navigate });
+    return { navigate, nav: types['navigate']! };
+  }
+
+  it('is a write type', () => {
+    expect(withNavigate().nav.access).toBe('write');
+  });
+
+  it('navigates to the filled path, replace defaults to false, and resolves with undefined', async () => {
+    const { navigate, nav } = withNavigate();
+    await expect(nav.execute({ to: '/jobs/{id}' }, call({ body: { id: 'j1' } }), run)).resolves.toBeUndefined();
+    expect(navigate).toHaveBeenCalledWith('/jobs/j1', { replace: false });
+  });
+
+  it('passes replace', async () => {
+    const { navigate, nav } = withNavigate();
+    await nav.execute({ to: '/x', replace: true }, call({}), run);
+    expect(navigate).toHaveBeenCalledWith('/x', { replace: true });
+  });
+
+  it('fills from the row, then route, query string and body', async () => {
+    const { navigate, nav } = withNavigate();
+    await nav.execute({ to: '/a/{id}/{r}?q={q}&b={b}' }, call({ kind: 'row', row: { id: 5 }, routeParams: { id: 'route', r: 'rr' }, searchParams: new URLSearchParams('q=s'), body: { b: 'body' } }), run);
+    expect(navigate).toHaveBeenCalledWith('/a/5/rr?q=s&b=body', { replace: false });
+  });
+
+  it('drops an optional query pair when absent', async () => {
+    const { navigate, nav } = withNavigate();
+    await nav.execute({ to: '/a?day={day?}&q=1' }, call({}), run);
+    expect(navigate).toHaveBeenCalledWith('/a?q=1', { replace: false });
+  });
+
+  it('strict: rejects naming the key and the action, without navigating', async () => {
+    const { navigate, nav } = withNavigate();
+    await expect(nav.execute({ to: '/jobs/{id}', strictParams: true }, call({ name: 'go' }), run)).rejects.toThrow(/\{id\}.*go|go.*\{id\}/s);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('lenient: warns once per action and key and substitutes an empty string', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { navigate, nav } = withNavigate();
+    await nav.execute({ to: '/jobs/{id}/x' }, call({ name: 'navOnce' }), run);
+    await nav.execute({ to: '/jobs/{id}/x' }, call({ name: 'navOnce' }), run);
+    expect(navigate).toHaveBeenCalledWith('/jobs//x', { replace: false });
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses an external or scheme target at runtime too, without navigating', async () => {
+    const { navigate, nav } = withNavigate();
+    await expect(nav.execute({ to: 'https://evil.example' }, call({}), run)).rejects.toThrow(/application path/);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('rejects with an actionable error when the shell gave no navigate function', async () => {
+    const nav = createActionTypes(vi.fn<Fetcher>())['navigate']!;
+    await expect(nav.execute({ to: '/x' }, call({ name: 'go' }), run)).rejects.toThrow(/navigate/);
+  });
+
+  it('chains: an http then a navigate through run, with the response as the body', async () => {
+    const navigate = vi.fn();
+    const types = createActionTypes(vi.fn<Fetcher>().mockResolvedValue({ id: 'new1' }), { navigate });
+    const fakeRun = vi.fn((name: string, payload?: Record<string, unknown>) => types['navigate']!.execute({ to: '/jobs/{id}' }, call({ name, body: payload }), run));
+    await types['http']!.execute({ url: 'POST /api/jobs', then: 'open' }, call({}), fakeRun);
+    expect(navigate).toHaveBeenCalledWith('/jobs/new1', { replace: false });
+  });
+});

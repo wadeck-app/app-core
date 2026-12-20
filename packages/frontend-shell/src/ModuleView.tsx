@@ -4,7 +4,7 @@ import { appRegistry } from './registry.js';
 import { useFetcher } from './fetcherContext.js';
 import { beforeRequest, HOST_ACTION_KEYS } from './actionRequest.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
-import { createActionTypes } from './actions/httpActionTypes.js';
+import { useActionTypes } from './actions/useActionTypes.js';
 
 // A page that reads the error of a source itself (`$ctx.$sourceErrors.<source>`, to show its own inline notice) gets no second, generic
 // "Could not load the data" toast for that source; so does a page that hands the whole `$ctx.$sourceErrors` to a component (that component
@@ -29,7 +29,7 @@ export function ModuleView({ rawYaml }: { rawYaml: string }): React.ReactElement
   const shouldNotifyLoadFailure = useCallback((failure: LoadFailure) => !pageReadsSourceError(rawYaml, failure.source), [rawYaml]);
   // One `http` source type per fetcher in effect: a scenario's fetcher serves the sources of its page, and the type keeps its cache and warnings per fetcher.
   const sourceTypes = useMemo(() => ({ http: createHttpSourceType(fetcher) }), [fetcher]);
-  // Same for the action types (`http`, `get`): they send through the fetcher in effect.
-  const actionTypes = useMemo(() => createActionTypes(fetcher), [fetcher]);
+  // Same for the action types (`http`, `get`, `navigate`): they send through the fetcher in effect and navigate with the shell router.
+  const actionTypes = useActionTypes();
   return <GenericPageRunner yamlText={rawYaml} registry={appRegistry} fetcher={fetcher} shouldNotifyLoadFailure={shouldNotifyLoadFailure} beforeRequest={beforeRequest} hostActionKeys={HOST_ACTION_KEYS} sourceTypes={sourceTypes} actionTypes={actionTypes} />;
 }
