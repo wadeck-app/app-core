@@ -19,6 +19,7 @@ import { OverlayWidgets } from './OverlayWidgets.js';
 import { ShellNotifier } from './ShellNotifier.js';
 import { ShellFreshness } from './useShellFreshness.js';
 import { ServerLinkNotice } from './ServerLinkNotice.js';
+import { AlertStack } from './alerts/AlertStack.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
@@ -110,6 +111,8 @@ export default function App(): React.ReactElement {
           <ShellFreshness />
           {/* The shell waits for app-core while it restarts (fetchRetry.ts, serverLink.ts). */}
           <ServerLinkNotice />
+          {/* The floating alerts the modules push (@wadeck-app/app-core-sdk/alerts): one corner, one stack, owned by the shell. */}
+          <AlertStack />
           <ModuleLibsProvider value={libStatuses}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
               {error ? (

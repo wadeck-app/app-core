@@ -20,6 +20,11 @@
       "import": "./dist/indicators.bundle.js",
       "default": "./dist/indicators.bundle.js"
     },
+    "./alerts": {
+      "types": "./dist/alerts.bundle.d.ts",
+      "import": "./dist/alerts.bundle.js",
+      "default": "./dist/alerts.bundle.js"
+    },
     "./shell": {
       "types": "./dist/shell.bundle.d.ts",
       "import": "./dist/shell.bundle.js",
@@ -41,6 +46,7 @@
     "*": {
       "register": ["dist/register.bundle.d.ts"],
       "indicators": ["dist/indicators.bundle.d.ts"],
+      "alerts": ["dist/alerts.bundle.d.ts"],
       "shell": ["dist/shell.bundle.d.ts"],
       "scenarios": ["dist/scenarios.bundle.d.ts"],
       "violations": ["dist/violations.bundle.d.ts"]
@@ -53,6 +59,8 @@
     "dist/register.bundle.d.ts",
     "dist/indicators.bundle.js",
     "dist/indicators.bundle.d.ts",
+    "dist/alerts.bundle.js",
+    "dist/alerts.bundle.d.ts",
     "dist/shell.bundle.js",
     "dist/shell.bundle.d.ts",
     "dist/scenarios.bundle.js",

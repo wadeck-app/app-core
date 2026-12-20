@@ -24,8 +24,9 @@ const external = ['zod', 'fastify'];
 // The `indicators` subpath is browser code (components of a page): React stays the shell's, it is external.
 // The `shell` subpath is browser code too (the PIN-aware fetcher and dialog of the shell): it imports nothing.
 // The `scenarios` subpath is browser code too (the mock backends of a module's pages): it imports nothing.
-const browserEntries = ['indicators', 'shell', 'scenarios'];
-for (const entry of ['index', 'register', 'violations', 'indicators', 'shell', 'scenarios']) {
+// The `alerts` subpath is browser code too (the floating alerts of the shell): React stays the shell's, it is external.
+const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios'];
+for (const entry of ['index', 'register', 'violations', 'indicators', 'alerts', 'shell', 'scenarios']) {
   await build({
     entryPoints: [path.join(root, `dist/${entry}.js`)],
     bundle: true,
@@ -33,7 +34,7 @@ for (const entry of ['index', 'register', 'violations', 'indicators', 'shell', '
     target: browserEntries.includes(entry) ? 'es2022' : 'node24',
     format: 'esm',
     outfile: path.join(root, `dist/${entry}.bundle.js`),
-    external: entry === 'indicators' ? ['react'] : entry === 'shell' || entry === 'scenarios' ? [] : external,
+    external: entry === 'indicators' || entry === 'alerts' ? ['react'] : entry === 'shell' || entry === 'scenarios' ? [] : external,
     logLevel: 'warning',
   });
   console.log(`Bundled dist/${entry}.bundle.js`);
@@ -82,6 +83,7 @@ await bundleTypes('index');
 await bundleTypes('register');
 await bundleTypes('violations');
 await bundleTypes('indicators');
+await bundleTypes('alerts');
 await bundleTypes('shell');
 await bundleTypes('scenarios');
 
@@ -115,6 +117,8 @@ function assertNoInternalReferences() {
     'dist/violations.bundle.d.ts',
     'dist/indicators.bundle.js',
     'dist/indicators.bundle.d.ts',
+    'dist/alerts.bundle.js',
+    'dist/alerts.bundle.d.ts',
     'dist/shell.bundle.js',
     'dist/shell.bundle.d.ts',
     'dist/scenarios.bundle.js',

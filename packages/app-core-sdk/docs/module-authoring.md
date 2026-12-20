@@ -762,6 +762,25 @@ A number, or an icon in place of it, next to a side-menu entry or a tab: open it
 - A menu entry has no parameters, so its route has none. The route of a tab may use the `:params` of its page (the figure of *this* task), no others; `check` and `package` fail otherwise. 0 is shown: an entry that says "0" is an answer. An entry without `count` shows nothing.
 - In the side menu the shell shows the number now; the icon and the tone there need the release of dsl-ui that draws them. On tabs, all of it is shown.
 
+### Floating alerts (`@wadeck-app/app-core-sdk/alerts`)
+
+A notice floating over the page (a copy in progress, a sync that failed), from a component or a brain of your module. Browser code; React is the shell's. The shell owns the stack: one corner (bottom-right), at most 4 visible (newest nearest the corner, `danger` above the others, the rest folded in a "+N more" row that expands), a close button on every notice, no timer unless `autoDismissMs`.
+
+```ts
+const copy = pushAlert({ tone: 'info', title: 'Copying files', progress: 0 });
+copy.update({ progress: 0.4 });
+copy.update({ tone: 'success', title: 'Copied', progress: undefined, autoDismissMs: 4000 });
+useAlert(failed ? { id: 'sync', tone: 'danger', title: 'Sync failed', actions: [{ label: 'Retry', onClick: retry }] } : null);
+```
+
+- `pushAlert({ id?, tone, title, message?, actions?, progress?, autoDismissMs? })` returns `{ id, update(patch), dismiss() }`. `tone`: `info`, `success`, `warning`, `danger`. `progress`: 0 to 1. `actions`: `[{ label, onClick }]`. `dismissAlert(id)` closes one.
+- The same `id` updates the alert in place (no duplicate, same place). Without `id` the SDK makes one.
+- `useAlert(spec | null)`: shown while the component is mounted and `spec` is not null; the buttons call the latest `onClick`.
+- A wrong value (unknown tone, empty title, `progress` outside 0..1, an action without `label` or `onClick`) throws where you call, naming the problem.
+- An alert the user closed stays closed: `update` on it does nothing; push it again to show it again.
+- `warning` and `danger` are announced as `role="alert"`, the others as `role="status"` (all `aria-live="polite"`).
+- The look of one notice is a placeholder (`alerts/AlertNotice.tsx`) until dsl-ui ships its header, close and progress sub-components; the API above does not change.
+
 ### Density and fonts: the host's, not the module's
 
 Text density is one setting of the whole app (Theme popup of the top bar: Compact, Default, Comfortable; kept in this browser). The shell sets the tokens dsl-ui reads on `<html>`: `--text-xs/-sm/-base` and `--leading-xs/-sm/-base` (Default sets none: dsl-ui keeps Tailwind's sizes). Icon buttons follow the line heights. Paddings and gaps are not scaled. A module has no density of its own: use dsl-ui components and Tailwind text sizes (`text-sm`), never fixed `px`/`rem` font sizes, and do not set these variables. The font families are tokens too (`--font-sans`, `--font-mono`, set by the host).
