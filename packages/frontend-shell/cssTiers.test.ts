@@ -57,6 +57,17 @@ describe('layerByTier with a sublayer', () => {
 });
 
 describe('tiersPlugin', () => {
+  // The prebuilt sheet of dsl-ui loads before the shell's own: its rules must lose to the shell's `px-3`-before-`pl-9` order, not decide it.
+  it('puts the prebuilt styles.css of dsl-ui in <tier>.lib sublayers, and any other sheet in the tiers', async () => {
+    const layersOf = async (file: string): Promise<string[]> => {
+      const root = postcss.parse('.px-3{padding-left:1px}', { from: file });
+      const out = await postcss([tiersPlugin()]).process(root, { from: file });
+      return postcss.parse(out.css).nodes.filter((n): n is postcss.AtRule => n.type === 'atrule' && n.nodes !== undefined).map((n) => n.params);
+    };
+    expect(await layersOf('C:\\app\\node_modules\\@wadeck-app\\dsl-ui\\dist\\styles.css')).toEqual(['tw-base.lib']);
+    expect(await layersOf('/app/src/index.css')).toEqual(['tw-base']);
+  });
+
   // dsl-ui's theme.css is imported by the sheet of the shell: Vite resolves its `url(./fonts/...)` from the file each declaration comes from.
   it('keeps the source file of every declaration, so the relative urls of an imported sheet still resolve', async () => {
     const result = await postcss([tiersPlugin()]).process('', { from: undefined });

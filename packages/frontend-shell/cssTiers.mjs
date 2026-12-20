@@ -95,7 +95,10 @@ export function layerByTier(css, from = 'the stylesheet', sublayer = undefined) 
 export const tiersPlugin = () => ({
   postcssPlugin: 'app-core-css-tiers',
   Once(root) {
-    const layered = layerRoot(root);
+    // The prebuilt sheet of dsl-ui is a fallback: the shell's own Tailwind pass also scans dsl-ui's code (tailwind.config.ts), in the canonical order of
+    // the utilities (`px-3` before `pl-9`), and its rules win over the prebuilt ones. Two sheets in one layer would order them by load order instead.
+    const file = (root.source?.input?.file ?? '').replace(/\\/g, '/');
+    const layered = layerRoot(root, /\/@wadeck-app\/dsl-ui\/(?:.*\/)?styles\.css$/.test(file) ? 'lib' : undefined);
     if (layered !== root) {
       root.removeAll();
       root.append(layered.nodes);
