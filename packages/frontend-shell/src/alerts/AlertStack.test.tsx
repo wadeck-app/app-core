@@ -1,6 +1,7 @@
-import { act, cleanup, render, renderHook, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The SDK's source, as a module of the page would run it (the shell and the SDK meet on the window only).
 import { dismissAlert, pushAlert, useAlert } from '../../../app-core-sdk/src/alerts.js';
@@ -123,6 +124,96 @@ describe('AlertStack', () => {
     expect(screen.queryByTestId('alert-stack')).not.toBeInTheDocument();
     expect(String(warn.mock.calls[0]?.[0])).toContain('"tone" is "blue"');
     warn.mockRestore();
+  });
+});
+
+const Where = (): React.ReactElement => <p data-testid="where">{useLocation().pathname}</p>;
+
+describe('AlertStack: link actions and Dismiss all', () => {
+  afterEach(() => {
+    cleanup();
+    clear();
+    Reflect.deleteProperty(globalThis, ALERT_STORE);
+  });
+
+  it('draws an href action as a real link; a same-origin path navigates through the router, without a page load', async () => {
+    render(
+      <MemoryRouter initialEntries={['/start']}>
+        <AlertStack />
+        <Where />
+      </MemoryRouter>,
+    );
+    act(() => void pushAlert({ id: 'a', tone: 'danger', title: 'Failed', actions: [{ label: 'See history', href: '/modules/queue/history?status=failed' }] }));
+    const link = screen.getByRole('link', { name: 'See history' });
+    expect(link).toHaveAttribute('href', '/modules/queue/history?status=failed');
+    await userEvent.click(link);
+    expect(screen.getByTestId('where')).toHaveTextContent('/modules/queue/history');
+  });
+
+  it('leaves a modified click to the browser (no client-side navigation)', async () => {
+    render(
+      <MemoryRouter initialEntries={['/start']}>
+        <AlertStack />
+        <Where />
+      </MemoryRouter>,
+    );
+    act(() => void pushAlert({ id: 'a', tone: 'info', title: 'T', actions: [{ label: 'Go', href: '/other' }] }));
+    fireEvent.click(screen.getByRole('link', { name: 'Go' }), { ctrlKey: true });
+    expect(screen.getByTestId('where')).toHaveTextContent('/start');
+  });
+
+  it('draws an http(s) href as a normal anchor, not routed', () => {
+    render(
+      <MemoryRouter>
+        <AlertStack />
+      </MemoryRouter>,
+    );
+    act(() => void pushAlert({ id: 'a', tone: 'info', title: 'T', actions: [{ label: 'Docs', href: 'https://example.com/docs' }] }));
+    const link = screen.getByRole('link', { name: 'Docs' });
+    expect(link).toHaveAttribute('href', 'https://example.com/docs');
+  });
+
+  it('keeps an href action through useAlert', () => {
+    render(
+      <MemoryRouter>
+        <AlertStack />
+      </MemoryRouter>,
+    );
+    renderHook(() => useAlert({ id: 'u', tone: 'info', title: 'T', actions: [{ label: 'Go', href: '/x' }] }));
+    expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/x');
+  });
+
+  it('shows "Dismiss all" from 2 notices on, not for 1', () => {
+    render(<AlertStack />);
+    act(() => void pushAlert({ id: 'a', tone: 'info', title: 'A' }));
+    expect(screen.queryByRole('button', { name: 'Dismiss all' })).not.toBeInTheDocument();
+    act(() => void pushAlert({ id: 'b', tone: 'info', title: 'B' }));
+    expect(screen.getByRole('button', { name: 'Dismiss all' })).toBeInTheDocument();
+  });
+
+  it('closes every notice, folded ones included, through the same path as the close button', async () => {
+    render(<AlertStack />);
+    act(() => {
+      for (const n of [1, 2, 3, 4, 5, 6]) {
+        pushAlert({ id: `n${n}`, tone: 'info', title: `Notice ${n}` });
+      }
+    });
+    expect(screen.getAllByText(/Notice \d$/)).toHaveLength(4);
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss all' }));
+    expect(screen.queryByTestId('alert-stack')).not.toBeInTheDocument();
+    expect((Reflect.get(globalThis, ALERT_STORE) as Map<string, unknown>).size).toBe(0);
+  });
+
+  it('puts "Dismiss all" in the controls row above the notices, so it hides none', () => {
+    render(<AlertStack />);
+    act(() => {
+      pushAlert({ id: 'a', tone: 'info', title: 'A' });
+      pushAlert({ id: 'b', tone: 'info', title: 'B' });
+    });
+    const stack = screen.getByTestId('alert-stack');
+    const button = screen.getByRole('button', { name: 'Dismiss all' });
+    expect(stack.firstElementChild?.contains(button)).toBe(true);
+    expect(screen.getAllByText(/^[AB]$/)).toHaveLength(2);
   });
 });
 

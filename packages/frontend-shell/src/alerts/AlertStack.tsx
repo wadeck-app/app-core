@@ -65,8 +65,14 @@ export function AlertStack(): React.ReactElement | null {
   }
   return (
     <div data-testid="alert-stack" className={`fixed z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 ${CORNER_CLASS[ALERT_CORNER]}`}>
-      {folded ? <ButtonAction label={`+${hidden} more`} variant="neutral" size="xs" onClick={() => setExpanded(true)} /> : null}
-      {expanded && canFold ? <ButtonAction label="Show fewer" variant="neutral" size="xs" onClick={() => setExpanded(false)} /> : null}
+      {folded || (expanded && canFold) || alerts.length >= 2 ? (
+        <div data-testid="alert-controls" className="flex flex-wrap justify-end gap-2">
+          {folded ? <ButtonAction label={`+${hidden} more`} variant="neutral" size="xs" onClick={() => setExpanded(true)} /> : null}
+          {expanded && canFold ? <ButtonAction label="Show fewer" variant="neutral" size="xs" onClick={() => setExpanded(false)} /> : null}
+          {/* Every notice, folded ones included, closes through closeAlert like its own close button. */}
+          {alerts.length >= 2 ? <ButtonAction label="Dismiss all" variant="neutral" size="xs" onClick={() => alerts.forEach((alert) => closeAlert(alert.id))} /> : null}
+        </div>
+      ) : null}
       {shown.map((alert) => (
         <div key={alert.id} className="w-full">
           <AlertNotice alert={alert} onClose={() => closeAlert(alert.id)} />

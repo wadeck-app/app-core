@@ -7,7 +7,7 @@
 //
 //   useAlert(failed ? { id: 'sync', tone: 'danger', title: 'Sync failed', actions: [{ label: 'Retry', onClick: retry }] } : null);
 //
-// A wrong value (unknown tone, empty title, progress outside 0..1, an action without label or onClick) throws here, where it is given.
+// A wrong value (unknown tone, empty title, progress outside 0..1, an action without label or without exactly one of onClick and href, an href that is not a "/" path or http(s)) throws here, where it is given.
 // An alert the user closed stays closed: `update` on it does nothing (push it again to show it again).
 import { useEffect, useRef } from 'react';
 import { ALERT_EVENT, ALERT_STORE, parseAlert, type AlertSpec } from './alertSpec.js';
@@ -109,7 +109,9 @@ export function useAlert(spec: AlertSpec | null): void {
     if (shown.current === id && !storeOf().has(id)) {
       return;
     }
-    const actions = current.actions?.map((action, index) => ({ label: action.label, onClick: () => latest.current?.actions?.[index]?.onClick() }));
+    const actions = current.actions?.map((action, index) =>
+      action.href === undefined ? { label: action.label, onClick: () => latest.current?.actions?.[index]?.onClick?.() } : action,
+    );
     pushAlert({ ...current, id, ...(actions === undefined ? {} : { actions }) });
     shown.current = id;
     // `key` stands for the content of `spec`.

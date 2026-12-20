@@ -82,7 +82,9 @@ describe('pushAlert', () => {
     expect(() => pushAlert({ tone: 'info', title: '' })).toThrow('"title" is "", not a non-empty text');
     expect(() => pushAlert({ tone: 'info', title: 'x', progress: 1.5 })).toThrow('"progress" is 1.5');
     expect(() => pushAlert({ tone: 'info', title: 'x', actions: [{ label: '', onClick: () => undefined }] })).toThrow('"actions[0].label"');
-    expect(() => pushAlert({ tone: 'info', title: 'x', actions: [{ label: 'Go' } as never] })).toThrow('"actions[0].onClick" is missing');
+    expect(() => pushAlert({ tone: 'info', title: 'x', actions: [{ label: 'Go' } as never] })).toThrow('"actions[0]" needs onClick');
+    expect(() => pushAlert({ tone: 'info', title: 'x', actions: [{ label: 'Go', href: 'javascript:alert(1)' }] })).toThrow('"actions[0].href"');
+    expect(() => pushAlert({ tone: 'info', title: 'x', actions: [{ label: 'Go', href: '/a', onClick: () => undefined }] })).toThrow('both onClick and href');
     expect(heard).toEqual([]);
   });
 

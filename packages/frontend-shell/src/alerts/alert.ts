@@ -4,10 +4,9 @@
 export const ALERT_TONES = ['info', 'success', 'warning', 'danger'] as const;
 export type AlertTone = (typeof ALERT_TONES)[number];
 
-export interface AlertAction {
-  label: string;
-  onClick: () => void;
-}
+// A button (onClick) or a link (href), exactly one. href: a path of the app starting with a single "/" (the shell navigates without a reload)
+// or an http(s) address; any other scheme is refused.
+export type AlertAction = { label: string; onClick: () => void; href?: never } | { label: string; href: string; onClick?: never };
 
 export interface AlertSpec {
   // Same id again: the alert is updated in place (same place in the stack), not shown twice. Unset: the SDK makes one.
@@ -29,7 +28,8 @@ export const ALERT_STORE = '__appCoreAlerts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const KEYS = new Set(['id', 'tone', 'title', 'message', 'actions', 'progress', 'autoDismissMs']);
-const ACTION_KEYS = new Set(['label', 'onClick']);
+const ACTION_KEYS = new Set(['label', 'onClick', 'href']);
+const isUsableHref = (href: string): boolean => (href.startsWith('/') ? !href.startsWith('//') : /^https?:\/\/\S/i.test(href));
 
 // A value given by a module: the alert it means, or what is wrong with it and how to fix it. Never guesses (no default tone, no clamped progress).
 export function parseAlert(raw: unknown): { alert: AlertSpec } | { problem: string } {
@@ -64,15 +64,15 @@ export function parseAlert(raw: unknown): { alert: AlertSpec } | { problem: stri
   }
   if (actions !== undefined) {
     if (!Array.isArray(actions)) {
-      return { problem: `"actions" is ${JSON.stringify(actions)}, not a list of { label, onClick }` };
+      return { problem: `"actions" is ${JSON.stringify(actions)}, not a list of { label, onClick } or { label, href }` };
     }
     for (const [index, action] of actions.entries()) {
       if (!isRecord(action)) {
-        return { problem: `"actions[${index}]" is ${JSON.stringify(action)}, not { label, onClick }` };
+        return { problem: `"actions[${index}]" is ${JSON.stringify(action)}, not { label, onClick } or { label, href }` };
       }
       const extra = Object.keys(action).filter((key) => !ACTION_KEYS.has(key));
       if (extra.length > 0) {
-        return { problem: `"actions[${index}]" has unknown key ${extra.map((k) => `"${k}"`).join(', ')} (an action has label, onClick)` };
+        return { problem: `"actions[${index}]" has unknown key ${extra.map((k) => `"${k}"`).join(', ')} (an action has label, onClick, href)` };
       }
       if (action.label === undefined) {
         return { problem: `"actions[${index}].label" is missing: give the text of the button` };
@@ -80,11 +80,17 @@ export function parseAlert(raw: unknown): { alert: AlertSpec } | { problem: stri
       if (typeof action.label !== 'string' || action.label.trim() === '') {
         return { problem: `"actions[${index}].label" is ${JSON.stringify(action.label)}, not a non-empty text` };
       }
-      if (action.onClick === undefined) {
-        return { problem: `"actions[${index}].onClick" is missing: give the function the button calls` };
+      if (action.onClick !== undefined && action.href !== undefined) {
+        return { problem: `"actions[${index}]" has both onClick and href: give exactly one (onClick for a button, href for a link)` };
       }
-      if (typeof action.onClick !== 'function') {
+      if (action.onClick === undefined && action.href === undefined) {
+        return { problem: `"actions[${index}]" needs onClick (a function) or href (a link), none given` };
+      }
+      if (action.onClick !== undefined && typeof action.onClick !== 'function') {
         return { problem: `"actions[${index}].onClick" is not a function: give the function the button calls` };
+      }
+      if (action.href !== undefined && (typeof action.href !== 'string' || !isUsableHref(action.href))) {
+        return { problem: `"actions[${index}].href" is ${JSON.stringify(action.href)}; it is a path starting with a single "/" or an http(s) address` };
       }
     }
   }

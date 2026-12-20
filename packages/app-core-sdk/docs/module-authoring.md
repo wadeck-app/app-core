@@ -764,7 +764,7 @@ A number, or an icon in place of it, next to a side-menu entry or a tab: open it
 
 ### Floating alerts (`@wadeck-app/app-core-sdk/alerts`)
 
-A notice floating over the page (a copy in progress, a sync that failed), from a component or a brain of your module. Browser code; React is the shell's. The shell owns the stack: one corner (bottom-right), at most 4 visible (newest nearest the corner, `danger` above the others, the rest folded in a "+N more" row that expands), a close button on every notice, no timer unless `autoDismissMs`.
+A notice floating over the page (a copy in progress, a sync that failed), from a component or a brain of your module. Browser code; React is the shell's. The shell owns the stack: one corner (bottom-right), at most 4 visible (newest nearest the corner, `danger` above the others, the rest folded in a "+N more" row that expands), a close button on every notice, a "Dismiss all" button in the top row when 2 or more exist (folded ones included), no timer unless `autoDismissMs`.
 
 ```ts
 const copy = pushAlert({ tone: 'info', title: 'Copying files', progress: 0 });
@@ -773,10 +773,11 @@ copy.update({ tone: 'success', title: 'Copied', progress: undefined, autoDismiss
 useAlert(failed ? { id: 'sync', tone: 'danger', title: 'Sync failed', actions: [{ label: 'Retry', onClick: retry }] } : null);
 ```
 
-- `pushAlert({ id?, tone, title, message?, actions?, progress?, autoDismissMs? })` returns `{ id, update(patch), dismiss() }`. `tone`: `info`, `success`, `warning`, `danger`. `progress`: 0 to 1. `actions`: `[{ label, onClick }]`. `dismissAlert(id)` closes one.
+- `pushAlert({ id?, tone, title, message?, actions?, progress?, autoDismissMs? })` returns `{ id, update(patch), dismiss() }`. `tone`: `info`, `success`, `warning`, `danger`. `progress`: 0 to 1. `actions`: `[{ label, onClick }]` (button) or `[{ label, href }]` (link), exactly one per action. `dismissAlert(id)` closes one.
+- `href` is a real `<a>`: a path starting with a single `/` navigates in the app without a reload (middle-click and new tab work); an `http(s)://` address is a normal link. Any other value (`javascript:`, `//host`, a relative path) throws.
 - The same `id` updates the alert in place (no duplicate, same place). Without `id` the SDK makes one.
 - `useAlert(spec | null)`: shown while the component is mounted and `spec` is not null; the buttons call the latest `onClick`.
-- A wrong value (unknown tone, empty title, `progress` outside 0..1, an action without `label` or `onClick`) throws where you call, naming the problem.
+- A wrong value (unknown tone, empty title, `progress` outside 0..1, an action without `label` or with both/neither of `onClick` and `href`, a bad `href`) throws where you call, naming the problem.
 - An alert the user closed stays closed: `update` on it does nothing; push it again to show it again.
 - `warning` and `danger` are announced as `role="alert"`, the others as `role="status"` (all `aria-live="polite"`).
 - One notice is drawn by dsl-ui's `AlertCard` (tone icon, title, close button, optional progress); the shell adds the live-region role.

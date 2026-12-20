@@ -19,6 +19,10 @@ describe('parseAlert', () => {
     expect(parseAlert({ ...ok, progress: 1 })).toEqual({ alert: { ...ok, progress: 1 } });
   });
 
+  it.each(['/modules/queue/history?status=failed', 'https://example.com/a', 'http://localhost:3000', 'HTTPS://example.com'])('accepts the link action %s', (href) => {
+    expect(parseAlert({ tone: 'info', title: 'T', actions: [{ label: 'Open', href }] })).toEqual({ alert: { tone: 'info', title: 'T', actions: [{ label: 'Open', href }] } });
+  });
+
   it.each([
     [{ title: 'T' }, '"tone" is missing; it is one of info, success, warning, danger'],
     [{ tone: 'blue', title: 'T' }, '"tone" is "blue"; it is one of info, success, warning, danger'],
@@ -28,7 +32,15 @@ describe('parseAlert', () => {
     [{ ...ok, progress: -0.1 }, '"progress" is -0.1'],
     [{ ...ok, progress: Number.NaN }, '"progress" is null'],
     [{ ...ok, actions: [{ onClick: () => undefined }] }, '"actions[0].label" is missing: give the text of the button'],
-    [{ ...ok, actions: [{ label: 'Go' }] }, '"actions[0].onClick" is missing: give the function the button calls'],
+    [{ ...ok, actions: [{ label: 'Go' }] }, '"actions[0]" needs onClick (a function) or href (a link), none given'],
+    [{ ...ok, actions: [{ label: 'Go', onClick: () => undefined, href: '/a' }] }, '"actions[0]" has both onClick and href: give exactly one'],
+    [{ ...ok, actions: [{ label: 'Go', onClick: 'x' }] }, '"actions[0].onClick" is not a function'],
+    [{ ...ok, actions: [{ label: 'Go', href: 'javascript:alert(1)' }] }, '"actions[0].href" is "javascript:alert(1)"; it is a path starting with a single "/" or an http(s) address'],
+    [{ ...ok, actions: [{ label: 'Go', href: '//evil.example/x' }] }, '"actions[0].href" is "//evil.example/x"'],
+    [{ ...ok, actions: [{ label: 'Go', href: 'data:text/html,x' }] }, '"actions[0].href"'],
+    [{ ...ok, actions: [{ label: 'Go', href: 'docs/a' }] }, '"actions[0].href" is "docs/a"'],
+    [{ ...ok, actions: [{ label: 'Go', href: '' }] }, '"actions[0].href" is ""'],
+    [{ ...ok, actions: [{ label: 'Go', href: 3 }] }, '"actions[0].href" is 3'],
     [{ ...ok, actions: 'x' }, '"actions" is "x", not a list of { label, onClick }'],
     [{ ...ok, autoDismissMs: 0 }, '"autoDismissMs" is 0, not a number of milliseconds above 0'],
     [{ ...ok, id: '' }, '"id" is "", not a non-empty text'],
