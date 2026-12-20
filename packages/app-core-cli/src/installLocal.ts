@@ -10,9 +10,9 @@ import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 
 export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--profile dev|prod] [--version <v>] [--revert] [${LINK_USAGE}]...`;
 
-// The cutover to "dev first" (a work in progress goes to the dev app-core, prod only gets published builds): off until the dev app-core runs and
-// every module owner has been told, then true. One switch, reversible: set it back to false.
-export const DEV_FIRST = false;
+// The cutover to "dev first" (a work in progress goes to the dev app-core, prod only gets published builds): done 2026-12-20, jobs app-core-dev / app-core-prod of the orchestrator.
+// One switch, reversible: set it back to false (prod then accepts local installs again).
+export const DEV_FIRST = true;
 
 // What `install-local` leaves in <config dir>/local-installs/<id>.json: where the id pointed before, so that --revert goes back to it.
 export interface LocalInstallRecord {

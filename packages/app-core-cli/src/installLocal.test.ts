@@ -277,7 +277,7 @@ describe('install-local: the profile it targets (prod | dev)', () => {
     const s = await setup();
     const { code, out } = await run([s.moduleDir, '--version', '1.2.3'], s.env);
     expect(code).toBe(0);
-    expect(out).toMatch(/target: prod .*app-core-cli-config-/);
+    expect(out).toMatch(/target: dev .*app-core-cli-config-/);
     expect(out).toContain(`port ${fake?.port}`);
   });
   it('refuses a profile that is neither prod nor dev, and registers nothing', async () => {
