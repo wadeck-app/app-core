@@ -7,6 +7,7 @@ import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' }
 import type { IconCheck } from './iconNames.js';
 // The same descriptor the shell runs (one source, like cssTiers.mjs in package.ts).
 import { HTTP_SOURCE_KEYS, validateHttpSource } from '../../frontend-shell/httpSource.mjs';
+import { GET_ACTION, HTTP_ACTION } from '../../frontend-shell/httpAction.mjs';
 
 // What `check` compiles the views of a module against: the known keys of dsl-ui's components (bundled with this CLI, so it is the dsl-ui of the shell
 // this CLI serves) and the host contexts that shell provides (`providedContexts` of its build-info.json).
@@ -88,6 +89,8 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
     providedContexts: context.providedContexts,
     // The source types the shell registers (ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
     sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource } },
+    // The action types the shell registers (ModuleView.tsx): descriptors only.
+    actionTypes: { http: HTTP_ACTION, get: GET_ACTION },
     ...(context.hostActionKeys === undefined ? {} : { hostActionKeys: context.hostActionKeys }),
     skipType: (type) => {
       if (own?.keys !== undefined) {

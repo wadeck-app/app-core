@@ -436,6 +436,30 @@ $sources:
 - `pollWhen` is not supported by this type: drop it or keep that source in the legacy form.
 - The `$sources.x.poll` note below on reloading every source applies to the legacy form only; here each source polls alone.
 
+#### Actions and queries with `$type: http` / `get`
+
+An `$actions` entry written with `$type: http` (a write) and a `$queries` entry written with `$type: get` (a read) send through the shell's fetcher and are checked by `check`. An entry without `$type` keeps working unchanged. The lifecycle keys (`confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `resultKey`, `requestKey`, `reloadSources`, `clear`) belong to dsl-renderer and work as before.
+
+```yaml
+$actions:
+  save: { $type: http, url: "POST /api/modules/my-module/tasks/{id}", strictParams: true, omitUrlParamsFromBody: true, successMessage: Saved }
+$queries:
+  task: { $type: get, url: "/api/modules/my-module/tasks/{id}?day={day?}" }
+```
+
+| Key | Type | Meaning |
+|---|---|---|
+| `url` | both | Required. `http`: `"METHOD /path"`; without a method `check` reports an error (a write type must not send a GET silently). `get`: GET only, another method is an error ("use `$type: http` for writes"). |
+| `strictParams` | both | A `{name}` with no value is an error naming it, before any request. `http`: off by default (empty value sent, console warns once). `get`: on by default; `false` makes it lenient. |
+| `omitUrlParamsFromBody` | `http` | The form fields the url took are not repeated in the body. |
+
+- `{name}` is filled from the route, then the query string, then the form data (or the `body` of the click). A row action reads the clicked row first. A batch action has no row to read: route and query string only, the body is `{ ids, option? }`.
+- Unlike a source, no unused value is appended to the url.
+- `{name?}` is only allowed as a query value: the pair is dropped when the value is empty. In the path it is an error.
+- A `$queries` entry of `$type: http` is an error (`query-type-not-read`): use `get`. `get` cannot run as a batch action.
+- A failure rejects with the fetcher's own error, so `status` and `code` reach the page.
+- No `then` / chaining key: the legacy runner has none.
+
 ### Update test of app-core-cli (`GET /health`)
 
 Before `app-core-cli` switches to a new version, the updater starts that version's server on a copy of this machine's registry and refuses the update if it fails. For each loaded module:
