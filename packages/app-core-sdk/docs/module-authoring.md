@@ -288,6 +288,10 @@ The function may return the module's running state (or a promise of it): app-cor
 
 Raw `setInterval`/`setTimeout`/`addEventListener` in `src/backend` are rejected by a `violations` rule (`app-module/no-raw-timers`) in this repo; in other repos it is on you.
 
+#### Binary responses (images, files)
+
+`reply` is the Fastify reply: `reply.type('image/png').send(buffer)` or `.send(fs.createReadStream(file))`. A Buffer on a `GET` gets the automatic `ETag` and 304; a stream is not hashed, so set your own `ETag` (`ctx.fileVersion`, `ctx.unchanged`) and `Cache-Control`. Check that a path built from `req.params` stays inside your data dir.
+
 #### Streaming responses (SSE)
 
 A handler may stream: call `reply.hijack()`, then write to `reply.raw` (`writeHead(200, { 'Content-Type':
