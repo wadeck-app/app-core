@@ -4,6 +4,9 @@
 // specifier`. Must come before any of app-core's own styles so the shared
 // palette layers underneath, not on top.
 import '@wadeck-app/dsl-ui/theme.css';
+// The classes every dsl-ui component uses, prebuilt by dsl-ui (no preflight, no tokens, no scope): modules ship none of them. The PostCSS
+// tiersPlugin puts its rules in the tier layers like the rest of the shell sheet.
+import '@wadeck-app/dsl-ui/styles.css';
 import './index.css';
 // The dark palettes (theme/palettes.ts): after the theme, so their overrides win.
 import './palettes.css';
