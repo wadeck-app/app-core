@@ -35,7 +35,7 @@ function moduleWith(files: Record<string, string | null>, installRules = true): 
 
 describe('moduleViolations: the dsl-renderer rules on the components of a module', () => {
   it('says nothing for a module without components', async () => {
-    expect(await moduleViolations(moduleWith({ 'manifest.json': null, 'src/dsl-components/Hello.tsx': null, 'src/dsl-components/index.ts': null, 'src/dsl-components/Styled.tsx': null }, false))).toEqual({ violations: [], problems: [], ignored: [] });
+    expect(await moduleViolations(moduleWith({ 'manifest.json': null, 'src/dsl-components/Hello.tsx': null, 'src/dsl-components/index.ts': null, 'src/dsl-components/Styled.tsx': null }, false))).toEqual({ violations: [], problems: [], notRun: [], ignored: [] });
   });
 
   it('judges a module that has no .violations/config.ts, every finding an error, with file and line', async () => {
@@ -109,8 +109,18 @@ describe('moduleViolations: the dsl-renderer rules on the components of a module
   it('says what to install when the module has no dsl-renderer that carries the rules', async () => {
     const result = await moduleViolations(moduleWith({}, false));
     expect(result.violations).toEqual([]);
-    expect(result.problems[0]).toContain('@wadeck-app/dsl-renderer/violations');
-    expect(result.problems[0]).toContain('Install');
+    // The rules that did not run are `notRun`, never `problems`: check fails on them (a module cannot skip the rules by lacking the renderer).
+    expect(result.notRun[0]).toContain('@wadeck-app/dsl-renderer/violations');
+    expect(result.notRun[0]).toContain('Install');
+    expect(result.problems).toEqual([]);
+  });
+
+  it('check fails (an issue, not a warning) when the rules could not run, naming the fix', async () => {
+    const checked = await checkModule(moduleWith({}, false), { viewCheck: loadViewCheckContext() });
+    const found = checked.issues.filter((issue) => issue.problem.includes('@wadeck-app/dsl-renderer/violations'));
+    expect(found).toHaveLength(1);
+    expect(found[0]!.fix).toContain('Install');
+    expect(checked.warnings.join('\n')).not.toContain('@wadeck-app/dsl-renderer/violations');
   });
 
   it('says why when the config cannot be read, and runs the rules as errors', async () => {

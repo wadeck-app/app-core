@@ -56,8 +56,10 @@ export interface ModuleViolation {
 
 export interface ModuleViolationsResult {
   violations: ModuleViolation[];
-  // Problems of the run itself (a config that cannot be read, a rule that threw): never swallowed.
+  // Problems of the run itself that do not stop the rules (a config that cannot be read: they run as errors): never swallowed.
   problems: string[];
+  // The rules that could NOT run (the module has no dsl-renderer with the rules, a rule threw): `check` fails on each, a module never skips the rules.
+  notRun: string[];
   // The settings of the config that tried to lower or turn off a locked rule (ignored), one line each, naming the config file.
   ignored: string[];
 }
@@ -142,10 +144,11 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
   const files = componentFiles(root);
   // No component, nothing to judge (and no reason to ask for the rules).
   if (files.length === 0) {
-    return { violations: [], problems: [], ignored: [] };
+    return { violations: [], problems: [], notRun: [], ignored: [] };
   }
   const violations: ModuleViolation[] = [];
   const problems: string[] = [];
+  const notRun: string[] = [];
   const ignored: string[] = [];
   // The config is optional; one that cannot be read is said, and the rules run as errors.
   let configured: Record<string, unknown> = {};
@@ -163,7 +166,7 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
   const shownConfig = relativeConfig.startsWith('..') ? configFile?.replace(/\\/g, '/') : relativeConfig;
   const dslLibRules = await loadRules(root);
   if (typeof dslLibRules === 'string') {
-    return { violations: [], problems: [...problems, dslLibRules], ignored };
+    return { violations: [], problems, notRun: [dslLibRules], ignored };
   }
   // Every rule at error (a rule that says it does not block, at its own severity), then what the config says about it.
   const startsAt = (rule: DslLibRule): Severity => (rule.blocking === false ? rule.defaultSeverity : DEFAULT_SEVERITY);
@@ -192,10 +195,10 @@ export async function moduleViolations(moduleDir: string): Promise<ModuleViolati
         violations.push({ rule: rule.id, severity: setting.severity, file: relative.startsWith('..') ? found.file.replace(/\\/g, '/') : relative, line: found.line, message: found.message });
       }
     } catch (err) {
-      problems.push(`${rule.id} could not run: ${(err as Error).message.split('\n')[0]}`);
+      notRun.push(`${rule.id} could not run: ${(err as Error).message.split('\n')[0]}`);
     }
   }
-  return { violations, problems, ignored };
+  return { violations, problems, notRun, ignored };
 }
 
 // "rule: N info (file x3, file x2, ...)": one line per rule and severity, the files with the most findings first.

@@ -708,6 +708,10 @@ function checkContributions(moduleDir: string, manifest: SourceManifest, links: 
 async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Promise<string[]> {
   const result = await moduleViolations(moduleDir);
   const errors = result.violations.filter((found) => found.severity === 'error');
+  // Rules that could not run are a failure, never a warning: a module cannot ship without them by lacking the renderer that carries them.
+  for (const line of result.notRun) {
+    issues.push({ file: 'package.json', problem: line, fix: 'Install a recent @wadeck-app/dsl-renderer in the module (npm install @wadeck-app/dsl-renderer@latest) so check can run the component rules, then run check again.' });
+  }
   // A config that tries to lower a layer rule is refused by name, whatever the module holds.
   for (const line of result.ignored) {
     const file = line.split(' sets ')[0] ?? VIOLATIONS_CONFIG;
