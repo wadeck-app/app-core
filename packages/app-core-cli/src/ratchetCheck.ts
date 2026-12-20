@@ -1,42 +1,42 @@
-import { RATCHET, ratchetBaseline } from '@wadeck-app/app-core-server/ratchet';
+import { RATCHETS, ratchetBaseline } from '@wadeck-app/app-core-server/ratchet';
 import { summariseViolations, type ModuleViolation } from './moduleViolations.js';
 
 export interface RatchetOutcome {
-  // The findings that still stop the module (every other rule, and all of the ratcheted rule when over its baseline).
+  // The findings that still stop the module (every other rule, and all of a ratcheted rule when over its baseline).
   blocking: ModuleViolation[];
-  // One line when the ratcheted rule's findings are let through (count at or under the baseline).
+  // One line per ratcheted rule whose findings are let through (count at or under the baseline).
   warnings: string[];
-  // One line when the ratcheted rule is over its baseline: how many over.
+  // One line per ratcheted rule over its baseline: how many over.
   overBaseline: string[];
-  // What `package` writes in `checked.ratcheted`: only when findings are let through.
+  // What `package` writes in `checked.ratcheted`: only the rules whose findings are let through.
   ratcheted?: Record<string, number>;
 }
 
-// The only softening of the layer rules: findings of RATCHET.rule of a module with a baseline (server/src/ratchet.ts), before the end date, are let
+// The only softening of the layer rules: findings of a ratcheted rule (server/src/ratchet.ts) of a module with a baseline, before the end date, are let
 // through while their count is at or under the baseline. Anything else stays blocking.
 export function applyRatchet(violations: ModuleViolation[], moduleId: string | undefined, today: Date): RatchetOutcome {
-  const isRuled = (found: ModuleViolation): boolean => found.rule.split('/').pop() === RATCHET.rule;
-  const ruled = violations.filter(isRuled);
-  const baseline = moduleId === undefined ? 0 : ratchetBaseline(moduleId, today);
-  if (ruled.length === 0 || baseline === 0) {
-    return { blocking: violations, warnings: [], overBaseline: [] };
+  let blocking = violations;
+  const warnings: string[] = [];
+  const overBaseline: string[] = [];
+  const ratcheted: Record<string, number> = {};
+  for (const ratchet of RATCHETS) {
+    const isRuled = (found: ModuleViolation): boolean => found.rule.split('/').pop() === ratchet.rule;
+    const ruled = violations.filter(isRuled);
+    const baseline = moduleId === undefined ? 0 : ratchetBaseline(moduleId, today, ratchet.rule);
+    if (ruled.length === 0 || baseline === 0) {
+      continue;
+    }
+    const rule = ruled[0]!.rule;
+    if (ruled.length > baseline) {
+      overBaseline.push(`${rule}: ${ruled.length} finding(s), ${ruled.length - baseline} over the baseline of ${baseline} for module "${moduleId}" (until ${ratchet.until})`);
+      continue;
+    }
+    blocking = blocking.filter((found) => !isRuled(found));
+    const detail = summariseViolations(ruled).map((line) => line.replace(/^[^:]+: /, '')).join('');
+    warnings.push(
+      `ratchet: ${rule}: ${ruled.length} finding(s), baseline ${baseline} until ${ratchet.until} (${detail}). The count may only go down, a new finding is refused, and from ${ratchet.until} the baseline is 0.`,
+    );
+    ratcheted[ratchet.rule] = ruled.length;
   }
-  const rest = violations.filter((found) => !isRuled(found));
-  const rule = ruled[0]!.rule;
-  if (ruled.length > baseline) {
-    return {
-      blocking: violations,
-      warnings: [],
-      overBaseline: [`${rule}: ${ruled.length} finding(s), ${ruled.length - baseline} over the baseline of ${baseline} for module "${moduleId}" (until ${RATCHET.until})`],
-    };
-  }
-  const detail = summariseViolations(ruled).map((line) => line.replace(/^[^:]+: /, '')).join('');
-  return {
-    blocking: rest,
-    warnings: [
-      `ratchet: ${rule}: ${ruled.length} finding(s), baseline ${baseline} until ${RATCHET.until} (${detail}). The count may only go down; a new native control is refused, and from ${RATCHET.until} the baseline is 0.`,
-    ],
-    overBaseline: [],
-    ratcheted: { [RATCHET.rule]: ruled.length },
-  };
+  return { blocking, warnings, overBaseline, ...(Object.keys(ratcheted).length === 0 ? {} : { ratcheted }) };
 }

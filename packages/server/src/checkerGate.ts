@@ -3,7 +3,7 @@
 // into the manifest; the endpoint refuses a record that is missing, older than MIN_CHECKER_CLI or with findings. The record is written by the tool, not
 // proven by it: it stops a pinned old CLI and an honest mistake, not an author who edits the manifest by hand.
 
-import { RATCHET, ratchetVerdict } from './ratchet.js';
+import { RATCHETS, ratchetVerdict } from './ratchet.js';
 
 // The first app-core-cli whose `check` refuses a module that lowers the layer rules (the three rules cannot be softened from this version).
 export const MIN_CHECKER_CLI = '2026.12.11-331';
@@ -42,17 +42,14 @@ export interface CheckerContext {
 // The `checked.ratcheted` record ({ "<rule>": count }, ratchet.ts): a problem, or undefined when this build may keep that many findings.
 function ratchetedProblem(ratcheted: unknown, moduleId: string, context: CheckerContext): string | undefined {
   if (typeof ratcheted !== 'object' || ratcheted === null || Array.isArray(ratcheted)) {
-    return `the "ratcheted" record of the manifest is not an object (it must be { "${RATCHET.rule}": <count> }, written by app-core-cli package). ${UPDATE}`;
+    return `the "ratcheted" record of the manifest is not an object (it must be { "${RATCHETS[0]!.rule}": <count> }, written by app-core-cli package). ${UPDATE}`;
   }
   for (const [rule, count] of Object.entries(ratcheted)) {
-    if (rule !== RATCHET.rule) {
-      return `the "ratcheted" record of the manifest names the rule "${rule}": only "${RATCHET.rule}" has a ratchet (server/src/ratchet.ts), every other layer rule stays at 0. Fix the findings of "${rule}", then run \`app-core-cli package\` again.`;
-    }
     if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
       return `the "ratcheted" record of the manifest has a count of ${JSON.stringify(count)} for "${rule}": it must be a whole number, 0 or more. ${UPDATE}`;
     }
     const previousCount = context.previousRatcheted?.[rule];
-    const verdict = ratchetVerdict({ moduleId, count, ...(previousCount === undefined ? {} : { previousCount }), today: context.today ?? new Date() });
+    const verdict = ratchetVerdict({ moduleId, rule, count, ...(previousCount === undefined ? {} : { previousCount }), today: context.today ?? new Date() });
     if (!verdict.ok) {
       return verdict.message;
     }

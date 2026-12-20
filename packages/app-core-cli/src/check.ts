@@ -720,7 +720,7 @@ async function checkComponentRules(moduleDir: string, issues: CheckIssue[], modu
   );
   const errors = ratchet.blocking;
   for (const line of ratchet.overBaseline) {
-    issues.push({ file: 'src/dsl-components', problem: `ratchet: ${line}`, fix: 'The module may keep its findings of that rule only up to the baseline, and it only goes down: replace native controls with dsl-ui components (or forks with a @fork block), fix the new ones first. The findings are listed below.' });
+    issues.push({ file: 'src/dsl-components', problem: `ratchet: ${line}`, fix: 'The module may keep its findings of that rule only up to the baseline, and it only goes down: fix the new ones first (native controls: use dsl-ui components or a @fork block; missing stories: write them). The findings are listed below.' });
   }
   // Rules that could not run are a failure, never a warning: a module cannot ship without them by lacking the renderer that carries them.
   for (const line of result.notRun) {
