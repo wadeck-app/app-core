@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildServer } from '@wadeck-app/app-core-server/server';
 import { writeRegistryEntry } from '@wadeck-app/app-core-server/registry';
 import { resolveModulesDir } from '@wadeck-app/app-core-server/configDir';
+import { resolvePort } from '@wadeck-app/app-core-server/port';
 import { CLI_TOKEN_HEADER, readCliToken } from '@wadeck-app/app-core-server/cliToken';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { writeLoadedVersion } from '@wadeck-app/app-core-server/moduleState';
@@ -353,8 +354,7 @@ export async function runDev(appModuleDir: string, opts: DevOptions = {}): Promi
     // Port is hardcoded but overridable via env, same as the main server
     // (packages/server/src/port.ts), so `dev` doesn't collide with an
     // already-running instance.
-    const envPort = process.env['APP_CORE_PORT'];
-    const requestedPort = opts.port ?? (envPort ? Number(envPort) : 4850);
+    const requestedPort = opts.port ?? devDefaultPort(process.env);
     await server.listen({ port: requestedPort, host: '127.0.0.1' });
     const address = server.server.address();
     const actualPort = typeof address === 'object' && address ? address.port : requestedPort;
@@ -432,4 +432,10 @@ export async function runDev(appModuleDir: string, opts: DevOptions = {}): Promi
     }
     throw err;
   }
+}
+
+// The port `dev` listens on without --port: APP_CORE_PORT, else the default of the profile (4850 prod, 4860 dev; APP_CORE_PROFILE), so a dev run
+// of one module does not land on the other app-core.
+export function devDefaultPort(env: NodeJS.ProcessEnv): number {
+  return resolvePort(env);
 }
