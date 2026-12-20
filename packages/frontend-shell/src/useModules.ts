@@ -17,8 +17,6 @@ function isEqual(a: ModulesResponse, b: ModulesResponse): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-export function useModules(): { data: ModulesResponse | undefined; error: unknown } {
-  return usePolling<ModulesResponse>({ fetchFn: fetchModules, isEqual, subscribe: subscribeToModuleChanges });
 // The server says when its list of modules changed (routes/modulesEvents.ts): the list is fetched at once, so a module that was rebuilt shows up in
 // well under a second instead of at the next poll (2 s growing to 60 s). The browser reconnects by itself; the poll is the fallback.
 export const MODULES_EVENTS_URL = '/api/events/modules';
@@ -34,4 +32,6 @@ export function subscribeToModuleChanges(refresh: () => void, create: (url: stri
   return () => source.close();
 }
 
+export function useModules(): { data: ModulesResponse | undefined; error: unknown } {
+  return usePolling<ModulesResponse>({ fetchFn: fetchModules, isEqual, subscribe: subscribeToModuleChanges });
 }
