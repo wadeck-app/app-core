@@ -54,6 +54,17 @@ function takeHostActionKeys(destDir) {
   return names;
 }
 
+// The id embedded in the bundle by the frontend build (vite `define` __SHELL_BUILD_ID__): `builtAt` is that same value, so the shell can tell whether the server serves another build.
+function takeShellBuildId(destDir) {
+  const file = resolve(destDir, 'shell-build-id.json');
+  if (!existsSync(file)) {
+    throw new Error(`${file} not found: the frontend build did not emit its build id (plugin "app-core-shell-build-id" of packages/frontend-shell/vite.config.ts). Rebuild the frontend.`);
+  }
+  const id = JSON.parse(readFileSync(file, 'utf8'));
+  rmSync(file);
+  return id;
+}
+
 // Every name dsl-ui exports: a module's check compares the names its components import with them. Read from the installed package, never a copy.
 async function dslUiExports(repoRoot) {
   const entry = resolve(repoRoot, 'node_modules', '@wadeck-app', 'dsl-ui', 'dist', 'index.js');
@@ -65,7 +76,7 @@ async function dslUiExports(repoRoot) {
 
 export async function writeBuildInfo(destDir, repoRoot) {
   const buildInfo = {
-    builtAt: new Date().toISOString(),
+    builtAt: takeShellBuildId(destDir),
     // The CI injects the published calver into app-core-cli before building; a local build reads 0.0.1.
     appCore: versionOf(resolve(repoRoot, 'packages/app-core-cli/package.json')),
     commit: currentCommit(repoRoot),

@@ -17,6 +17,7 @@ import { useShellSettings, type ShellSettings } from './useShellSettings.js';
 import { DateSettingsProvider } from './dates/DateFormatContext.js';
 import { OverlayWidgets } from './OverlayWidgets.js';
 import { ShellNotifier } from './ShellNotifier.js';
+import { ShellFreshness } from './useShellFreshness.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
@@ -104,6 +105,8 @@ export default function App(): React.ReactElement {
           <ShellNotifier>
           {/* The one dialog that asks the PIN when a sensitive action needs it (the fetcher calls it). */}
           <PinPromptHost />
+          {/* A tab that outlives an app-core update notices it and reloads (shellFreshness.ts). */}
+          <ShellFreshness />
           <ModuleLibsProvider value={libStatuses}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
               {error ? (
