@@ -2,7 +2,6 @@ import React, { useCallback, useMemo } from 'react';
 import { GenericPageRunner, type LoadFailure } from '@wadeck-app/dsl-renderer';
 import { appRegistry } from './registry.js';
 import { useFetcher } from './fetcherContext.js';
-import { beforeRequest, HOST_ACTION_KEYS } from './actionRequest.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { useActionTypes } from './actions/useActionTypes.js';
 
@@ -31,5 +30,5 @@ export function ModuleView({ rawYaml }: { rawYaml: string }): React.ReactElement
   const sourceTypes = useMemo(() => ({ http: createHttpSourceType(fetcher) }), [fetcher]);
   // Same for the action types (`http`, `get`, `navigate`): they send through the fetcher in effect and navigate with the shell router.
   const actionTypes = useActionTypes();
-  return <GenericPageRunner yamlText={rawYaml} registry={appRegistry} fetcher={fetcher} shouldNotifyLoadFailure={shouldNotifyLoadFailure} beforeRequest={beforeRequest} hostActionKeys={HOST_ACTION_KEYS} sourceTypes={sourceTypes} actionTypes={actionTypes} />;
+  return <GenericPageRunner yamlText={rawYaml} registry={appRegistry} fetcher={fetcher} shouldNotifyLoadFailure={shouldNotifyLoadFailure} sourceTypes={sourceTypes} actionTypes={actionTypes} />;
 }

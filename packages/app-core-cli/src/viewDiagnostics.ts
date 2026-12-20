@@ -18,8 +18,6 @@ export interface ViewCheckContext {
   dslUi?: string;
   // Every name the dsl-ui of that shell exports (`dslUiExports` of its build-info.json); absent when the shell was built before it was written.
   dslUiExports?: string[];
-  // The `$actions.<name>` keys that shell reads itself (`hostActionKeys` of its build-info.json); absent when the shell was built before it was written.
-  hostActionKeys?: string[];
   // The icon names of the dsl-ui installed in the module, or why they could not be read (see loadIconCheck): in that case the icon props are not
   // judged, and a view that writes one says so.
   icons?: IconCheck | string;
@@ -44,7 +42,7 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
   if (file === undefined) {
     throw new Error(`The build-info.json of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the views cannot be checked against the host contexts it provides. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }
-  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown; dslUiExports?: unknown; hostActionKeys?: unknown };
+  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown; dslUiExports?: unknown };
   if (!Array.isArray(info.providedContexts) || !info.providedContexts.every((name) => typeof name === 'string')) {
     throw new Error(`${file} has no "providedContexts" list (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
@@ -52,8 +50,7 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
     throw new Error(`${file} has no "dslUi" version (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
   const exports = Array.isArray(info.dslUiExports) && info.dslUiExports.every((name) => typeof name === 'string') ? (info.dslUiExports as string[]) : undefined;
-  const hostActionKeys = Array.isArray(info.hostActionKeys) && info.hostActionKeys.every((name) => typeof name === 'string') ? (info.hostActionKeys as string[]) : undefined;
-  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }), ...(hostActionKeys === undefined ? {} : { hostActionKeys }) };
+  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }) };
 }
 
 // The components a module brings. With their known keys (`keys`, the file its lib commits, names "<id>:<Name>") they are judged like the ones of
@@ -127,7 +124,6 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
     sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf } },
     // The action types the shell registers (ModuleView.tsx): descriptors only.
     actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
-    ...(context.hostActionKeys === undefined ? {} : { hostActionKeys: context.hostActionKeys }),
     skipType: (type) => {
       if (type.includes(':')) {
         // Judged: the module's own types with keys, and the ones of a provider whose keys were loaded; the rest is reported above.
