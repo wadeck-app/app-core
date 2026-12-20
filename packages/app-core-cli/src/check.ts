@@ -14,6 +14,7 @@ import { checkDslUiVersion } from './dslVersion.js';
 import { loadIconCheck } from './iconNames.js';
 import { checkDslUiImports } from './dslUiImports.js';
 import { unusedStylesheetWarning } from './unusedStylesheet.js';
+import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings } from './typedBindings.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { loadOwnKeys } from './libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providerKeys.js';
@@ -787,9 +788,31 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   if (manifest !== undefined) {
     checkLifecycle(moduleDir, manifest, scanned, issues);
     await checkExposedTypes(moduleDir, manifest, issues);
+    manifestWarnings.push(...(await bindingWarnings(moduleDir, manifest, viewCheck)));
     warnings = [...manifestWarnings, ...checkContributions(moduleDir, manifest, options.links ?? {}, issues)];
   }
   return { issues, warnings, manifest, ...(componentRules.ratcheted === undefined ? {} : { ratcheted: componentRules.ratcheted }) };
+}
+
+// The typed binding check (dsl-renderer buildPageTypesFile) on the views the manifest points at. A warning until BINDING_CHECK_ERRORS_FROM, an error after.
+async function bindingWarnings(moduleDir: string, manifest: { extensionPoints: { view: { type: string; value: unknown } }[] }, viewCheck: ViewCheckContext): Promise<string[]> {
+  const files = [
+    ...new Set(
+      manifest.extensionPoints
+        .filter((ep) => ep.view.type === 'path')
+        .map((ep) => path.resolve(moduleDir, String(ep.view.value)))
+        .filter((abs) => fs.existsSync(abs) && fs.statSync(abs).isFile()),
+    ),
+  ];
+  if (files.length === 0) {
+    return [];
+  }
+  if (viewCheck.componentTypes === undefined) {
+    return [`typed binding check not run: the shell bundled with this CLI has no componentTypes in its build-info.json. Rebuild the CLI ("npm run build:full" in app-core) or update it.`];
+  }
+  const found = await checkTypedBindings(moduleDir, files, viewCheck.componentTypes);
+  const grace = `a warning until ${BINDING_CHECK_ERRORS_FROM}, then an error`;
+  return [...found.problems.map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
 }
 
 export function formatCheckIssues(moduleDir: string, issues: CheckIssue[]): string {
