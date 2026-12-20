@@ -5,8 +5,12 @@ const toGlobPath = (p) => p.replaceAll('\\', '/');
 const folderName = (p) => p.slice(p.lastIndexOf('/') + 1);
 const folderOf = (p) => toGlobPath(p).replace(/\/[^/]*$/, '');
 
-export function serverWatchExcludes({ globalNodeModules, registryEntries, configRoot }) {
+export function serverWatchExcludes({ globalNodeModules, registryEntries, configRoot, workspaceRoot }) {
   const globs = [];
+  // Every build folder of a module (`package` writes dist-module/) of the workspace: a module registered after the watch started is covered too.
+  if (workspaceRoot !== undefined && workspaceRoot !== '') {
+    globs.push(`${toGlobPath(workspaceRoot)}/**/dist-module/**`);
+  }
   if (globalNodeModules !== undefined && globalNodeModules !== '') {
     globs.push(`${toGlobPath(globalNodeModules)}/**`);
   }

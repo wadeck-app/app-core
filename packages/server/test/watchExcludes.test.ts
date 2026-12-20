@@ -39,6 +39,13 @@ describe('serverWatchExcludes', () => {
     expect(serverWatchExcludes({ registryEntries: entries })).toEqual(['C:/Users/me/.config/flow/app-module/**']);
   });
 
+  // A module registered after dev:all started (machine, 2026-12-20: its repo's dist-module) is not in the registry read at start: every rebuild of its
+  // dist-module restarted the whole server. tsx matches an exclude against the path relative to its cwd, so only an absolute glob reaches a folder outside
+  // it (measured: "**/dist-module/**" does not, "<abs>/**/dist-module/**" does).
+  it('excludes every dist-module folder under the workspace root, registered or not yet', () => {
+    expect(serverWatchExcludes({ workspaceRoot: 'C:\\Workspace_Tooling', registryEntries: [] })).toEqual(['C:/Workspace_Tooling/**/dist-module/**']);
+  });
+
   it('ignores a registry entry that has no file source, and a missing global folder', () => {
     expect(serverWatchExcludes({ globalNodeModules: undefined, registryEntries: [{ id: 'x', source: { type: 'url', path: 'https://x' } }, { id: 'y' }] })).toEqual([]);
   });
