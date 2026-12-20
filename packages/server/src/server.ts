@@ -152,7 +152,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   });
 
   const server = Fastify({ logger: false });
-  // A random 0-500 ms wait before every request (see requestJitter.ts); registered first, so it covers the guard's answers too. Throws here when its variable is not a number.
+  // A random 0-500 ms wait before every backend request, /api only (see requestJitter.ts); registered first, so it covers the guard's answers too. Throws here when its variable is not a number.
   registerRequestJitter(server, { maxMs: jitterMaxFrom() });
   // Before every route, the modules' included (see requestGuard.ts).
   registerRequestGuard(server, allowedHostsFrom(opts.allowedHosts));
