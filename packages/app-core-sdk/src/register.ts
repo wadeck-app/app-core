@@ -149,8 +149,12 @@ async function loadedVersionOf(port: number, id: string, timeoutMs: number): Pro
     return response;
   }
   try {
-    const { modules } = (await response.json()) as { modules?: Array<{ id?: unknown; version?: unknown }> };
+    const { modules } = (await response.json()) as { modules?: Array<{ id?: unknown; version?: unknown; reloading?: unknown }> };
     const found = modules?.find((m) => m.id === id);
+    // A module that is reloading is still listed with its previous entry: it is not served at the new version yet.
+    if (found?.reloading === true) {
+      return { version: undefined };
+    }
     return { version: typeof found?.version === 'string' ? found.version : undefined };
   } catch {
     return { kind: 'reset', detail: 'GET /api/modules did not return a module list' };

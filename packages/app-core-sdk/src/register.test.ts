@@ -297,6 +297,15 @@ describe('app-core module registration from a daemon', () => {
       expect(fs.existsSync(path.join(configDir, 'modules', 'queue.json'))).toBe(false);
     });
 
+    // During a reload GET /api/modules still lists the previous entry, flagged `reloading`: the same version listed is not "the new one is served".
+    it('stays unconfirmed when the module is listed at the manifest version but is still reloading', async () => {
+      fs.writeFileSync(manifestPath, JSON.stringify({ id: 'queue', version: '2.0.0' }));
+      fake = await startFakeAppCore(slowRegister([{ id: 'queue', version: '2.0.0', reloading: true }]));
+      const outcome = await registerModule({ id: 'queue', manifestPath, env: envFor(fake.port, path.join(tmp, 'cfg')), timeoutMs: 150 });
+
+      expect(outcome.status).toBe('unconfirmed');
+    });
+
     it('stays unconfirmed, naming both versions, when the module is loaded at another version', async () => {
       fs.writeFileSync(manifestPath, JSON.stringify({ id: 'queue', version: '2.0.0' }));
       fake = await startFakeAppCore(slowRegister([{ id: 'queue', version: '1.0.0' }]));

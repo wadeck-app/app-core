@@ -4,7 +4,8 @@ import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
 export const MODULES_YAML = `
 $sources:
   view:
-    url: GET shell:modules
+    $type: shell
+    name: modules
 $type: PageContent
 sections:
   - $type: VerticalStack

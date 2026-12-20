@@ -18,6 +18,7 @@ import { DateSettingsProvider } from './dates/DateFormatContext.js';
 import { OverlayWidgets } from './OverlayWidgets.js';
 import { ShellNotifier } from './ShellNotifier.js';
 import { ShellFreshness } from './useShellFreshness.js';
+import { ServerLinkNotice } from './ServerLinkNotice.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
@@ -107,6 +108,8 @@ export default function App(): React.ReactElement {
           <PinPromptHost />
           {/* A tab that outlives an app-core update notices it and reloads (shellFreshness.ts). */}
           <ShellFreshness />
+          {/* The shell waits for app-core while it restarts (fetchRetry.ts, serverLink.ts). */}
+          <ServerLinkNotice />
           <ModuleLibsProvider value={libStatuses}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
               {error ? (

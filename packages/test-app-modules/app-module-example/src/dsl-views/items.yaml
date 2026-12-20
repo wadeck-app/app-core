@@ -1,7 +1,8 @@
 # Nav page. $sources fetches from this module's own route (a fixed literal module id, as the doc requires).
 $sources:
   items:
-    url: GET /api/modules/example/items
+    $type: http
+    url: /api/modules/example/items
 
 $type: VerticalStack
 items:

@@ -2,6 +2,7 @@ import type { Fetcher } from '@wadeck-app/dsl-renderer';
 import { getAccessToken } from './auth/accessToken.js';
 import { choosePin, elevate } from './auth/elevation.js';
 import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalCode, refusalMessage } from './csrf.js';
+import { fetchWithRetry } from './fetchRetry.js';
 
 // What the user reads when the answer has no usable body: where it came from, the status, and the usual cause. A dev proxy (Vite on
 // 5173 to app-core on 4850) answers an empty 500 while its target is down or restarting.
@@ -43,7 +44,8 @@ export const fetcher: Fetcher = async (
     const token = sameOrigin ? getAccessToken() : undefined;
     // The CSRF token of a module that declares a csrf route (csrf.ts); an explicit header of the caller still wins.
     const csrf = sameOrigin ? await csrfHeaderFor(method, path, token) : undefined;
-    const res = await fetch(path, {
+    // A read rides out a restart of app-core (fetchRetry.ts); a write is sent once.
+    const res = await fetchWithRetry(path, {
       method,
       headers: {
         ...(payload !== undefined ? { 'Content-Type': 'application/json' } : {}),

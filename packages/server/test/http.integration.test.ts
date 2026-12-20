@@ -164,7 +164,7 @@ describe('app-core HTTP integration', () => {
 
     const widgetEp = manager.get('module-d')?.resolvedViews.find((v) => v.kind === 'widget');
     expect(widgetEp?.rawYaml).toContain('$sources');
-    expect(widgetEp?.rawYaml).toContain('GET /api/modules/module-d/count');
+    expect(widgetEp?.rawYaml).toContain('/api/modules/module-d/count');
 
     await manager.unload('module-d');
     const afterUnload = await server.inject({ method: 'GET', url: '/api/modules/module-d/count' });

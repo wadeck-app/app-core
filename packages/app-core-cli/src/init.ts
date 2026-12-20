@@ -63,7 +63,7 @@ export function initModule(moduleDir: string, args: InitArgs): InitResult {
     )}\n`,
     'package.json': `${JSON.stringify({ name: `app-module-${id}`, version: '0.0.0', private: true, files: ['dist-module'] }, null, 2)}\n`,
     '.gitignore': 'node_modules\ndist-module\n.app-core-dev\n',
-    'src/dsl-views/page.yaml': `$sources:\n  ping:\n    url: GET /api/modules/${id}/ping\n$type: Badge\nlabel: $sources.ping.message\n`,
+    'src/dsl-views/page.yaml': `$sources:\n  ping:\n    $type: http\n    url: /api/modules/${id}/ping\n$type: Badge\nlabel: $sources.ping.message\n`,
     'src/backend/index.ts':
       "export default function register(ctx: { registerRoute: (method: string, path: string, handler: (req: unknown, reply: { send: (body: unknown) => void }) => void) => void }): void {\n" +
       "  ctx.registerRoute('GET', '/ping', (_req, reply) => reply.send({ message: 'hello from " +

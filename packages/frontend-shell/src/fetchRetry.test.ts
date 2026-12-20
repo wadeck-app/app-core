@@ -1,0 +1,76 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetcher } from './fetcher.js';
+import { getServerLink, resetServerLink } from './serverLink.js';
+
+const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const down = (): Response => new Response('', { status: 503 });
+
+describe('fetcher: rides out a restart of app-core', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    resetServerLink();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('retries a GET after a network error and returns the data', async () => {
+    const f = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(json({ ok: 1 }));
+    vi.stubGlobal('fetch', f);
+    const p = fetcher('GET /api/modules/a/x');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getServerLink()).toBe('reconnecting');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await p).toEqual({ ok: 1 });
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(getServerLink()).toBe('ok');
+  });
+
+  it('retries 503 twice then gets the 200', async () => {
+    const f = vi.fn().mockResolvedValueOnce(down()).mockResolvedValueOnce(down()).mockResolvedValueOnce(json([1]));
+    vi.stubGlobal('fetch', f);
+    const p = fetcher('GET /api/modules/a/x');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await p).toEqual([1]);
+    expect(f).toHaveBeenCalledTimes(3);
+  });
+
+  it('never retries a POST, a 404 or a 500', async () => {
+    const f = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', f);
+    await expect(fetcher('POST /api/modules/a/x', undefined, {})).rejects.toThrow(TypeError);
+    expect(f).toHaveBeenCalledTimes(1);
+    const g = vi.fn(async () => json({ error: 'nope', message: 'nope' }, 404));
+    vi.stubGlobal('fetch', g);
+    await expect(fetcher('GET /api/modules/a/x')).rejects.toMatchObject({ status: 404 });
+    expect(g).toHaveBeenCalledTimes(1);
+    const h = vi.fn(async () => new Response('', { status: 500 }));
+    vi.stubGlobal('fetch', h);
+    await expect(fetcher('GET /api/modules/a/x')).rejects.toMatchObject({ status: 500 });
+    expect(h).toHaveBeenCalledTimes(1);
+    const p503 = vi.fn(async () => down());
+    vi.stubGlobal('fetch', p503);
+    await expect(fetcher('POST /api/modules/a/x', undefined, {})).rejects.toMatchObject({ status: 503 });
+    expect(p503).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the original error once the budget is used, and says the link is down', async () => {
+    const f = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', f);
+    const p = fetcher('GET /api/modules/a/x');
+    const assertion = expect(p).rejects.toThrow('Failed to fetch');
+    await vi.advanceTimersByTimeAsync(20_000);
+    await assertion;
+    expect(f).toHaveBeenCalledTimes(7);
+    expect(getServerLink()).toBe('down');
+  });
+
+  it('gives the 503 answer as today when the budget is used', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => down()));
+    const p = fetcher('GET /api/modules/a/x');
+    const assertion = expect(p).rejects.toMatchObject({ status: 503 });
+    await vi.advanceTimersByTimeAsync(20_000);
+    await assertion;
+  });
+});

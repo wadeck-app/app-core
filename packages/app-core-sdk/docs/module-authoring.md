@@ -223,6 +223,7 @@ Publish `dist-module` as a folder, not a zip: an npm tarball is already an archi
 - **Dependencies**: each id in `requires` is resolved to a built package the way `check` finds providers (a `package.json` dependency in `node_modules` whose `dist-module/manifest.json` has that id; `--link <package>=<folder>` overrides it), recursively from each dependency's own folder, each id once (first location wins). Their `dist-module` manifests are registered; the server loads them in `requires` order. Nothing starts when an id has no built package (the error names the id, who requires it, where it looked, and says install / build / `--link`), when a dependency is only a source module (build it yourself: `dev` never packages modules you do not develop), or on a require cycle (the error shows the cycle).
 - **`--watch`**: `src/` and `manifest.json` of the module under development are watched (`fs.watch` recursive, 200 ms debounce; where recursive watch is unavailable, or with `--poll`, mtimes are polled every 500 ms and the banner says so). Each change runs `check` + `package` and pushes the result through the server's own `POST /api/modules/update`; one line per rebuild: `ok` with its duration, or the full error. A failed rebuild exits nothing: the previous version keeps serving (if the update fails after the old version's teardown, the server message says the module is failed until the next good build). Rebuilds run one at a time; changes during a rebuild queue exactly one more. Dependencies are not watched: rebuild one and restart `dev`.
 - **Open pages follow the rebuild.** The server pushes "the list of modules changed" on `GET /api/events/modules` (Server-Sent Events, event `modules`, no data); the dashboard fetches `GET /api/modules` at once and swaps the module's components in place (the old ones stay until the new bundle is imported, no reload, no "component not found"). The dashboard's poll (2 s, doubling to 60 s when nothing changes) stays as the fallback, and a browser without `EventSource` says so in the console and polls only.
+- **A restart of app-core is ridden out.** The shell retries a `GET`/`HEAD` that fails with a network error or 502/503/504 (about 10 s in all: 250 ms growing to 3 s, jittered), so a module does not retry its reads itself; the page keeps its last module list and registered components meanwhile, and a "Reconnecting to app-core..." notice shows after 1.5 s. When the budget is spent the original error reaches the page. Writes (`POST`, `PUT`, `PATCH`, `DELETE`) are never retried: an answer lost on the way may mean the write was applied, so the user decides.
 - **Open tabs follow an app-core update.** Each shell bundle carries its build id (`builtAt` of `/build-info.json`); every 60 s while visible and when the tab becomes visible, it fetches that file (no cache). A different id means the tab is stale: a hidden tab reloads at once, a visible one shows "app-core was updated: reload to use the new version" with a Reload button and reloads when it next goes hidden. Never twice within 30 s; a reload that does not change the id is logged once with `console.error`. The dev server (5173) has no id and checks nothing (`shellFreshness.ts`).
 - **Config dir**: `<module-dir>/.app-core-dev/` (for a built `dist-module`, the folder that holds it), kept between runs: `data/` (`ctx.dataDir`) and `state/` (the persisted previous version) survive, for the module and its dependencies alike. Only the registry (`modules/`) is rewritten at each start. Add `.app-core-dev` to `.gitignore`; `check` accepts it and `package` never copies it.
 - **`--reset`**: wipes `.app-core-dev` before starting (banner line `--reset: wiped ...`). If the wipe fails, the error names the folder.
@@ -410,13 +411,14 @@ A view can fetch live data from a route your own backend registered:
 # src/dsl-views/page.yaml
 $sources:
   history:
-    url: GET /api/modules/my-module/history
+    $type: http
+    url: /api/modules/my-module/history
 
 $type: DataTable
 rows: $sources.history.entries
 ```
 
-The URL in `$sources` is a plain string handed to app-core's frontend `fetcher` -- same-origin,
+The URL of an `$type: http` source is handed to app-core's frontend `fetcher` -- same-origin,
 no base-path logic to worry about. Keep the module id a fixed literal in the URL (as shown), never
 a `$route`/dynamic placeholder -- an empty-placeholder path silently skips the fetch in the
 underlying DSL renderer, so a fixed literal is the safe pattern.
@@ -477,7 +479,7 @@ Before `app-core-cli` switches to a new version, the updater starts that version
 
 - Optional `ctx.registerRoute('GET', '/health', ...)` (served at `/api/modules/<id>/health`) answers 200 with `{ "ok": boolean, "checks": [{ "name": string, "ok": boolean, "detail"?: string }] }`. `ok: false` refuses the update and lists the failed checks with their `detail`, unless the running server's `/health` is `ok: false` too (warning only). Test what matters to the module (connections to other systems, its data), read-only. The staged server runs with the real home (HOME, APPDATA...), so the systems you reach through it are the real ones, and with a temporary app-core config dir: its `dataDir` is empty.
 - A 200 in another format fails the update: do not use `/health` for anything else.
-- No `/health` (404): the module is tested through its base pages. Each `page` without `:param` in its `path` must have its view, and each `$sources` entry of the form `GET /path` (no `{placeholder}`, no `$route`/`$urlParam` parameter) must answer without a 5xx, unless the running server answers the same URL with a 5xx too (then it is only a warning in the log).
+- No `/health` (404): the module is tested through its base pages. Each `page` without `:param` in its `path` must have its view, and each `$sources` entry of `$type: http` with `url: /path` or `GET /path` (or a legacy `url: GET /path`) (no `{placeholder}`, no `$route`/`$urlParam` parameter) must answer without a 5xx, unless the running server answers the same URL with a 5xx too (then it is only a warning in the log).
 - A module that already fails to load in the running server does not block the update.
 
 ### Data that changes rarely (ETag and 304)
@@ -539,7 +541,7 @@ The shell shows the outcome of every action of a view (row and batch actions, fo
 
 ```yaml
 $actions:
-  replay: { url: "POST /api/modules/queue/jobs/{id}/replay", successMessage: "Job queued again", errorPrefix: "Could not replay" }
+  replay: { $type: http, url: "POST /api/modules/queue/jobs/{id}/replay", successMessage: "Job queued again", errorPrefix: "Could not replay" }
 ```
 
 
@@ -553,8 +555,8 @@ The shell builds the request of every named action (a form or button with a `url
 - Only named handlers go through this. Row and batch actions keep the runner's own behaviour.
 
 ```yaml
-$actions:
-  denials: { url: "GET /api/modules/agent-manager/denials?day={day?}&category={category?}&session={session?}", strictParams: true }
+$queries:
+  denials: { $type: get, url: "/api/modules/agent-manager/denials?day={day?}&category={category?}&session={session?}", strictParams: true }
 ```
 ### Navbar and overlay widgets
 
@@ -591,7 +593,7 @@ Slot ids are the shell slots (`dashboard`, `nav`, `route`, `navbar`, `overlay`) 
 { "id": "queue", "expose": { "types": "./src/commons/types.ts", "slots": { "subscriber-row": { "accepts": ["Badge", "IconButton"] } } } }
 ```
 
-- Embed `{ "$type": "ExtensionSlot", "items": "$sources.<key>" }` with the source `GET /api/slots/queue:subscriber-row`.
+- Embed `{ "$type": "ExtensionSlot", "items": "$sources.<key>" }` with a `$type: http` source on `/api/slots/queue:subscriber-row`.
 - `expose.types` is optional: a types-only file in `src/commons` (interfaces, types, `import type`; no runtime code, no relative imports: it is copied alone). `package` writes it to `dist-module/types/index.d.ts`. `package.json` must have `"exports": { "./types": { "types": "./dist-module/types/index.d.ts" } }`.
 
 **Contributing.** Add the provider to `package.json` dependencies, list it in `requires`, and use `slot: "queue:subscriber-row"`.

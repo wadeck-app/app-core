@@ -415,3 +415,44 @@ describe('useModuleLibs: the retry asks for another URL', () => {
     expect(urls).toEqual(['/lib/a.mjs', '/lib/a.mjs?retry=1']);
   });
 });
+
+// While the server is down, a lib that is ready stays registered: only the import that failed is tried again.
+describe('useModuleLibs: an outage keeps the components already registered', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps the registered components of a ready lib while another lib fails and retries', async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const importer: LibImporter = async (url) => {
+      if (url.startsWith('/lib/b.mjs')) {
+        calls += 1;
+        if (calls < 3) {
+          throw new TypeError('Failed to fetch');
+        }
+      }
+      return { default: [hello('v1')] };
+    };
+    const list = [moduleWithLib('alpha', '/lib/a.mjs?v=1'), moduleWithLib('beta', '/lib/b.mjs?v=1')];
+    const { result, rerender } = renderHook(({ l }) => useModuleLibs(l, importer), { initialProps: { l: list } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(result.current['alpha']?.state).toBe('ready');
+    expect(result.current['beta']?.state).toBe('error');
+    // The module list is polled again meanwhile, with the same entries.
+    rerender({ l: [...list] });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    expect(appRegistry['alpha:Hello']).toBeDefined();
+    expect(result.current['alpha']?.state).toBe('ready');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+    expect(result.current['beta']?.state).toBe('ready');
+    expect(appRegistry['alpha:Hello']).toBeDefined();
+    expect(appRegistry['beta:Hello']).toBeDefined();
+  });
+});

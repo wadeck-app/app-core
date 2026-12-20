@@ -577,13 +577,14 @@ async function checkBasePages(http: Http, mod: ListedModule, compare: Compare): 
   }
 }
 
-// The path of a `$sources` entry that can be fetched as it is: `url: GET /path` with no {placeholder} and no $route / $urlParam parameter.
+// The path of a `$sources` entry that can be fetched as it is: `url: GET /path` (legacy) or `$type: http` with `url: /path` (or `GET /path`), with no
+// {placeholder} and no $route / $urlParam parameter. An entry of another `$type` is not a route of the module.
 function urlOfReadableSource(source: unknown): string | undefined {
-  const entry = source as { url?: unknown; params?: unknown };
-  if (typeof source !== 'object' || source === null || typeof entry.url !== 'string') {
+  const entry = source as { $type?: unknown; url?: unknown; params?: unknown };
+  if (typeof source !== 'object' || source === null || typeof entry.url !== 'string' || (entry.$type !== undefined && entry.$type !== 'http')) {
     return undefined;
   }
-  const match = /^GET\s+(\/\S*)$/.exec(entry.url.trim());
+  const match = (entry.$type === 'http' ? /^(?:GET\s+)?(\/\S*)$/ : /^GET\s+(\/\S*)$/).exec(entry.url.trim());
   if (match === null || /\{[^}]*\}/.test(match[1]!)) {
     return undefined;
   }

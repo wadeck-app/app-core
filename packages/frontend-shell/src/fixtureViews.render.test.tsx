@@ -8,6 +8,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appRegistry, registerModuleEntries, unregisterModuleEntries } from './registry.js';
+import { createHttpSourceType } from './sources/httpSourceType.js';
+import { createActionTypes } from './actions/httpActionTypes.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
 
 // Regression guard for "blank page, no error anywhere": a view whose container uses the wrong child key
@@ -148,7 +150,8 @@ function stubbedResponse(url: string): unknown {
   throw new Error(`The test fetcher has no stub for "${url}": add one to stubbedResponse() with realistic data.`);
 }
 
-const stubFetcher = async (url: string): Promise<unknown> => stubbedResponse(url);
+// A `$type: http` source reads through the fetcher with the bare path (no method means GET).
+const stubFetcher = async (url: string): Promise<unknown> => stubbedResponse(/^[A-Z]+ /.test(url) ? url : `GET ${url}`);
 
 class EventSourceStub {
   onmessage: unknown = null;
@@ -216,7 +219,7 @@ describe('every packaged fixture view renders visible content (not a blank page)
         <Routes>
           <Route
             path={routePattern}
-            element={<GenericPageRunner yamlText={JSON.stringify(view.view)} registry={appRegistry} fetcher={stubFetcher} />}
+            element={<GenericPageRunner yamlText={JSON.stringify(view.view)} registry={appRegistry} fetcher={stubFetcher} sourceTypes={{ http: createHttpSourceType(stubFetcher) }} actionTypes={createActionTypes(stubFetcher)} />}
           />
         </Routes>
       </MemoryRouter>,

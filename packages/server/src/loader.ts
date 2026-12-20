@@ -168,7 +168,12 @@ function lossMessage(providerId: string, loss: ProviderLoss): string {
   }
 }
 
+import { ReloadGate, RELOAD_WAIT_MS, type ReloadOutcome } from './reloadGate.js';
+
 export class ModuleManager {
+  // The modules being reloaded (from the teardown of the running version to the end of the new one's setup), with the version they had:
+  // requests to their routes wait here (server.ts) and GET /api/modules keeps listing them (`reloading`).
+  private readonly reloads = new ReloadGate<LoadedModule>();
   private loaded = new Map<string, LoadedModule>();
   private failed = new Map<string, FailedModule>();
   // What the shell served when each 'shared' failure was recorded: a failure is retried when this is no longer what the shell serves.
@@ -189,8 +194,19 @@ export class ModuleManager {
   // instead of waiting for its next poll (routes/modulesEvents.ts).
   private readonly changeListeners = new Set<() => void>();
 
-  constructor(private readonly options: ModuleManagerOptions) {
+  constructor(private readonly options: ModuleManagerOptions & { reloadWaitMs?: number }) {
     this.hookTimeoutMs = options.hookTimeoutMs ?? resolveHookTimeoutMs();
+  }
+
+  // For a request to the routes of `id`: returns at once unless the module is reloading, then when the reload ends (or after
+  // `reloadWaitMs`, RELOAD_WAIT_MS by default).
+  awaitReload(id: string): Promise<ReloadOutcome> {
+    return this.reloads.wait(id, this.options.reloadWaitMs ?? RELOAD_WAIT_MS);
+  }
+
+  // The modules being reloaded, as they were before: GET /api/modules lists them so the shell keeps their pages.
+  listReloading(): LoadedModule[] {
+    return this.reloads.previousVersions().map((r) => r.previous);
   }
 
   // Returns the function that stops listening. A listener that throws is reported and does not stop the others nor the load.
@@ -301,9 +317,11 @@ export class ModuleManager {
     try {
       const loaded = await this.load(entry, progress);
       this.failed.delete(entry.id);
+      this.reloads.end(entry.id);
       this.changed();
       return loaded;
     } catch (err) {
+      this.reloads.end(entry.id, getErrorMessage(err));
       const requirement = err instanceof ModuleRequirementError;
       const shared = err instanceof SharedVersionError;
       this.recordFailure(entry, getErrorMessage(err), requirement ? 'requirement' : shared ? 'shared' : 'error');
@@ -469,6 +487,8 @@ export class ModuleManager {
       progress.applied = true;
       const existing = this.loaded.get(entry.id);
       if (existing) {
+        // Ended by attempt(), whatever the outcome.
+        this.reloads.begin(entry.id, existing);
         await this.stopInstance(existing, 'update');
       }
       const afterTeardown = existing === undefined ? '' : ` The previous version (${existing.manifest.version}) was already torn down and is not restored.`;

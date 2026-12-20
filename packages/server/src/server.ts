@@ -26,7 +26,11 @@ import { clientLogRoutes } from './clientLog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+import { reloadRefusal } from './reloadGate.js';
+
 export interface BuildServerOptions {
+  // How long a request to a module that is reloading waits for the reload to end (ms); default RELOAD_WAIT_MS (reloadGate.ts).
+  reloadWaitMs?: number;
   configDir?: string;
   publicDir?: string;
   // Turns the A/B test dock on in the served shell (it is off outside development). `app-core-cli serve --ab-tests`.
@@ -149,6 +153,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   const manager = new ModuleManager({
     configDir: opts.configDir ?? resolveConfigDir(),
     ...(sharedSource === undefined ? {} : { sharedSource }),
+    ...(opts.reloadWaitMs === undefined ? {} : { reloadWaitMs: opts.reloadWaitMs }),
   });
 
   const server = Fastify({ logger: false });
@@ -189,6 +194,11 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   // catch-all below, and `_lib` is reserved so a module cannot register a route under it.
   server.get('/api/modules/:id/_lib/*', async (req, reply) => {
     const params = req.params as Record<string, string>;
+    // A module being reloaded: wait for the new version (503 naming the reason when it did not start).
+    const refusal = reloadRefusal(params['id'] ?? '', await manager.awaitReload(params['id'] ?? ''));
+    if (refusal !== undefined) {
+      return reply.code(503).send(refusal);
+    }
     const mod = manager.get(params['id'] ?? '');
     const file = mod?.dslLib === undefined && mod?.scenariosUrl === undefined && mod?.fonts === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
     if (file === undefined) {
@@ -206,6 +216,12 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   server.all<{ Params: Record<string, string> }>('/api/modules/:id/*', { onSend: etagHook }, async (req, reply) => {
     const { id } = req.params;
     const wildcard = req.params['*'] ?? '';
+    // A module being reloaded: wait for the new version (503 naming the reason when it did not start); a module that is not
+    // registered at all is still a 404 below.
+    const refusal = reloadRefusal(id, await manager.awaitReload(id));
+    if (refusal !== undefined) {
+      return reply.code(503).send(refusal);
+    }
     const found = manager.routeRegistry.find(id, req.method, `/${wildcard}`);
     if (!found) {
       return reply.code(404).send({ error: 'not-found' });

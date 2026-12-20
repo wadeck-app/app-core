@@ -190,11 +190,14 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
   server.get('/api/modules', { onSend: etagHook }, async (_req, reply) => {
     // A build refused because the shell was too old is tried again by itself once the shell serves another version.
     await manager.recoverShared();
-    const modules = manager.list().map((m) => {
+    // A module that is being reloaded stays listed with the version it had (`reloading: true`), so the shell keeps its pages and components.
+    const listed = [...manager.list().map((m) => ({ m, reloading: false })), ...manager.listReloading().map((m) => ({ m, reloading: true }))];
+    const modules = listed.map(({ m, reloading }) => {
       // The contributions to optional providers that are not used right now, with the reason (see ModuleManager.optionalOutcome).
       const { inactive, warnings } = manager.optionalOutcome(m);
       return {
         id: m.id,
+        ...(reloading ? { reloading: true } : {}),
         version: m.manifest.version,
         extensionPoints: m.resolvedViews.map((view, index) => (inactive.has(index) ? { ...view, inactive: inactive.get(index)?.reason } : view)),
         ...(warnings.length === 0 ? {} : { warnings }),

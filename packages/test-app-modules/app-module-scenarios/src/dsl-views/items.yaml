@@ -1,8 +1,10 @@
 $sources:
   items:
-    url: GET /api/modules/scn-demo/items
+    $type: http
+    url: /api/modules/scn-demo/items
 $actions:
   approve:
+    $type: http
     url: POST /api/modules/scn-demo/items/approve
     reloadSources: [items]
     successMessage: Approved

@@ -1,9 +1,11 @@
 import { usePolling } from './usePolling.js';
 import { setModuleCsrfRoutes } from './csrf.js';
+import { fetchWithRetry } from './fetchRetry.js';
 import type { ModulesResponse } from './types.js';
 
 async function fetchModules(): Promise<ModulesResponse> {
-  const res = await fetch('/api/modules');
+  // Rides out a restart of the server (fetchRetry.ts); the poll keeps the last list while this throws (usePolling).
+  const res = await fetchWithRetry('/api/modules', {});
   if (!res.ok) {
     throw new Error(`GET /api/modules failed: ${res.status}`);
   }
@@ -27,10 +29,44 @@ export function subscribeToModuleChanges(refresh: () => void, create: (url: stri
     console.warn(`[app-core] this browser has no EventSource: the list of modules is refreshed by polling only (${MODULES_EVENTS_URL} is not used).`);
     return () => undefined;
   }
-  const source = create(MODULES_EVENTS_URL);
-  source.addEventListener('modules', refresh);
-  return () => source.close();
+  let source: EventSource;
+  let stopped = false;
+  let failed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const open = (): void => {
+    source = create(MODULES_EVENTS_URL);
+    source.addEventListener('modules', refresh);
+    // The server is back: the list is fetched at once (an event sent while it was away was lost).
+    source.addEventListener('open', () => {
+      if (failed) {
+        failed = false;
+        refresh();
+      }
+    });
+    source.addEventListener('error', () => {
+      failed = true;
+      // The browser reconnects by itself after a dropped connection, but NOT after a refusal (a 502 of the dev proxy while the server restarts):
+      // the stream is then closed for good, so it is opened again here.
+      if (!stopped && source.readyState === 2 && timer === undefined) {
+        source.close();
+        timer = setTimeout(() => {
+          timer = undefined;
+          if (!stopped) {
+            open();
+          }
+        }, REOPEN_AFTER_MS);
+      }
+    });
+  };
+  open();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    source.close();
+  };
 }
+
+const REOPEN_AFTER_MS = 3000;
 
 export function useModules(): { data: ModulesResponse | undefined; error: unknown } {
   return usePolling<ModulesResponse>({ fetchFn: fetchModules, isEqual, subscribe: subscribeToModuleChanges });

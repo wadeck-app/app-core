@@ -35,9 +35,9 @@ describe('fetcher', () => {
   });
 
   it('says the same for a plain-text error body, not a cryptic JSON parse error', async () => {
-    answer('Bad Gateway', { status: 502, headers: { 'content-type': 'text/plain' } });
+    answer('Bad Gateway', { status: 500, headers: { 'content-type': 'text/plain' } });
     const err = await rejection('GET /api/modules/task/tasks');
-    expect(err.message).toContain('answered 502');
+    expect(err.message).toContain('answered 500');
     expect(err.message).not.toContain('Unexpected');
   });
 

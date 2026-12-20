@@ -7,7 +7,8 @@ import type { AbTestInventory } from './useAbTestInventory.js';
 export const AB_TESTS_YAML = `
 $sources:
   view:
-    url: GET shell:abTests
+    $type: shell
+    name: abTests
 $type: PageContent
 sections:
   - $type: VerticalStack

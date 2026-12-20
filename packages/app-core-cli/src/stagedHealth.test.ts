@@ -473,6 +473,24 @@ describe('stagedServerHealthCheck', () => {
   describe('base pages (/health answers 404)', () => {
     const withPages = (extensionPoints: unknown[], more: Routes = {}): Routes => ({ ...healthyRoutes(), '/api/modules': modulesAnswer([{ id: 'alpha', extensionPoints }]), ...more });
 
+    it('requests the `$type: http` sources the same way (no method, or GET), and no other typed source', async () => {
+      const routes = withPages(
+        [
+          page(undefined, {
+            plain: { $type: 'http', url: '/api/modules/alpha/plain' },
+            withGet: { $type: 'http', url: 'GET /api/modules/alpha/withget' },
+            placeholder: { $type: 'http', url: '/api/modules/alpha/items/{id}', params: { id: '$route.id' } },
+            other: { $type: 'shell', url: '/api/modules/alpha/other' },
+          }),
+        ],
+        { '/api/modules/alpha/plain': { status: 200, body: [] }, '/api/modules/alpha/withget': { status: 200, body: [] } },
+      );
+      const result = await stagedServerHealthCheck(input(), deps({ routes }));
+      expect(result.ok, result.output).toBe(true);
+      const sourceRequests = requested.filter((r) => r.includes('/api/modules/alpha/') && !r.endsWith('/health'));
+      expect(sourceRequests).toEqual([`${STAGED_PORT}/api/modules/alpha/plain`, `${STAGED_PORT}/api/modules/alpha/withget`]);
+    });
+
     it('requests the GET sources that can be fetched as they are, and only those', async () => {
       const routes = withPages(
         [
