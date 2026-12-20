@@ -125,6 +125,14 @@ function writeRecord(configDir: string, record: LocalInstallRecord): void {
 
 const samePath = (a: string, b: string): boolean => path.resolve(a) === path.resolve(b);
 
+// The rule findings below error severity (`violations: ...` lines of `package`) are many on a module under development and block nothing: one line
+// instead of one per rule on every run, with the command that lists them. Every other warning is kept as it is.
+export function foldRuleHints(warnings: string[], moduleDir: string): string[] {
+  const hints = warnings.filter((warning) => warning.startsWith('violations: '));
+  const others = warnings.filter((warning) => !warning.startsWith('violations: '));
+  return hints.length === 0 ? others : [...others, `${hints.length} rule hints that do not block (a rule below error severity); list them with: app-core-cli check ${moduleDir}`];
+}
+
 // UTC yyyyMMddHHmmss, in a semver prerelease: 0.0.0-local.20261220123045 is valid semver (no package warning) and each install is distinct.
 export function localVersion(now: Date): string {
   return `0.0.0-local.${now.toISOString().replace(/\.\d+Z$/, '').replace(/[-:T]/g, '')}`;
@@ -168,7 +176,7 @@ async function install(
   } catch (err) {
     return fail(`packaging failed, nothing was registered:\n${getErrorMessage(err)}`);
   }
-  for (const warning of packaged.warnings) {
+  for (const warning of foldRuleHints(packaged.warnings, moduleDir)) {
     stderr.write(`warning: ${warning}\n`);
   }
   const localManifestPath = path.resolve(packaged.manifestPath);

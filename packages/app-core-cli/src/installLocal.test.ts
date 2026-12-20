@@ -5,7 +5,7 @@ import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import semver from 'semver';
-import { localVersion, runInstallLocal } from './installLocal.js';
+import { foldRuleHints, localVersion, runInstallLocal } from './installLocal.js';
 import { makeModule, removeModule } from './test-helpers/makeModule.js';
 
 type Mode = 'ok' | 'refuse' | 'reset';
@@ -108,6 +108,17 @@ async function run(args: string[], env: NodeJS.ProcessEnv): Promise<{ code: numb
 const recordPath = (s: Setup): string => path.join(s.configDir, 'local-installs', 'tiny.json');
 const readRecord = (s: Setup): Record<string, string> => JSON.parse(fs.readFileSync(recordPath(s), 'utf8')) as Record<string, string>;
 const registeredPath = (s: Setup): string => (JSON.parse(fs.readFileSync(path.join(s.configDir, 'modules', 'tiny.json'), 'utf8')) as { source: { path: string } }).source.path;
+
+describe('foldRuleHints', () => {
+  it('folds the non-blocking rule hints into one line that names the command to list them, and keeps every other warning', () => {
+    const out = foldRuleHints(['violations: rule a (3 findings)', 'something else', 'violations: rule b (1 finding)'], '/work/mod');
+    expect(out).toEqual(['something else', '2 rule hints that do not block (a rule below error severity); list them with: app-core-cli check /work/mod']);
+  });
+
+  it('adds nothing when there is no rule hint', () => {
+    expect(foldRuleHints(['only this'], '/work/mod')).toEqual(['only this']);
+  });
+});
 
 describe('localVersion', () => {
   it('is UTC yyyyMMddHHmmss in a valid semver prerelease', () => {
