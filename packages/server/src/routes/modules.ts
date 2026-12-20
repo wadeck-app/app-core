@@ -206,6 +206,8 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
         // The route the shell fetches the module's CSRF token from (see CsrfSchema in manifest.ts).
         ...(m.manifest.csrf === undefined ? {} : { csrf: m.manifest.csrf }),
         ...(m.scenariosUrl === undefined ? {} : { scenariosUrl: m.scenariosUrl }),
+        // The fonts the shell declares with @font-face (see BuiltFontsSchema in manifest.ts).
+        ...(m.fonts === undefined ? {} : { fonts: m.fonts }),
         // Always present for the shell (the manifest field is optional and means true when absent).
         showInNav: m.manifest.showInNav ?? true,
         // Only when the manifest names the module; the shell derives a title from the id otherwise.

@@ -360,6 +360,55 @@ const CsrfSchema = z
   })
   .strict();
 
+// A font file the module ships (woff2 only: every browser reads it, and it is already compressed). The shell serves it and writes the @font-face;
+// the families of the whole app (--font-sans, --font-mono) stay the host's. `weight` is a value of CSS font-weight: 400, or a range "100 900" for a variable font.
+const FontWeightSchema = z.union([
+  z.number().int().min(1).max(1000),
+  z.string().regex(/^[1-9]\d{0,3}(?: [1-9]\d{0,3})?$/, 'font weight must be a number (400) or a range of two numbers ("100 900") for a variable font.'),
+]);
+
+function fontSchema(file: z.ZodType<string>) {
+  return z
+    .object({
+      family: z.string().trim().min(1, 'font family must not be blank: write the name the CSS will use (for example "Inter").'),
+      weight: FontWeightSchema,
+      style: z.enum(['normal', 'italic'], { message: 'font style must be "normal" or "italic".' }).default('normal'),
+      file,
+    })
+    .strict();
+}
+
+const isWoff2 = (p: string): boolean => p.toLowerCase().endsWith('.woff2');
+const WOFF2_MESSAGE = 'font file must be a .woff2 file (convert a ttf/otf one, for example with the woff2_compress tool).';
+
+// Source: a path relative to the module root. Built (`package` rewrites it): a path inside dsl-lib/.
+const SourceFontFileSchema = z
+  .string()
+  .min(1)
+  .refine((p) => !p.includes('\\') && !p.startsWith('/') && !/^[a-zA-Z]:/.test(p) && !p.split('/').includes('..'), {
+    message: 'font file must be a path inside the module, relative to its root (for example "assets/inter.woff2"), without ".." or a drive.',
+  })
+  .refine(isWoff2, { message: WOFF2_MESSAGE });
+const BuiltFontFileSchema = DslLibFileSchema.refine(isWoff2, { message: WOFF2_MESSAGE });
+
+function noDuplicateFonts(fonts: Array<{ family: string; weight: string | number; style: string }>, ctx: z.RefinementCtx): void {
+  const seen = new Set<string>();
+  for (const [index, f] of fonts.entries()) {
+    const key = `${f.family.toLowerCase()}|${String(f.weight)}|${f.style}`;
+    if (seen.has(key)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [index],
+        message: `duplicate font: "${f.family}" ${String(f.weight)} ${f.style} is declared twice; keep one file per family, weight and style.`,
+      });
+    }
+    seen.add(key);
+  }
+}
+
+const SourceFontsSchema = z.array(fontSchema(SourceFontFileSchema)).superRefine(noDuplicateFonts);
+const BuiltFontsSchema = z.array(fontSchema(BuiltFontFileSchema)).superRefine(noDuplicateFonts);
+
 // The manifest a running app-core loads (what `package` writes into dist-module/).
 export const ManifestSchema = z.object({
   // Must equal the id the module is registered under (decision 83); the loader refuses a mismatch.
@@ -369,6 +418,7 @@ export const ManifestSchema = z.object({
   extensionPoints: z.array(ExtensionPointSchema).min(1),
   dslLib: DslLibSchema.optional(),
   csrf: CsrfSchema.optional(),
+  fonts: BuiltFontsSchema.optional(),
   scenarios: ScenariosSchema.optional(),
   requires: RequiresSchema.optional(),
   optionalRequires: RequiresSchema.optional(),
@@ -390,6 +440,7 @@ export const SourceManifestSchema = z
     extensionPoints: z.array(ExtensionPointSchema).min(1),
     dslLib: z.object({ shared: z.record(z.string(), z.string().min(1)).default({}) }).strict().optional(),
     csrf: CsrfSchema.optional(),
+    fonts: SourceFontsSchema.optional(),
     requires: RequiresSchema.optional(),
     optionalRequires: RequiresSchema.optional(),
     expose: ExposeSchema.optional(),

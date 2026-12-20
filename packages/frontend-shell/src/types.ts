@@ -47,6 +47,14 @@ export interface ModuleDslLib {
   cssUrl?: string;
 }
 
+// A font a module ships (manifest `fonts`): the shell declares it with @font-face (see moduleFonts.ts).
+export interface ModuleFont {
+  family: string;
+  weight: string | number;
+  style: 'normal' | 'italic';
+  url: string;
+}
+
 export interface LoadedModuleSummary {
   id: string;
   version: string;
@@ -57,6 +65,8 @@ export interface LoadedModuleSummary {
   // Where the browser file of the module's scenarios (mock backends of its pages) is served from; absent when it ships none.
   // Fetched only in development or with `--scenarios`.
   scenariosUrl?: string;
+  // From the manifest's `fonts`, with the URLs the files are served from.
+  fonts?: ModuleFont[];
   // From the manifest's `showInNav`: false keeps the module out of the top bar and the dashboard menu. Absent means true.
   showInNav?: boolean;
   // From the manifest's `title`: the display name. Absent means the shell derives one from the id.

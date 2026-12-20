@@ -165,8 +165,30 @@ const CONTENT_TYPES: Record<string, string> = {
   '.js': 'text/javascript',
   '.css': 'text/css',
   '.map': 'application/json',
+  '.woff2': 'font/woff2',
 };
 
 export function libContentType(file: string): string {
   return CONTENT_TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+}
+
+export interface FontUrl {
+  family: string;
+  weight: string | number;
+  style: 'normal' | 'italic';
+  url: string;
+}
+
+// The fonts a module ships with their cache-busted URLs (served by the dsl-lib route), or undefined when it has none. Each file must exist inside dsl-lib/.
+export function resolveFonts(moduleId: string, manifest: Manifest, manifestDir: string): FontUrl[] | undefined {
+  if (manifest.fonts === undefined) {
+    return undefined;
+  }
+  const libDir = libDirOf(manifestDir, 'fonts');
+  return manifest.fonts.map((font, index) => ({
+    family: font.family,
+    weight: font.weight,
+    style: font.style,
+    url: describeLibFile(moduleId, manifest.version, libDir, font.file, 'file', manifestDir, `fonts[${index}]`),
+  }));
 }

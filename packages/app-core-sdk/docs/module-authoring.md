@@ -699,6 +699,18 @@ A number, or an icon in place of it, next to a side-menu entry or a tab: open it
 
 Text density is one setting of the whole app (Theme popup of the top bar: Compact, Default, Comfortable; kept in this browser). The shell sets the tokens dsl-ui reads on `<html>`: `--text-xs/-sm/-base` and `--leading-xs/-sm/-base` (Default sets none: dsl-ui keeps Tailwind's sizes). Icon buttons follow the line heights. Paddings and gaps are not scaled. A module has no density of its own: use dsl-ui components and Tailwind text sizes (`text-sm`), never fixed `px`/`rem` font sizes, and do not set these variables. The font families are tokens too (`--font-sans`, `--font-mono`, set by the host).
 
+A module that needs its own typeface (a logo, a code view) ships it with `fonts` in `manifest.json`; the shell serves the files and writes the `@font-face` (`font-display: swap`). It does not change `--font-sans`/`--font-mono`: use the family in your own CSS.
+
+```json
+"fonts": [
+  { "family": "Inter", "weight": "100 900", "file": "src/commons/fonts/Inter.woff2" },
+  { "family": "Inter", "weight": 400, "style": "italic", "file": "src/commons/fonts/Inter-Italic.woff2" }
+]
+```
+
+- `family`: non-blank. `weight`: `400`, or a range (`"100 900"`) for a variable font. `style`: `normal` (default) or `italic`. One entry per family, weight and style.
+- `file`: a `.woff2` inside the module (the check fails on any other format), relative to its root; keep it under `src/commons/`. `package` copies it to `dist-module/dsl-lib/fonts/`: file names must be unique. It warns above 400 KB per file.
+
 ### Dates and times
 
 Never format a date yourself: the shell has one formatter, set by the user (calendar-clock button in the top bar) and applied to every date, so a module that formats its own ignores the user's choices. Settings, kept in the browser: language (English `en-GB` by default, never the browser's language unless the user picks "auto"), ISO 8601 or the language's conventions, 12h/24h, time zone (computer, UTC or a name), first day of the week, weekday names.

@@ -268,6 +268,41 @@ function emitViews(moduleDir: string, outDir: string, manifest: SourceManifest, 
   return extensionPoints;
 }
 
+const FONTS_OUTPUT_DIR = `${DSL_LIB_OUTPUT_DIR}/fonts`;
+const FONT_SIZE_WARNING_BYTES = 400 * 1024;
+
+// Copies the font files the manifest declares into dist-module/dsl-lib/fonts/ and returns the `fonts` block with the paths rewritten.
+// A missing file stops the package; a heavy one only warns (every page waits for the fonts it uses).
+function emitFonts(moduleDir: string, outDir: string, manifest: SourceManifest, warnings: string[]): Manifest['fonts'] {
+  if (manifest.fonts === undefined) {
+    return undefined;
+  }
+  const taken = new Map<string, string>();
+  const fonts = manifest.fonts.map((font, index) => {
+    const source = path.resolve(moduleDir, font.file);
+    if (!isInside(moduleDir, source) || !fs.existsSync(source) || !fs.statSync(source).isFile()) {
+      throw new Error(`manifest.json fonts[${index}] (${font.family} ${String(font.weight)}): the file "${font.file}" does not exist in the module (looked for ${source}). Put the .woff2 there or fix "file".`);
+    }
+    if (!isInside(fs.realpathSync(moduleDir), fs.realpathSync(source))) {
+      throw new Error(`manifest.json fonts[${index}]: the file "${font.file}" resolves through a link outside the module.`);
+    }
+    const name = path.basename(source);
+    const previous = taken.get(name);
+    if (previous !== undefined && previous !== font.file) {
+      throw new Error(`manifest.json fonts[${index}]: "${font.file}" and "${previous}" have the same name "${name}"; they are copied into one folder, so rename one of them.`);
+    }
+    taken.set(name, font.file);
+    const size = fs.statSync(source).size;
+    if (size > FONT_SIZE_WARNING_BYTES) {
+      warnings.push(`font "${font.file}" is ${Math.round(size / 1024)} KB (above ${FONT_SIZE_WARNING_BYTES / 1024} KB): it is loaded by every page that uses it. Subset it, or use a variable font for several weights.`);
+    }
+    fs.mkdirSync(path.join(outDir, FONTS_OUTPUT_DIR), { recursive: true });
+    fs.copyFileSync(source, path.join(outDir, FONTS_OUTPUT_DIR, name));
+    return { ...font, file: `./${FONTS_OUTPUT_DIR}/${name}` };
+  });
+  return fonts;
+}
+
 // Copies the exposed types file (already checked to hold types only) to dist-module/types/index.d.ts and
 // returns the expose block with its path rewritten.
 function emitTypes(moduleDir: string, outDir: string, manifest: SourceManifest): SourceManifest['expose'] {
@@ -314,6 +349,9 @@ export function validatePackagedOutput(outDir: string): void {
   if (manifest.scenarios !== undefined) {
     referenced.push({ field: 'scenarios.entry', value: manifest.scenarios.entry });
   }
+  for (const [index, font] of (manifest.fonts ?? []).entries()) {
+    referenced.push({ field: `fonts[${index}].file`, value: font.file });
+  }
 
   const realOut = fs.realpathSync(outDir);
   for (const { field, value } of referenced) {
@@ -358,6 +396,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
   const hasScenarios = await buildScenarios(moduleDir, outDir);
   const extensionPoints = emitViews(moduleDir, outDir, manifest, warnings);
   const expose = emitTypes(moduleDir, outDir, manifest);
+  const fonts = emitFonts(moduleDir, outDir, manifest, warnings);
 
   const output = {
     id: manifest.id,
@@ -368,6 +407,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     // `package` stops on any finding of those rules (check above), so the count written is the one that passed: 0.
     checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0 },
     ...(manifest.csrf === undefined ? {} : { csrf: manifest.csrf }),
+    ...(fonts === undefined ? {} : { fonts }),
     ...(manifest.requires === undefined ? {} : { requires: manifest.requires }),
     ...(manifest.optionalRequires === undefined ? {} : { optionalRequires: manifest.optionalRequires }),
     ...(expose === undefined ? {} : { expose }),

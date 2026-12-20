@@ -20,6 +20,7 @@ import { ShellNotifier } from './ShellNotifier.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
+import { useModuleFonts } from './moduleFonts.js';
 import { AppLayout } from './layout/AppLayout.js';
 import { navModulesFor } from './layout/navModel.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
@@ -67,6 +68,7 @@ export default function App(): React.ReactElement {
   const refusedUpdates = failedModules.filter((f) => f.stillRunning !== undefined);
   const downModules = failedModules.filter((f) => f.stillRunning === undefined);
   const libStatuses = useModuleLibs(modules);
+  useModuleFonts(modules);
   // The question of an action's `confirm` is asked in a dialog of dsl-ui (it follows the theme), not by the browser's native confirm.
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const libErrors = Object.entries(libStatuses).flatMap(([id, status]) => (status.state === 'error' ? [{ id, message: status.message }] : []));

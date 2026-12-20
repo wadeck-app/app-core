@@ -421,7 +421,7 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
     issues.push({
       file: 'manifest.json',
       problem: result.reason,
-      fix: 'The source manifest holds only id, extensionPoints, dslLib.shared, requires, optionalRequires, expose and lifecycle. `package` writes version, backendEntryPath and dslLib.entry/css into dist-module/manifest.json.',
+      fix: 'The source manifest holds only id, extensionPoints, dslLib.shared, fonts, requires, optionalRequires, expose and lifecycle. `package` writes version, backendEntryPath and dslLib.entry/css into dist-module/manifest.json.',
     });
     return undefined;
   }

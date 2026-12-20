@@ -16,7 +16,7 @@ import {
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
 import { resolveHookTimeoutMs, runWithTimeout } from './hookTimeout.js';
 import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest.js';
-import { checkSharedRanges, resolveDslLib, resolveScenarios, SharedVersionError, type DslLibUrls, type SharedVersions } from './dslLib.js';
+import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from './dslLib.js';
 import { resolveView, resolveRawYaml } from './viewResolver.js';
 import type { RegistryEntry } from './registry.js';
 import { ModuleRouteRegistry } from './moduleRoutes.js';
@@ -86,6 +86,8 @@ export interface LoadedModule {
   dslLib?: DslLibUrls;
   // Cache-busted URL of the module's scenarios (mock backends for its pages), served like the dsl-lib files; absent when it has none.
   scenariosUrl?: string;
+  // The fonts the module ships (manifest.fonts) with the URLs the shell loads them from; absent when it ships none.
+  fonts?: FontUrl[];
   // <configDir>/data/<id>/, the module's own persistent data (never deleted by app-core).
   dataDir: string;
   // What migrate receives; its teardown gets the same fields plus the reason and `instance`.
@@ -402,6 +404,7 @@ export class ModuleManager {
     // done before the running instance is replaced: a bad update must not take down a working module.
     const dslLib = this.checkDslLib(entry.id, manifest, manifestDir);
     const scenariosUrl = resolveScenarios(entry.id, manifest, manifestDir);
+    const fonts = resolveFonts(entry.id, manifest, manifestDir);
     const resolvedViews = manifest.extensionPoints.map((ep) => ({
       kind: ep.kind,
       slot: ep.slot,
@@ -509,6 +512,7 @@ export class ModuleManager {
         resolvedViews,
         dslLib,
         ...(scenariosUrl === undefined ? {} : { scenariosUrl }),
+        ...(fonts === undefined ? {} : { fonts }),
         dataDir,
         hookContext,
         instance,

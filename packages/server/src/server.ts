@@ -190,7 +190,7 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   server.get('/api/modules/:id/_lib/*', async (req, reply) => {
     const params = req.params as Record<string, string>;
     const mod = manager.get(params['id'] ?? '');
-    const file = mod?.dslLib === undefined && mod?.scenariosUrl === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
+    const file = mod?.dslLib === undefined && mod?.scenariosUrl === undefined && mod?.fonts === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
     if (file === undefined) {
       return reply.code(404).send({ error: 'not-found' });
     }
