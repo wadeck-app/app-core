@@ -115,27 +115,33 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
       const want = desired.get(id);
       const have = loaded.current.get(id);
       const attempted = attempts.current.get(id);
-      if (want === undefined || (have !== undefined && (have.entryUrl !== want.entryUrl || have.cssUrl !== want.cssUrl))) {
+      if (want === undefined) {
         drop(id);
+      } else if (have !== undefined && (have.entryUrl !== want.entryUrl || have.cssUrl !== want.cssUrl)) {
+        // A new URL (hot reload): the components and the stylesheet in place stay until the new bundle is imported, so a page that renders
+        // meanwhile finds its components instead of "component not found". The failed attempts of the old URL are forgotten.
+        failures.current.delete(id);
+        clearTimeout(timers.current.get(id));
+        timers.current.delete(id);
       } else if (have === undefined && attempted !== undefined && attempted !== want.entryUrl) {
         drop(id);
       }
     }
 
     for (const [id, want] of desired) {
-      if (loaded.current.has(id) || attempts.current.get(id) === want.entryUrl) {
+      if (loaded.current.get(id)?.entryUrl === want.entryUrl || attempts.current.get(id) === want.entryUrl) {
         continue;
       }
       attempts.current.set(id, want.entryUrl);
       // A retry keeps showing the failure (and the time of the next try) instead of flashing back to loading.
-      if (!failures.current.has(id)) {
+      if (!failures.current.has(id) && !loaded.current.has(id)) {
         setStatus(id, { state: 'loading' });
       }
       void importer(retryUrl(want.entryUrl, failures.current.get(id) ?? 0))
         .then((mod) => {
           // A module dropped and re-registered with the same URL while this import was in flight has a
           // second import pending: only the first to finish may register and inject the stylesheet.
-          if (attempts.current.get(id) !== want.entryUrl || loaded.current.has(id)) {
+          if (attempts.current.get(id) !== want.entryUrl || loaded.current.get(id)?.entryUrl === want.entryUrl) {
             return;
           }
           if (!isEntryList(mod.default)) {
@@ -143,6 +149,7 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
           }
           checkEntryNames(mod.default);
           registerModuleEntries(id, mod.default);
+          loaded.current.get(id)?.link?.remove();
           const link = want.cssUrl === undefined ? undefined : injectCss(id, want.cssUrl);
           loaded.current.set(id, { entryUrl: want.entryUrl, cssUrl: want.cssUrl, link });
           failures.current.delete(id);
@@ -166,7 +173,7 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
             setTimeout(() => {
               timers.current.delete(id);
               // Only if this is still the attempt that failed (the module may have a new URL or be gone by now).
-              if (attempts.current.get(id) === want.entryUrl && !loaded.current.has(id)) {
+              if (attempts.current.get(id) === want.entryUrl && loaded.current.get(id)?.entryUrl !== want.entryUrl) {
                 attempts.current.delete(id);
                 setRetryTick((tick) => tick + 1);
               }

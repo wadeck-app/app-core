@@ -102,6 +102,31 @@ describe('useModuleLibs', () => {
     expect(links[0]?.getAttribute('href')).toBe('/lib/a.css?v=2');
   });
 
+  // Hot reload: the old components stay registered, and the status stays "ready", until the new bundle is imported: a page that renders in
+  // between finds its components instead of "component not found".
+  it('keeps the old components and the ready status while the bundle of the new URL is being imported', async () => {
+    let release: (value: { default: unknown }) => void = () => undefined;
+    const importer = vi.fn<LibImporter>((url) => (url.includes('v=2') ? new Promise((resolve) => (release = resolve)) : Promise.resolve({ default: [hello('v1')] })));
+    const { result, rerender } = renderHook(({ list }) => useModuleLibs(list, importer), {
+      initialProps: { list: [moduleWithLib('orchestrator', '/lib/a.mjs?v=1', '/lib/a.css?v=1')] },
+    });
+    await waitFor(() => expect(result.current['orchestrator']?.state).toBe('ready'));
+    const first = result.current['orchestrator'];
+
+    rerender({ list: [moduleWithLib('orchestrator', '/lib/a.mjs?v=2', '/lib/a.css?v=2')] });
+    await waitFor(() => expect(importer).toHaveBeenCalledTimes(2));
+    expect(appRegistry['orchestrator:Hello']).toBeDefined();
+    expect(result.current['orchestrator']).toEqual(first);
+    expect(document.head.querySelector('link[data-module-lib="orchestrator"]')?.getAttribute('href')).toBe('/lib/a.css?v=1');
+
+    await act(async () => release({ default: [hello('v2')] }));
+    await waitFor(() => expect(result.current['orchestrator']).not.toEqual(first));
+    expect(result.current['orchestrator']?.state).toBe('ready');
+    const links = document.head.querySelectorAll('link[data-module-lib="orchestrator"]');
+    expect(links).toHaveLength(1);
+    expect(links[0]?.getAttribute('href')).toBe('/lib/a.css?v=2');
+  });
+
   it('drops entries, stylesheet and status when the module disappears', async () => {
     const importer = vi.fn<LibImporter>(async () => ({ default: [hello('v1')] }));
     const { result, rerender } = renderHook(({ list }) => useModuleLibs(list, importer), {
