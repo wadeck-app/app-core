@@ -4,9 +4,15 @@ import { allEntries } from './generated/entries.js';
 // Real dsl-ui component catalogue, auto-generated at build time by
 // @wadeck-app/dsl-renderer's entriesGenerator (see vite.config.ts). Modules add
 // their own components at runtime (dsl-lib) under a `<moduleId>:` prefix.
-export const appRegistry = createRegistry(allEntries);
+// A hot update of the dev server evaluates this file again: a registry created anew would be empty while the module libs, whose status lives in React
+// state, still say "ready" (every page then says "has no component"). The registry and its key map are kept on globalThis; only the built-in
+// entries are refreshed.
+const holder = globalThis as unknown as { __appCoreRegistry?: { registry: ReturnType<typeof createRegistry>; keys: Map<string, string[]> } };
+holder.__appCoreRegistry ??= { registry: {}, keys: new Map() };
+export const appRegistry = holder.__appCoreRegistry.registry;
+Object.assign(appRegistry, createRegistry(allEntries));
 
-const keysByModule = new Map<string, string[]>();
+const keysByModule = holder.__appCoreRegistry.keys;
 
 export function unregisterModuleEntries(moduleId: string): void {
   for (const key of keysByModule.get(moduleId) ?? []) {
