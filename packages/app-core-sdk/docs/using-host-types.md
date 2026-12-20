@@ -8,7 +8,7 @@
 
 | Input | Used by | Notes |
 |---|---|---|
-| `fetcher: Fetcher` (dsl-renderer's signature) | `createHttpSourceType`, `createActionTypes` | Auth, PIN and CSRF are the fetcher's job. |
+| `fetcher: Fetcher` (type exported by `host-types`: `(url, params?, body?, headers?) => Promise<unknown>`, the parsed answer) | `createHttpSourceType`, `createActionTypes` | Auth, PIN and CSRF are the fetcher's job. |
 | `navigate(path, { replace })` | `createActionTypes(fetcher, { navigate })` | react-router's `useNavigate` fits. Without it a `$type: navigate` action rejects with a message naming this input. |
 
 ## Example

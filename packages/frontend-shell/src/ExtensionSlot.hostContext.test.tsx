@@ -1,7 +1,8 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { GenericPageRunner, type Fetcher } from '@wadeck-app/dsl-renderer';
+import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { appRegistry } from './registry.js';
 

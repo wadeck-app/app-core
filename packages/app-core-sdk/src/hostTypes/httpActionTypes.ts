@@ -1,4 +1,5 @@
-import type { ActionCall, ActionType, ActionTypes, Fetcher, RunHandler } from '@wadeck-app/dsl-renderer';
+import type { ActionCall, ActionType, ActionTypes, RunHandler } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from './fetcher.js';
 import { GET_ACTION, HTTP_ACTION, isAppPath, NAVIGATE_ACTION, splitMethod } from './httpAction.js';
 import { buildHttpUrl } from './httpSource.js';
 

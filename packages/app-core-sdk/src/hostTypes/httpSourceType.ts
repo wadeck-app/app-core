@@ -1,4 +1,5 @@
-import type { Fetcher, SourceEmitter, SourceType } from '@wadeck-app/dsl-renderer';
+import type { SourceEmitter, SourceType } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from './fetcher.js';
 import { HTTP_SOURCE_KEYS, buildHttpUrl, httpSourceTypeOf, parseDurationMs, validateHttpSource } from './httpSource.js';
 
 // Answers kept for `cache`, per fetcher (a scenario's fetcher never reads or fills what the real one stored), keyed by the request url.

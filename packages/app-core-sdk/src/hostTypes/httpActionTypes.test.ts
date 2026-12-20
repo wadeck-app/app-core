@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ActionCall, Fetcher } from '@wadeck-app/dsl-renderer';
+import type { ActionCall } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from './fetcher.js';
 import { createActionTypes } from './httpActionTypes.js';
 
 const run = vi.fn();

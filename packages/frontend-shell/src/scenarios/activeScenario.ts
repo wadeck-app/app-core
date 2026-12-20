@@ -1,4 +1,4 @@
-import type { Fetcher } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 
 // The fetcher of the scenario the page in view runs on, or undefined while it runs on the real backend. Set by ScenarioSession while a scenario
 // is chosen. The views of the page get it through FetcherContext; the components of a module (dsl-lib), which reach the shell through

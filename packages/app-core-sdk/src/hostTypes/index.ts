@@ -7,3 +7,4 @@ export type { HttpActionDescriptor } from './httpAction.js';
 export { createHttpSourceType } from './httpSourceType.js';
 export { createActionTypes } from './httpActionTypes.js';
 export type { ActionHost } from './httpActionTypes.js';
+export type { Fetcher } from './fetcher.js';

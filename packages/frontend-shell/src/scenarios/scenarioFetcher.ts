@@ -1,4 +1,4 @@
-import type { Fetcher } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { matchScenarioRoute, type CompiledRoutes } from '@wadeck-app/app-core-sdk/scenarios';
 
 export interface ScenarioFetcherOptions {

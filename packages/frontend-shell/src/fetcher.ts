@@ -1,4 +1,4 @@
-import type { Fetcher } from '@wadeck-app/dsl-renderer';
+import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { getAccessToken } from './auth/accessToken.js';
 import { choosePin, elevate } from './auth/elevation.js';
 import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalCode, refusalMessage } from './csrf.js';
