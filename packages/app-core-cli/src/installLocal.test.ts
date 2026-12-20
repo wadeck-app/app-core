@@ -271,3 +271,33 @@ describe('install-local', () => {
     expect(fake?.posts).toEqual([]);
   });
 });
+
+describe('install-local: the profile it targets (prod | dev)', () => {
+  it('names its target, the config dir and the port in the output', async () => {
+    const s = await setup();
+    const { code, out } = await run([s.moduleDir, '--version', '1.2.3'], s.env);
+    expect(code).toBe(0);
+    expect(out).toMatch(/target: prod .*app-core-cli-config-/);
+    expect(out).toContain(`port ${fake?.port}`);
+  });
+  it('refuses a profile that is neither prod nor dev, and registers nothing', async () => {
+    const s = await setup();
+    const { code, err } = await run([s.moduleDir, '--profile', 'staging'], s.env);
+    expect(code).toBe(1);
+    expect(err).toMatch(/--profile.*"staging".*prod.*dev/s);
+    expect(fake?.posts).toEqual([]);
+  });
+  it('once dev comes first: dev is the default target and prod refuses a local build, saying where to go', async () => {
+    const s = await setup();
+    let out = '';
+    let err = '';
+    const deps = { env: { ...s.env, APP_CORE_PROFILE: 'prod' }, devFirst: true, stdout: { write: (t: string) => (out += t) }, stderr: { write: (t: string) => (err += t) } };
+    expect(await runInstallLocal([s.moduleDir], deps)).toBe(1);
+    expect(err).toMatch(/prod only gets published builds/);
+    expect(err).toContain('--profile dev');
+    expect(fake?.posts).toEqual([]);
+    err = '';
+    expect(await runInstallLocal([s.moduleDir, '--version', '1.2.3'], { ...deps, env: s.env })).toBe(0);
+    expect(out).toMatch(/target: dev /);
+  });
+});

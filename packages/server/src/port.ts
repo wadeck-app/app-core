@@ -1,5 +1,7 @@
-// Hardcoded default port, overridable via env for testing.
-export const DEFAULT_PORT = 4850;
+import { PROFILE_DEFAULTS, resolveProfile } from './profile.js';
+
+// Hardcoded default port of the prod profile, overridable via env for testing (the dev profile has its own: profile.ts).
+export const DEFAULT_PORT = PROFILE_DEFAULTS.prod.port;
 
 // The port named by APP_CORE_PORT, undefined when the variable is unset or empty. A value that is
 // not a port number throws: it was set on purpose, and quietly using another port is how a test run
@@ -17,5 +19,5 @@ export function parsePortEnv(env: NodeJS.ProcessEnv = process.env): number | und
 }
 
 export function resolvePort(env: NodeJS.ProcessEnv = process.env): number {
-  return parsePortEnv(env) ?? DEFAULT_PORT;
+  return parsePortEnv(env) ?? PROFILE_DEFAULTS[resolveProfile(env)].port;
 }

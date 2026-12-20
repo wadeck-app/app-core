@@ -1,13 +1,18 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { describeRegistration, registerModule, unregisterModule } from '@wadeck-app/app-core-sdk/register';
+import { describeRegistration, registerModule, resolveAppCorePort, unregisterModule } from '@wadeck-app/app-core-sdk/register';
+import { resolveProfile, type Profile } from '@wadeck-app/app-core-server/profile';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { MODULE_ID_PATTERN } from '@wadeck-app/app-core-server/moduleId';
 import { DEFAULT_OUT_DIR, packageModule } from './package.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 
-export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--version <v>] [--revert] [${LINK_USAGE}]...`;
+export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--profile dev|prod] [--version <v>] [--revert] [${LINK_USAGE}]...`;
+
+// The cutover to "dev first" (a work in progress goes to the dev app-core, prod only gets published builds): off until the dev app-core runs and
+// every module owner has been told, then true. One switch, reversible: set it back to false.
+export const DEV_FIRST = false;
 
 // What `install-local` leaves in <config dir>/local-installs/<id>.json: where the id pointed before, so that --revert goes back to it.
 export interface LocalInstallRecord {
@@ -23,12 +28,15 @@ export interface InstallLocalDeps {
   stdout: { write(text: string): unknown };
   stderr: { write(text: string): unknown };
   now?: () => Date;
+  // Overrides DEV_FIRST (tests).
+  devFirst?: boolean;
 }
 
 interface Parsed {
   moduleDir: string;
   version: string | undefined;
   revert: boolean;
+  profile?: string;
   links?: Links;
 }
 
@@ -36,6 +44,7 @@ function parseArgs(args: string[]): Parsed {
   let moduleDir: string | undefined;
   let version: string | undefined;
   let revert = false;
+  let profile: string | undefined;
   let links: Links | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] as string;
@@ -45,6 +54,11 @@ function parseArgs(args: string[]): Parsed {
       version = args[++i];
       if (version === undefined || version.startsWith('--') || version.trim() === '') {
         throw new Error('--version needs a value, e.g. "app-core-cli install-local ./my-module --version 1.2.3".');
+      }
+    } else if (arg === '--profile') {
+      profile = args[++i];
+      if (profile === undefined || profile.startsWith('--')) {
+        throw new Error('--profile needs a value: "dev" or "prod", e.g. "app-core-cli install-local ./my-module --profile dev".');
       }
     } else if (arg === '--link') {
       const [name, folder] = parseLinkValue(args[++i]);
@@ -63,7 +77,7 @@ function parseArgs(args: string[]): Parsed {
   if (revert && (version !== undefined || links !== undefined)) {
     throw new Error('--revert goes back to the previous registration and builds nothing: do not combine it with --version or --link. Run the install and the revert as two commands.');
   }
-  return { moduleDir, version, revert, ...(links === undefined ? {} : { links }) };
+  return { moduleDir, version, revert, ...(profile === undefined ? {} : { profile }), ...(links === undefined ? {} : { links }) };
 }
 
 // The id of the module comes from its source manifest, as `package` takes it.
@@ -148,8 +162,22 @@ export async function runInstallLocal(args: string[], deps: InstallLocalDeps): P
     const parsed = parseArgs(args);
     const moduleDir = path.resolve(parsed.moduleDir);
     const id = readModuleId(moduleDir);
-    const configDir = resolveConfigDir(env);
-    return parsed.revert ? await revert(id, configDir, env, deps, fail) : await install(parsed, moduleDir, id, configDir, env, deps, fail);
+    const devFirst = deps.devFirst ?? DEV_FIRST;
+    // --profile, else APP_CORE_PROFILE, else the default (prod until the cutover, then dev). resolveProfile refuses a typo.
+    const wanted = parsed.profile ?? (env['APP_CORE_PROFILE'] === undefined || env['APP_CORE_PROFILE'] === '' ? (devFirst ? 'dev' : 'prod') : env['APP_CORE_PROFILE']);
+    let profile: Profile;
+    try {
+      profile = resolveProfile({ APP_CORE_PROFILE: wanted });
+    } catch {
+      return fail(`--profile / APP_CORE_PROFILE "${wanted}" is not valid: use "prod" or "dev".`);
+    }
+    if (profile === 'prod' && devFirst && !parsed.revert) {
+      return fail('prod only gets published builds (once the CI of the module is green), never a local one. Install this one on the dev app-core: add --profile dev (or set APP_CORE_PROFILE=dev), and start it with APP_CORE_PROFILE=dev npm run dev:all in the app-core repo.');
+    }
+    const profiled = { ...env, APP_CORE_PROFILE: profile };
+    const configDir = resolveConfigDir(profiled);
+    stdout.write(`target: ${profile} (config ${configDir}, port ${resolveAppCorePort(profiled)})\n`);
+    return parsed.revert ? await revert(id, configDir, profiled, deps, fail) : await install(parsed, moduleDir, id, configDir, profiled, deps, fail);
   } catch (err) {
     return fail(getErrorMessage(err));
   }

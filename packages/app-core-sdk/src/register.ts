@@ -7,7 +7,7 @@ import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 import { CLI_TOKEN_HEADER, readCliToken } from '@wadeck-app/app-core-server/cliToken';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { MODULE_ID_PATTERN, MODULE_ID_RULE } from '@wadeck-app/app-core-server/moduleId';
-import { DEFAULT_PORT, parsePortEnv } from '@wadeck-app/app-core-server/port';
+import { parsePortEnv, resolvePort } from '@wadeck-app/app-core-server/port';
 import { readServerPort } from '@wadeck-app/app-core-server/portFile';
 
 const DEFAULT_TIMEOUT_MS = 3000;
@@ -83,11 +83,11 @@ export interface UnregisterModuleOptions {
 
 /**
  * The port app-core listens on: APP_CORE_PORT, else the one app-core wrote for itself (the port it
- * really bound, which differs from the default when that one was taken), else 4850.
+ * really bound, which differs from the default when that one was taken), else the default of the profile (4850 prod, 4860 dev: APP_CORE_PROFILE).
  * A malformed APP_CORE_PORT throws instead of falling through to another source.
  */
 export function resolveAppCorePort(env: NodeJS.ProcessEnv = process.env): number {
-  return parsePortEnv(env) ?? readServerPort(resolveConfigDir(env)) ?? DEFAULT_PORT;
+  return parsePortEnv(env) ?? readServerPort(resolveConfigDir(env)) ?? resolvePort(env);
 }
 
 function assertValidId(id: string): void {

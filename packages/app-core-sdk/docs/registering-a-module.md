@@ -71,3 +71,17 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 ## Before updating a module
 
 `app-core-cli check` and `package` ask the app-core running on this machine (`GET /build-info.json`) which versions of react, react-dom, react-router-dom, dsl-ui and dsl-renderer its shell provides, and print a `warning:` for each `dslLib.shared` range of the module that the shell does not satisfy. The exit code does not change: the module may be meant for another machine. A `refused` outcome with `code: 'shared-version-mismatch'` is the same problem found at registration. An updater should treat any `refused` as a failed update (the old version still runs) and report `describeRegistration(outcome, id)`, not swallow it.
+
+## Dev and prod: two app-cores that share nothing
+
+| | prod (default) | dev |
+|---|---|---|
+| Select | nothing, or `APP_CORE_PROFILE=prod` | `APP_CORE_PROFILE=dev` (or `--profile dev` on `install-local`) |
+| Port | 4850 | 4860 |
+| Config dir (PIN, auth, logs, modules, port file) | `~/.config/app-core` | `~/.config/app-core-dev` |
+| Receives | published builds, once the CI of the module is green | work in progress, hot reload (`install-local`, `app-core-cli dev`) |
+
+- `registerModule`, `unregisterModule` and `resolveAppCorePort` follow `APP_CORE_PROFILE` (an invalid value throws; it never falls back to prod).
+- `APP_CORE_CONFIG_DIR` and `APP_CORE_PORT` still win over the profile.
+- A module is registered on dev while it is worked on; it reaches prod only through its CI, never from a developer's machine.
+- `install-local` prints `target: <profile> (config ..., port ...)` first. Once dev comes first (`DEV_FIRST` in `installLocal.ts`), it targets dev by default and refuses prod.

@@ -28,12 +28,18 @@ function readGlobalNodeModules() {
 }
 const globalNodeModules = readGlobalNodeModules();
 
+// APP_CORE_PROFILE=dev: the dev app-core (its own config dir, PIN, auth, logs and modules; front on 4860), apart from the prod one (profile.ts of the server).
+const PROFILE = process.env.APP_CORE_PROFILE ?? 'prod';
+if (PROFILE !== 'prod' && PROFILE !== 'dev') {
+  fail(`APP_CORE_PROFILE "${PROFILE}" is not valid: use "prod" or "dev" (unset means prod).`);
+}
+
 // The server runs from sources, but the machine has an installed app-core-cli that updates itself: the update indicator follows it.
 const installedCli = installedCliEnv({ globalNodeModules, isReadable: existsSync });
 console.log(installedCli.message);
 
 function watchExcludes() {
-  const modulesDir = join(process.env.APP_CORE_CONFIG_DIR ?? join(homedir(), '.config', 'app-core'), 'modules');
+  const modulesDir = join(process.env.APP_CORE_CONFIG_DIR ?? join(homedir(), '.config', PROFILE === 'dev' ? 'app-core-dev' : 'app-core'), 'modules');
   const registryEntries = [];
   if (existsSync(modulesDir)) {
     for (const file of readdirSync(modulesDir).filter((f) => f.endsWith('.json'))) {
@@ -51,10 +57,10 @@ function watchExcludes() {
 
 // The address of dev:all is a stable front (scripts/front): 4850 is the front, the app server restarted by `tsx watch` listens on an
 // internal port, so a restart of the server is a short wait for the browser and the modules, not an error.
-const FRONT_PORT = 4850;
-const serverPort = Number(process.env.APP_CORE_UPSTREAM_PORT ?? 4851);
+const FRONT_PORT = PROFILE === 'dev' ? 4860 : 4850;
+const serverPort = Number(process.env.APP_CORE_UPSTREAM_PORT ?? FRONT_PORT + 1);
 if (!Number.isInteger(serverPort) || serverPort <= 0 || serverPort > 65535 || serverPort === FRONT_PORT) {
-  fail(`APP_CORE_UPSTREAM_PORT "${process.env.APP_CORE_UPSTREAM_PORT}" is not a usable port: give an integer between 1 and 65535 other than ${FRONT_PORT} (default 4851).`);
+  fail(`APP_CORE_UPSTREAM_PORT "${process.env.APP_CORE_UPSTREAM_PORT}" is not a usable port: give an integer between 1 and 65535 other than ${FRONT_PORT} (default ${FRONT_PORT + 1}).`);
 }
 
 const services = [
@@ -76,6 +82,8 @@ const services = [
     // force: Vite reused a stale pre-bundled dsl-ui after a dependency upgrade and the page broke;
     // re-optimizing on every start trades a few seconds for never serving outdated dependencies.
     args: ['--strictPort', '--force'],
+    // The proxy of the API goes to the front of this profile (4850 prod, 4860 dev) unless APP_CORE_API says otherwise.
+    env: { APP_CORE_API: process.env.APP_CORE_API ?? `http://127.0.0.1:${FRONT_PORT}` },
   },
 ];
 
