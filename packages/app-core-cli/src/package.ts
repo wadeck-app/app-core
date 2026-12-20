@@ -27,6 +27,9 @@ export interface PackageOptions {
   shellCss?: string;
   // The clock of the ratchet (server/src/ratchet.ts), for tests.
   today?: Date;
+  // A lib for the dev app-core (install-local): built with NODE_ENV=development so the generated known keys of its entries are kept (production strips
+  // them to [] and the shell then cannot check the keys of a view). Never for a published build.
+  development?: boolean;
 }
 
 export interface PackageResult {
@@ -160,7 +163,7 @@ async function buildHooks(moduleDir: string, outDir: string, manifest: SourceMan
 }
 
 // The dsl-lib and the scenarios are browser code built the same way.
-async function buildBrowserEntry(moduleDir: string, outDir: string, what: string, entry: string, output: string): Promise<void> {
+async function buildBrowserEntry(moduleDir: string, outDir: string, what: string, entry: string, output: string, nodeEnv: 'production' | 'development' = 'production'): Promise<void> {
   try {
     await build({
       absWorkingDir: moduleDir,
@@ -173,7 +176,7 @@ async function buildBrowserEntry(moduleDir: string, outDir: string, what: string
       treeShaking: true,
       minify: true,
       jsx: 'automatic',
-      define: { 'process.env.NODE_ENV': '"production"' },
+      define: { 'process.env.NODE_ENV': JSON.stringify(nodeEnv) },
       plugins: [appCoreShared],
       logLevel: 'silent',
     });
@@ -191,8 +194,8 @@ async function buildScenarios(moduleDir: string, outDir: string): Promise<boolea
   return true;
 }
 
-async function buildDslLib(moduleDir: string, outDir: string, shellCss: string | undefined): Promise<{ css: boolean; sheet?: { removed: number; kept: number } }> {
-  await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT);
+async function buildDslLib(moduleDir: string, outDir: string, shellCss: string | undefined, nodeEnv: 'production' | 'development'): Promise<{ css: boolean; sheet?: { removed: number; kept: number } }> {
+  await buildBrowserEntry(moduleDir, outDir, 'the dsl-lib', DSL_COMPONENTS_ENTRY, DSL_LIB_ENTRY_OUTPUT, nodeEnv);
   // The known keys of the components, next to their entries: what `check` of a module that uses them reads. A lib that did not commit the
   // file simply has none here (`check` of this module already warned).
   const own = await generateOwnKeys(moduleDir);
@@ -394,7 +397,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
 
   await buildBackendFile(moduleDir, outDir, 'the backend', BACKEND_ENTRY, BACKEND_OUTPUT);
   const lifecycle = await buildHooks(moduleDir, outDir, manifest);
-  const lib = manifest.dslLib === undefined ? undefined : await buildDslLib(moduleDir, outDir, options.shellCss);
+  const lib = manifest.dslLib === undefined ? undefined : await buildDslLib(moduleDir, outDir, options.shellCss, options.development === true ? 'development' : 'production');
   const hasScenarios = await buildScenarios(moduleDir, outDir);
   const extensionPoints = emitViews(moduleDir, outDir, manifest, warnings);
   const expose = emitTypes(moduleDir, outDir, manifest);

@@ -200,7 +200,7 @@ async function install(
   const version = parsed.version ?? (fromEnv !== undefined && fromEnv !== '' ? fromEnv : localVersion((now ?? (() => new Date()))()));
   let packaged;
   try {
-    packaged = await packageModule({ moduleDir, outDir: path.join(moduleDir, DEFAULT_OUT_DIR), version, links: parsed.links });
+    packaged = await packageModule({ moduleDir, outDir: path.join(moduleDir, DEFAULT_OUT_DIR), version, links: parsed.links, development: env['APP_CORE_PROFILE'] === 'dev' });
   } catch (err) {
     return fail(`packaging failed, nothing was registered:\n${getErrorMessage(err)}`);
   }
