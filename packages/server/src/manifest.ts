@@ -425,7 +425,7 @@ export const ManifestSchema = z.object({
   expose: ExposeSchema.optional(),
   lifecycle: LifecycleSchema.optional(),
   // Written by `app-core-cli package`: the CLI that checked the module and the findings of the layer rules left (checkerGate.ts). Judged at register time.
-  checked: z.object({ cli: z.string().min(1), layerFindings: z.number().int().nonnegative() }).optional(),
+  checked: z.object({ cli: z.string().min(1), layerFindings: z.number().int().nonnegative(), ratcheted: z.record(z.string(), z.number().int().nonnegative()).optional() }).optional(),
   showInNav: ShowInNavSchema,
   title: TitleSchema,
 }).superRefine(checkOptionalRequires).superRefine(checkTabGroups);

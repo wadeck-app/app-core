@@ -92,14 +92,15 @@ function withReceivedPath(err: ManifestFileError, received: string, resolved: st
 
 // Before anything is loaded: a manifest that was not checked by a recent app-core-cli is refused, the registry and the running module untouched.
 // A manifest that cannot be read is left to the loader, whose message names the path and the fix.
-function refuseUnchecked(id: string, manifestPath: string, received: string, minChecker: string): void {
+function refuseUnchecked(id: string, manifestPath: string, received: string, minChecker: string, manager: ModuleManager): void {
   let manifest: unknown;
   try {
     manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   } catch {
     return;
   }
-  const problem = checkerProblem(manifest, minChecker);
+  // The count of the ratcheted rule in the build being replaced: the baseline only goes down (ratchet.ts).
+  const problem = checkerProblem(manifest, minChecker, { previousRatcheted: manager.get(id)?.manifest.checked?.ratcheted });
   if (problem !== undefined) {
     throw new InvalidRequestError(`module "${id}": cannot register ${received === manifestPath ? manifestPath : `${manifestPath} (sent as ${received})`}: ${problem}`, []);
   }
@@ -116,7 +117,7 @@ async function handleRegisterOrUpdate(
   const payload = parseRegistrationPayload(body);
   const manifestPath = path.resolve(payload.source.path);
   if (minChecker !== undefined) {
-    refuseUnchecked(payload.id, manifestPath, payload.source.path, minChecker);
+    refuseUnchecked(payload.id, manifestPath, payload.source.path, minChecker, manager);
   }
   const entry: RegistryEntry = { id: payload.id, source: { type: 'file', path: manifestPath } };
 

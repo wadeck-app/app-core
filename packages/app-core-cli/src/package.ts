@@ -25,6 +25,8 @@ export interface PackageOptions {
   cliVersion?: string;
   // The stylesheet of the shell the module will run in; the one bundled with this CLI when absent (tests give one).
   shellCss?: string;
+  // The clock of the ratchet (server/src/ratchet.ts), for tests.
+  today?: Date;
 }
 
 export interface PackageResult {
@@ -375,7 +377,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
   const outDir = path.resolve(options.outDir);
   assertSafeOutDir(moduleDir, outDir);
 
-  const { issues, warnings: checkWarnings, manifest } = await checkModule(moduleDir, { links: options.links });
+  const { issues, warnings: checkWarnings, manifest, ratcheted } = await checkModule(moduleDir, { links: options.links, ...(options.today === undefined ? {} : { today: options.today }) });
   if (issues.length > 0 || manifest === undefined) {
     throw new Error(formatCheckIssues(moduleDir, issues));
   }
@@ -404,8 +406,8 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     backendEntryPath: `./${BACKEND_OUTPUT}`,
     ...(lifecycle === undefined ? {} : { lifecycle }),
     // Who checked this module: the shell refuses a bundle checked by a CLI older than the one that locked the layer rules (server/src/checkerGate.ts).
-    // `package` stops on any finding of those rules (check above), so the count written is the one that passed: 0.
-    checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0 },
+    // `package` stops on any finding of those rules (check above): layerFindings is 0 because the ratcheted rule is counted apart (`ratcheted`, only for a module and a date the table of ratchet.ts allows).
+    checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0, ...(ratcheted === undefined ? {} : { ratcheted }) },
     ...(manifest.csrf === undefined ? {} : { csrf: manifest.csrf }),
     ...(fonts === undefined ? {} : { fonts }),
     ...(manifest.requires === undefined ? {} : { requires: manifest.requires }),

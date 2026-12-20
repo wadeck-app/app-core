@@ -18,6 +18,7 @@ import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckC
 import { loadOwnKeys } from './libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providerKeys.js';
 import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './ownKeys.js';
+import { applyRatchet } from './ratchetCheck.js';
 import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
 
 export { OUTPUT_DIR };
@@ -27,6 +28,8 @@ export interface CheckOptions {
   links?: Links;
   // What the views are compiled against; absent: read from the bundled shell (viewDiagnostics.ts), which fails when it cannot be found.
   viewCheck?: ViewCheckContext;
+  // The clock of the ratchet (server/src/ratchet.ts), for tests.
+  today?: Date;
 }
 
 export interface CheckIssue {
@@ -42,6 +45,8 @@ export interface CheckResult {
   warnings: string[];
   // Present when manifest.json parsed as a valid source manifest.
   manifest?: SourceManifest;
+  // Findings of the ratcheted rule let through (count at or under the baseline of the module): `package` writes them in `checked.ratcheted`.
+  ratcheted?: Record<string, number>;
 }
 
 // `dsl-forks`: the hand-written components that draw (each file carries an @fork block); business components import them, a fork never imports a business component.
@@ -705,9 +710,18 @@ function checkContributions(moduleDir: string, manifest: SourceManifest, links: 
 // problem instead of stopping at the first, so one run shows the whole to-do list.
 // The dsl-renderer rules about the components of the module, as its .violations/config.ts sets them: error fails the module, anything else is
 // a line of the warnings (rule, severity, files with their counts) and never stops it.
-async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Promise<string[]> {
+// The one softening: findings of the ratcheted rule of a module with a baseline, while their count is at or under it (ratchetCheck.ts).
+async function checkComponentRules(moduleDir: string, issues: CheckIssue[], moduleId: string | undefined, today: Date): Promise<{ warnings: string[]; ratcheted?: Record<string, number> }> {
   const result = await moduleViolations(moduleDir);
-  const errors = result.violations.filter((found) => found.severity === 'error');
+  const ratchet = applyRatchet(
+    result.violations.filter((found) => found.severity === 'error'),
+    moduleId,
+    today,
+  );
+  const errors = ratchet.blocking;
+  for (const line of ratchet.overBaseline) {
+    issues.push({ file: 'src/dsl-components', problem: `ratchet: ${line}`, fix: 'The module may keep its findings of that rule only up to the baseline, and it only goes down: replace native controls with dsl-ui components (or forks with a @fork block), fix the new ones first. The findings are listed below.' });
+  }
   // Rules that could not run are a failure, never a warning: a module cannot ship without them by lacking the renderer that carries them.
   for (const line of result.notRun) {
     issues.push({ file: 'package.json', problem: line, fix: 'Install a recent @wadeck-app/dsl-renderer in the module (npm install @wadeck-app/dsl-renderer@latest) so check can run the component rules, then run check again.' });
@@ -729,7 +743,7 @@ async function checkComponentRules(moduleDir: string, issues: CheckIssue[]): Pro
     });
   }
   const others = result.violations.filter((found) => found.severity !== 'error');
-  return [...result.problems, ...summariseViolations(others).map((line) => `violations: ${line}`)];
+  return { warnings: [...result.problems, ...ratchet.warnings, ...summariseViolations(others).map((line) => `violations: ${line}`)], ...(ratchet.ratcheted === undefined ? {} : { ratcheted: ratchet.ratcheted }) };
 }
 
 export async function checkModule(moduleDirArg: string, options: CheckOptions = {}): Promise<CheckResult> {
@@ -767,14 +781,15 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
     manifestWarnings.push(unusedSheet);
   }
   checkPublishing(moduleDir, issues);
-  manifestWarnings.push(...(await checkComponentRules(moduleDir, issues)));
+  const componentRules = await checkComponentRules(moduleDir, issues, manifest?.id, options.today ?? new Date());
+  manifestWarnings.push(...componentRules.warnings);
   let warnings: string[] = manifestWarnings;
   if (manifest !== undefined) {
     checkLifecycle(moduleDir, manifest, scanned, issues);
     await checkExposedTypes(moduleDir, manifest, issues);
     warnings = [...manifestWarnings, ...checkContributions(moduleDir, manifest, options.links ?? {}, issues)];
   }
-  return { issues, warnings, manifest };
+  return { issues, warnings, manifest, ...(componentRules.ratcheted === undefined ? {} : { ratcheted: componentRules.ratcheted }) };
 }
 
 export function formatCheckIssues(moduleDir: string, issues: CheckIssue[]): string {
