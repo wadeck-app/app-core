@@ -5,6 +5,8 @@ import { findUnknownKeys, type DslKeysManifest } from '@wadeck-app/dsl-renderer/
 import { findUnknownIcons } from '@wadeck-app/dsl-renderer/build/unknownIcons';
 import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' };
 import type { IconCheck } from './iconNames.js';
+import { OUTPUT_DIR } from './outputDir.js';
+import { typesByModule, type DependencyKeys } from './providerKeys.js';
 // The same descriptor the shell runs (one source, like cssTiers.mjs in package.ts).
 import { HTTP_SOURCE_KEYS, httpSourceTypeOf, validateHttpSource } from '../../frontend-shell/httpSource.mjs';
 import { GET_ACTION, HTTP_ACTION } from '../../frontend-shell/httpAction.mjs';
@@ -81,10 +83,45 @@ function writesIcon(value: unknown, manifest: DslKeysManifest): boolean {
 }
 
 // Findings of the DSL compiler for one parsed view that stop a module from shipping: every error, and the two warnings that mean a context
-// is missing or was not checked (`missing-host-context`, `host-contexts-unchecked`). Types of other modules ("<module>:<Name>") are not judged.
-// `notes` receives what check cannot judge for this view (the icon names could not be read): warnings, not problems.
-export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, own?: OwnComponents, notes?: string[]): ViewProblem[] {
-  const manifest = own?.keys === undefined ? MANIFEST : { ...MANIFEST, ...own.keys };
+// is missing or was not checked (`missing-host-context`, `host-contexts-unchecked`). Types of other modules ("<module>:<Name>") are judged with the
+// keys their provider packaged (`deps`); the ones that cannot be are reported (never skipped silently): an error for an undeclared module or a `requires`
+// one, a note for an `optionalRequires` one. Without `deps` they are left alone.
+// `notes` receives what check cannot judge for this view (the icon names could not be read, types left unchecked): warnings, not problems.
+export function viewProblems(doc: Record<string, unknown>, context: ViewCheckContext, own?: OwnComponents, notes?: string[], deps?: DependencyKeys): ViewProblem[] {
+  const providerKeys: Record<string, DslKeysManifest> = {};
+  const unchecked: ViewProblem[] = [];
+  // The providers whose keys were loaded: their types are judged even when the file holds no component (then any name is a typo).
+  const judged = new Set<string>();
+  if (deps !== undefined) {
+    const where = deps.view === undefined ? 'a view' : deps.view;
+    for (const [id, types] of typesByModule(doc)) {
+      const list = types.join(', ');
+      if (id === deps.ownId) {
+        if (own?.keys === undefined) {
+          notes?.push(`${where}: the types of this module's own components (${list}) are not checked: it has no components with known keys.`);
+        }
+        continue;
+      }
+      const required = deps.requires.includes(id);
+      if (!required && !deps.optionalRequires.includes(id)) {
+        unchecked.push({ problem: `${where}: ${list} come from module "${id}", which this module does not declare`, fix: `Declare "${id}" in "requires" or "optionalRequires" of manifest.json (and fix the type if it is a typo).` });
+        continue;
+      }
+      const loaded = deps.load(id);
+      if (loaded.ok) {
+        Object.assign(providerKeys, loaded.keys);
+        judged.add(id);
+      } else if (required) {
+        unchecked.push({
+          problem: `${where}: ${list} cannot be checked, the known keys of required module "${id}" are not available: ${loaded.why}`,
+          fix: `Build "${id}" (its ${OUTPUT_DIR}/dsl-lib/known-keys.json must exist), install it as a dependency, or point at its folder with --link ${id}=<path>; then run check again.`,
+        });
+      } else {
+        notes?.push(`${where}: ${list} are not checked (optional module "${id}", its known keys are not available: ${loaded.why}). Build it, install it, or pass --link ${id}=<path> to judge them.`);
+      }
+    }
+  }
+  const manifest = own?.keys === undefined ? { ...MANIFEST, ...providerKeys } : { ...MANIFEST, ...providerKeys, ...own.keys };
   const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
     // The source types the shell registers (ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
@@ -93,10 +130,11 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
     actionTypes: { http: HTTP_ACTION, get: GET_ACTION },
     ...(context.hostActionKeys === undefined ? {} : { hostActionKeys: context.hostActionKeys }),
     skipType: (type) => {
-      if (own?.keys !== undefined) {
-        return type.includes(':') && !type.startsWith(`${own.id}:`);
+      if (type.includes(':')) {
+        // Judged: the module's own types with keys, and the ones of a provider whose keys were loaded; the rest is reported above.
+        return own?.keys !== undefined && type.startsWith(`${own.id}:`) ? false : !judged.has(type.slice(0, type.indexOf(':')));
       }
-      return type.includes(':') || (own !== undefined && MANIFEST[type] === undefined);
+      return own?.keys === undefined && own !== undefined && MANIFEST[type] === undefined;
     },
   });
   const icons = context.icons;
@@ -104,7 +142,8 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
     notes?.push(icons);
   }
   const iconDiagnostics = icons === undefined || typeof icons === 'string' ? [] : findUnknownIcons(doc, manifest, { iconNames: icons.iconNames, ...(icons.closest === undefined ? {} : { closest: icons.closest }) });
-  return [...diagnostics, ...iconDiagnostics]
+  return [...unchecked, ...[...diagnostics, ...iconDiagnostics]
     .filter((d) => d.severity === 'error' || BLOCKING_WARNINGS.has(d.code))
-    .map((d) => ({ problem: `[${d.code}] ${d.type} at ${d.nodePath}: ${d.message}`, fix: `Fix the node ${d.nodePath} (${d.type}) as the message says.` }));
+    .map((d) => ({ problem: `[${d.code}] ${d.type} at ${d.nodePath}: ${d.message}`, fix: `Fix the node ${d.nodePath} (${d.type}) as the message says.` }))];
 }
+

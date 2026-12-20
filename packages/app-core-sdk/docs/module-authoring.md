@@ -71,7 +71,7 @@ Rules, all enforced by `app-core-cli check`:
 
 `check` also validates the manifest and that every referenced view exists. Each error names the file and the fix, and all problems are listed in one run.
 
-`check` also compiles every view (the files of `src/dsl-views` and the inline views of the manifest) against the components of the dsl-ui bundled with the CLI and the host contexts its shell provides (`providedContexts` of `build-info.json`). It fails the build, with the node (`$.items[2]`) and the diagnostic code, on: an unknown component type or key (`children:` on a built-in container, a typo), a component that needs one of several props and has none (`missing-prop-group`: a `SearchBar` without `urlParam` nor `value`), and a component that needs a context the shell does not provide (`missing-host-context`: `PageHeader` with `placement: trail` needs `HeaderActionsContext`). Your own components (`<moduleId>:<Name>`) are judged the same way once their lib commits its known keys (see "Known keys of the components" under dsl-lib); without that file `check` warns that their types and keys are not checked. Not checked: the `<moduleId>:<Name>` components of other modules, and the values of props (`invalid-prop-value`, `missing-required-prop`: the CLI has no prop schemas).
+`check` also compiles every view (the files of `src/dsl-views` and the inline views of the manifest) against the components of the dsl-ui bundled with the CLI and the host contexts its shell provides (`providedContexts` of `build-info.json`). It fails the build, with the node (`$.items[2]`) and the diagnostic code, on: an unknown component type or key (`children:` on a built-in container, a typo), a component that needs one of several props and has none (`missing-prop-group`: a `SearchBar` without `urlParam` nor `value`), and a component that needs a context the shell does not provide (`missing-host-context`: `PageHeader` with `placement: trail` needs `HeaderActionsContext`). Your own components (`<moduleId>:<Name>`) are judged the same way once their lib commits its known keys (see "Known keys of the components" under dsl-lib); without that file `check` warns that their types and keys are not checked. The `<moduleId>:<Name>` components of the modules you declare in `requires` / `optionalRequires` are judged too (see "Components of other modules" below). Not checked: the values of props (`invalid-prop-value`, `missing-required-prop`: the CLI has no prop schemas).
 
 `check` also compares the `@wadeck-app/dsl-ui` your module builds with (the first `node_modules` copy found from the module folder upwards) with the one the bundled shell serves (`dslUi` of its `build-info.json`): a newer one is an error. Your components run on the shell's copy of dsl-ui at run time, so a hook or component added after the shell's version makes the page fail ("... is not a function"); the fix is `app-core-cli update` (the shell follows the dsl-ui releases) or installing the shell's dsl-ui version in the module until it does. A dsl-ui linked from its source (a workspace of the dsl repo, placeholder version `0.1.0`) is not compared: `check` says so in a warning and goes on.
 
@@ -830,6 +830,17 @@ Declare it in the source manifest with the ranges you built against; `package` a
 | In a package that `src/dsl-components` imports (a lib like dsl-lib-machine) | `src/generated/known-keys.json` of that package, committed by its generate-entries script |
 
 Errors (never warnings): no `@registryCategory` on any component, `@wadeck-app/dsl-renderer` not installed, or a committed `src/dsl-components/known-keys.json` that differs from the computed keys (delete it). `check` merges both sources and prefixes the names with the module id; `package` writes the result to `dist-module/dsl-lib/known-keys.json`.
+
+#### Components of other modules
+
+`check` judges `$type: <provider>:<Name>` like your own components, from the `dist-module/dsl-lib/known-keys.json` of the provider (found like any provider: dependency in `node_modules`, or `--link <id>=<folder>`). A type that cannot be judged is never skipped silently: one finding per (provider, view) names the types and the reason.
+
+| Case | Result |
+| --- | --- |
+| Provider in `requires`, keys not loadable (provider not found, not built, no `known-keys.json`, invalid JSON) | Error: build it, install it, or `--link` it |
+| Provider in `optionalRequires`, keys not loadable (absent included) | Warning naming the types left unchecked |
+| `<id>:` where `<id>` is neither the module nor declared | Error: declare it in `requires` or `optionalRequires` |
+| `<ownId>:` types while the module has no components with known keys | Warning naming the types |
 
 ### Icon names in the views
 

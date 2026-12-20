@@ -16,6 +16,7 @@ import { checkDslUiImports } from './dslUiImports.js';
 import { unusedStylesheetWarning } from './unusedStylesheet.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { loadOwnKeys } from './libKnownKeys.js';
+import { dependencyLoader, type DependencyKeys } from './providerKeys.js';
 import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './ownKeys.js';
 import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
 
@@ -377,7 +378,7 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
   return scanned;
 }
 
-function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, notes: string[], own?: OwnComponents): void {
+function checkViewFile(moduleDir: string, viewValue: string, index: number, seen: Set<string>, issues: CheckIssue[], viewCheck: ViewCheckContext, notes: string[], own: OwnComponents | undefined, deps: DependencyKeys): void {
   const abs = path.resolve(moduleDir, viewValue);
   const rel = toPosix(path.relative(moduleDir, abs));
   if (seen.has(abs)) {
@@ -406,7 +407,7 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       issues.push({ file: rel, problem: 'a view must be a YAML/JSON object (with a $type), got something else', fix: 'Start the file with `$type: <Component>`.' });
     } else {
-      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own, notes)) {
+      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own, notes, { ...deps, view: rel })) {
         issues.push({ file: rel, ...found });
       }
     }
@@ -415,7 +416,7 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
   }
 }
 
-function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string[], viewCheck: ViewCheckContext, generated: OwnKeysResult | undefined): SourceManifest | undefined {
+function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string[], viewCheck: ViewCheckContext, generated: OwnKeysResult | undefined, links: Links): SourceManifest | undefined {
   const result = validateSourceManifestFile(path.join(moduleDir, 'manifest.json'));
   if (!result.ok) {
     issues.push({
@@ -450,12 +451,18 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
       issues.push({ file: 'src/dsl-components', problem: (err as Error).message, fix: 'Regenerate it with the generate-entries script of the lib (generateKnownKeysManifest of @wadeck-app/dsl-renderer) and commit it.' });
     }
   }
+  const deps: DependencyKeys = {
+    ownId: manifest.id,
+    requires: Object.keys(manifest.requires ?? {}),
+    optionalRequires: Object.keys(manifest.optionalRequires ?? {}),
+    load: dependencyLoader(moduleDir, links),
+  };
   const seen = new Set<string>();
   manifest.extensionPoints.forEach((ep, index) => {
     if (ep.view.type === 'path') {
-      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, warnings, own);
+      checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, warnings, own, deps);
     } else if (typeof ep.view.value === 'object' && ep.view.value !== null && !Array.isArray(ep.view.value)) {
-      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own, warnings)) {
+      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own, warnings, { ...deps, view: `manifest.json extensionPoints[${index}] (inline view)` })) {
         issues.push({ file: 'manifest.json', problem: `extensionPoints[${index}] (inline view): ${found.problem}`, fix: found.fix });
       }
     }
@@ -739,7 +746,7 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   const viewCheck: ViewCheckContext = { ...baseViewCheck, icons: baseViewCheck.icons ?? (await loadIconCheck(moduleDir)) };
   const componentsDir = path.join(moduleDir, 'src', 'dsl-components');
   const generated = fs.existsSync(componentsDir) && listFiles(componentsDir).length > 0 ? await generateOwnKeys(moduleDir) : undefined;
-  const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck, generated);
+  const manifest = checkManifest(moduleDir, issues, manifestWarnings, viewCheck, generated, options.links ?? {});
   // Said once, however many views write an icon.
   manifestWarnings.splice(0, manifestWarnings.length, ...new Set(manifestWarnings));
   // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.

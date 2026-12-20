@@ -53,8 +53,9 @@ describe('check: the views are compiled', () => {
     expect(viewIssues((await check(view)).issues)).toEqual([]);
   });
 
-  it('does not judge components of other modules ("<module>:<Name>"), which its manifest cannot describe', async () => {
-    expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n')).issues)).toEqual([]);
+  // Judged with the keys the provider packaged, reported when it cannot be: see providerKeys.test.ts.
+  it('fails a component of a module it does not declare, instead of skipping it', async () => {
+    expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n')).issues)[0]?.problem).toContain('does not declare');
   });
 
   // The known keys of the components of the module are computed from them (generateKnownKeysManifest of the dsl-renderer installed in the module): no file
@@ -80,8 +81,8 @@ describe('check: the views are compiled', () => {
       expect(issues[0]?.problem).toContain('tiny:Helo');
     });
 
-    it('still leaves the components of other modules alone', async () => {
-      expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n', SHELL, DSL_COMPONENT_FILES)).issues)).toEqual([]);
+    it('still reports the components of undeclared modules', async () => {
+      expect(viewIssues((await check('$type: other:Gauge\nvalue: 3\n', SHELL, DSL_COMPONENT_FILES)).issues)[0]?.problem).toContain('does not declare');
     });
 
     it('accepts a committed known-keys.json equal to the computed one', async () => {

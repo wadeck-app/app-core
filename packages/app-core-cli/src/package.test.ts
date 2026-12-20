@@ -281,7 +281,9 @@ describe('packageModule: output manifest and views', () => {
       outDir: outDir(),
       version: '1.0.0',
     });
-    expect(fine.warnings).toEqual([]);
+    // A type of the module's own that no known keys can judge is said, never skipped silently (the module here has no components with known keys).
+    expect(fine.warnings).toHaveLength(1);
+    expect(fine.warnings[0]).toContain('tiny:Custom');
   });
 
   it('keeps nested view folders and emits a view referenced twice once', async () => {
