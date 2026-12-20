@@ -63,8 +63,9 @@ jobs:
 
       - run: npm run test:violations-rules
 
+  # Runs in parallel with build-and-test on purpose (the user's decision of 2026-12-20): the CLI is out ~100 s after the push, the run
+  # still turns red when the tests fail. Nobody is told about a version before its CI is green.
   publish:
-    needs: build-and-test
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
