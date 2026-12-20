@@ -94,7 +94,7 @@ html:not(.dark)[data-palette-light='paper'] {
   --color-muted-bg: #e9e4da;
   --color-border: #ddd6c8;
   --color-content: #292524;
-  --color-muted: #78716c;
+  --color-muted: #68625e;
   --palette-chrome: #ebe6dc;
 }
 
@@ -104,6 +104,8 @@ html:not(.dark)[data-palette-light='mist'] {
   --color-surface: #f7f9fb;
   --color-bg-secondary: #e9edf2;
   --color-muted-bg: #e0e5ec;
+  /* Muted text on the muted background: 4.5:1 or more (palettes.contrast.test.ts). */
+  --color-muted: #566478;
   --color-border: #d3dae3;
   --palette-chrome: #e2e7ee;
 }
@@ -114,6 +116,8 @@ html:not(.dark)[data-palette-light='sage'] {
   --color-surface: #f8faf7;
   --color-bg-secondary: #e9eee8;
   --color-muted-bg: #e0e7de;
+  /* Muted text on the muted background: 4.5:1 or more (palettes.contrast.test.ts). */
+  --color-muted: #566579;
   --color-border: #d2dbd0;
   --palette-chrome: #e3e9e1;
 }
@@ -124,6 +128,8 @@ html:not(.dark)[data-palette-light='rose'] {
   --color-surface: #faf7f7;
   --color-bg-secondary: #efe9ea;
   --color-muted-bg: #e7dfe1;
+  /* Muted text on the muted background: 4.5:1 or more (palettes.contrast.test.ts). */
+  --color-muted: #546276;
   --color-border: #dacfd2;
   --palette-chrome: #eae1e3;
 }
@@ -134,6 +140,8 @@ html:not(.dark)[data-palette-light='cloud'] {
   --color-surface: #f8f8f9;
   --color-bg-secondary: #ebecee;
   --color-muted-bg: #e2e4e8;
+  /* Muted text on the muted background: 4.5:1 or more (palettes.contrast.test.ts). */
+  --color-muted: #566478;
   --color-border: #d6d8dd;
   --palette-chrome: #e5e7ea;
 }
