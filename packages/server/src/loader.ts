@@ -183,8 +183,30 @@ export class ModuleManager {
   // route can look up any module's registered routes.
   readonly routeRegistry = new ModuleRouteRegistry();
 
+  // Told every time what GET /api/modules lists changes (a module loaded, unloaded, failed or recovered): the shell asks for the list at once
+  // instead of waiting for its next poll (routes/modulesEvents.ts).
+  private readonly changeListeners = new Set<() => void>();
+
   constructor(private readonly options: ModuleManagerOptions) {
     this.hookTimeoutMs = options.hookTimeoutMs ?? resolveHookTimeoutMs();
+  }
+
+  // Returns the function that stops listening. A listener that throws is reported and does not stop the others nor the load.
+  onChange(listener: () => void): () => void {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  private changed(): void {
+    for (const listener of this.changeListeners) {
+      try {
+        listener();
+      } catch (err) {
+        process.stderr.write(`[app-core] a module-list listener failed: ${getErrorMessage(err)}\n`);
+      }
+    }
   }
 
   get(id: string): LoadedModule | undefined {
@@ -240,6 +262,7 @@ export class ModuleManager {
   // Forgets the recorded failure of an id (a rejected registration that left nothing behind).
   clearFailure(id: string): void {
     this.failed.delete(id);
+    this.changed();
   }
 
   // Loads (or reloads) a module. A failed load is recorded (and visible via listFailed) until the same id loads
@@ -276,6 +299,7 @@ export class ModuleManager {
     try {
       const loaded = await this.load(entry, progress);
       this.failed.delete(entry.id);
+      this.changed();
       return loaded;
     } catch (err) {
       const requirement = err instanceof ModuleRequirementError;
@@ -314,6 +338,7 @@ export class ModuleManager {
   // For a module that is known not to load without trying (e.g. a require cycle found at startup).
   recordFailure(entry: RegistryEntry, error: string, cause: FailureCause = 'error'): void {
     this.failed.set(entry.id, { id: entry.id, source: entry.source.path, error, failedAt: new Date().toISOString(), cause });
+    this.changed();
   }
 
   // Where a required module is looked up: among the loaded modules only, which is why the startup loads
@@ -492,6 +517,7 @@ export class ModuleManager {
         held: existing === undefined ? [] : held,
       };
       this.loaded.set(entry.id, loadedModule);
+      this.changed();
       // Said once in the logs when the module loads; the answer of GET /api/modules is the live one. Not while the registry is being
       // loaded at startup: an optional provider that comes later in the registry would be reported as missing (see reportOptionalWarnings).
       if (!this.deferOptionalWarnings) {
@@ -564,6 +590,7 @@ export class ModuleManager {
       mod.moduleContext.dispose();
       mod.release();
       this.loaded.delete(mod.id);
+      this.changed();
     }
   }
 
@@ -778,6 +805,7 @@ export class ModuleManager {
       const wasKnown = this.loaded.has(id) || this.failed.has(id);
       await this.unloadNow(id, 'unregister', { kind: 'unregistered' }, report);
       this.failed.delete(id);
+      this.changed();
       clearModuleState(this.options.configDir, id);
       return wasKnown;
     });

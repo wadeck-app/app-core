@@ -13,6 +13,9 @@ export interface PollingOptions<T> {
   hibernateIntervalMs?: number;
   backoffFactor?: number;
   isDocumentHidden?: () => boolean;
+  // Lets the server say "poll now" (a push): called once on mount with the function that polls at once and resets the backoff; returns what stops
+  // listening. The poll stays as the fallback when the push is lost.
+  subscribe?: (refresh: () => void) => () => void;
 }
 
 export interface PollingState<T> {
@@ -110,10 +113,22 @@ export function usePolling<T>(options: PollingOptions<T>): PollingState<T> {
       }
     };
 
+    const refreshNow = () => {
+      if (disposedRef.current || isDocumentHidden()) {
+        // A hidden tab polls when it comes back (visibilitychange).
+        return;
+      }
+      currentIntervalRef.current = minIntervalMs;
+      clearTimeout(timerRef.current);
+      void tick();
+    };
+
     document.addEventListener('visibilitychange', onVisibilityChange);
+    const unsubscribe = options.subscribe?.(refreshNow);
     void tick();
 
     return () => {
+      unsubscribe?.();
       disposedRef.current = true;
       clearTimeout(timerRef.current);
       document.removeEventListener('visibilitychange', onVisibilityChange);

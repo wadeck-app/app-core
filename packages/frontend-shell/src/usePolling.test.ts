@@ -219,3 +219,40 @@ describe('usePolling (exponential backoff + hibernate on blur)', () => {
     expect(fetchFn).toHaveBeenCalledTimes(2); // immediate re-poll on regaining focus
   });
 });
+
+describe('usePolling: refresh pushed by the server', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('polls at once when the subscription says so, resets the backoff, and stops listening on unmount', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(1);
+    let refresh: () => void = () => undefined;
+    const unsubscribe = vi.fn();
+    const subscribe = vi.fn((cb: () => void) => {
+      refresh = cb;
+      return unsubscribe;
+    });
+    const { unmount } = renderHook(() => usePolling({ fetchFn, isEqual: (a, b) => a === b, isDocumentHidden: () => false, minIntervalMs: 1_000, maxIntervalMs: 60_000, subscribe }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    // Nothing changed: the interval grows (1 s, 2 s, 4 s...), so the next poll is far.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000);
+      await vi.advanceTimersByTimeAsync(2_000);
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+    await act(async () => {
+      refresh();
+      await Promise.resolve();
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});

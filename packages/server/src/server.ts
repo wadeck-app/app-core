@@ -5,6 +5,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { modulesRoutes } from './routes/modules.js';
 import { slotsRoutes } from './routes/slots.js';
+import { modulesEventsRoutes } from './routes/modulesEvents.js';
 import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './requestGuard.js';
 import { jitterMaxFrom, registerRequestJitter } from './requestJitter.js';
 import { ensureCliToken } from './cliToken.js';
@@ -172,6 +173,8 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   await server.register(appUpdateRoutes, { update: resolveUpdateOptions(opts.update ?? {}), configDir, ...(opts.authClock === undefined ? {} : { now: opts.authClock }) });
   await server.register(modulesRoutes, { modulesDir, manager, registerGuard: createRegisterGuard({ configDir, token: cliToken, mode: registerProtection, now: opts.authClock }), ...(typeof opts.minChecker === 'string' ? { minChecker: opts.minChecker } : {}) });
   await server.register(slotsRoutes, { manager });
+  // Says when the list of modules changed (the shell then refetches at once instead of waiting for its next poll).
+  await server.register(modulesEventsRoutes, { manager });
   // What the shell tells about itself (a lib that did not load, a component that failed to render): written to the log of this process.
   await server.register(clientLogRoutes);
   // What the shell cannot know from its build: settings of this server process, read once per page load.
