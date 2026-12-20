@@ -23,6 +23,7 @@ import { AlertStack } from './alerts/AlertStack.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
+import { UnknownComponentHost } from './UnknownComponentHost.js';
 import { useModuleFonts } from './moduleFonts.js';
 import { AppLayout } from './layout/AppLayout.js';
 import { navModulesFor } from './layout/navModel.js';
@@ -114,6 +115,7 @@ export default function App(): React.ReactElement {
           {/* The floating alerts the modules push (@wadeck-app/app-core-sdk/alerts): one corner, one stack, owned by the shell. */}
           <AlertStack />
           <ModuleLibsProvider value={libStatuses}>
+            <UnknownComponentHost listed={modules.map((m) => m.id)}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
               {error ? (
                 <p role="alert" className="px-4 py-3 text-danger">
@@ -178,6 +180,7 @@ export default function App(): React.ReactElement {
                 <Route path="*" element={<p className="p-4 text-muted">Page not found (the module may have been unloaded).</p>} />
               </Routes>
             </AppFrame>
+            </UnknownComponentHost>
           </ModuleLibsProvider>
           </ShellNotifier>
           {confirmDialog}
