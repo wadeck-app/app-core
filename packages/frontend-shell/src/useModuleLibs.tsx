@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { registerModuleEntries, unregisterModuleEntries } from './registry.js';
 import { getErrorMessage } from './errors.js';
@@ -183,7 +183,17 @@ export function useModuleLibs(modules: LoadedModuleSummary[], importer: LibImpor
     }
   }, [modules, importer, retryTick]);
 
-  return statuses;
+  // A module that declares a dsl-lib is loading from the first render, not from the moment the effect above says so: without this the page of a
+  // module is drawn once with no status at all (so, with no components), then replaced by "Loading..." and drawn again when the lib is ready.
+  return useMemo(() => {
+    const merged: ModuleLibStatuses = { ...statuses };
+    for (const m of modules) {
+      if (m.dslLib !== undefined && merged[m.id] === undefined) {
+        merged[m.id] = { state: 'loading' };
+      }
+    }
+    return merged;
+  }, [statuses, modules]);
 }
 
 const ModuleLibsContext = createContext<ModuleLibStatuses>({});
@@ -196,18 +206,32 @@ export const useModuleLibStatuses = (): ModuleLibStatuses => useContext(ModuleLi
 // dsl-lib have no status and render immediately. `quiet` (for widgets in the navbar or overlay, where a
 // paragraph would break the layout) renders nothing while loading or failed: a failure is still shown by
 // the shell's "Components that failed to load" banner.
+// The ids of the modules whose components a view writes (`$type: <id>:<Name>`), found in its YAML text.
+export function modulesUsedBy(rawYaml: string): string[] {
+  const ids = new Set<string>();
+  for (const match of rawYaml.matchAll(/\$type["']?\s*:\s*["']?([A-Za-z0-9][A-Za-z0-9_-]*):/g)) {
+    ids.add(match[1] as string);
+  }
+  return [...ids];
+}
+
 export function ModuleLibGate({
   moduleId,
   quiet = false,
+  uses = [],
   children,
 }: {
   moduleId: string;
   quiet?: boolean;
+  // The other modules whose components the children use (see modulesUsedBy): their libs becoming ready show the children again.
+  uses?: readonly string[];
   children: React.ReactNode;
 }): React.ReactElement {
   const statuses = useContext(ModuleLibsContext);
   const status = statuses[moduleId];
   const shown = useRef(false);
+  // The libs that were not ready when the children were first shown: their components were unknown then, so their becoming ready shows the children again.
+  const waitedFor = useRef<Set<string>>(new Set());
   // The page of this module may use the components of the others (`<module>:<Name>`): the first time, wait for the libs still loading, or the
   // page would say "Unknown component type" for a component that is a moment away. A lib that failed does not hold it back (its error is shown
   // by the banner, and it is imported again).
@@ -215,8 +239,23 @@ export function ModuleLibGate({
   if (!shown.current && others.length > 0 && status?.state !== 'error') {
     return quiet ? <></> : <p className="p-4 text-muted">Loading the components of {others.map(([id]) => `"${id}"`).join(', ')}...</p>;
   }
-  // Every lib that becomes ready (a retry that worked, a new version) shows the page again from scratch: its unknown components are looked up again.
-  const registryGeneration = Math.max(0, ...Object.values(statuses).map((other) => (other.state === 'ready' ? other.generation : 0)));
+  if (!shown.current) {
+    for (const [id, other] of Object.entries(statuses)) {
+      if (id !== moduleId && other.state !== 'ready') {
+        waitedFor.current.add(id);
+      }
+    }
+  }
+  // The lib of the module itself, the ones its children use and the ones that were not ready at first show: each becoming ready (a retry that
+  // worked, a new version) shows the children again from scratch, their unknown components are looked up again. The lib of any other module does
+  // not: it would remount every page (and fire its source loads again) each time a module that has nothing to do with it finishes loading.
+  const registryGeneration = Math.max(
+    0,
+    ...[moduleId, ...uses, ...waitedFor.current].map((id) => {
+      const lib = statuses[id];
+      return lib?.state === 'ready' ? lib.generation : 0;
+    }),
+  );
   if (status === undefined) {
     shown.current = true;
     return <React.Fragment key={registryGeneration}>{children}</React.Fragment>;

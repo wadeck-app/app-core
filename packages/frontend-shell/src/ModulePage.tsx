@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { PageContent } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
 import { PageErrorBoundary } from './PageErrorBoundary.js';
-import { ModuleLibGate } from './useModuleLibs.js';
+import { ModuleLibGate, modulesUsedBy } from './useModuleLibs.js';
 import { ScenarioHost } from './scenarios/ScenarioHost.js';
 import { useScenariosEnabled } from './scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
@@ -42,7 +42,7 @@ export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]
   const viewDecidesWidth = ep.view?.['$type'] === 'PageContent';
   const view = <ModuleView rawYaml={ep.rawYaml} />;
   return (
-    <ModuleLibGate moduleId={mod.id}>
+    <ModuleLibGate moduleId={mod.id} uses={modulesUsedBy(ep.rawYaml)}>
       <PageContent maxWidth={viewDecidesWidth ? 'full' : undefined} sections={
           // A page that throws shows its error here, and the menu and the top bar stay (see PageErrorBoundary).
           <PageErrorBoundary key={pageKey} moduleId={mod.id} pageLabel={ep.label ?? ep.path ?? `#${index}`}>
