@@ -6,7 +6,7 @@ import { findUnknownIcons } from '@wadeck-app/dsl-renderer/build/unknownIcons';
 import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' };
 import type { IconCheck } from './iconNames.js';
 // The same descriptor the shell runs (one source, like cssTiers.mjs in package.ts).
-import { HTTP_SOURCE_KEYS, validateHttpSource } from '../../frontend-shell/httpSource.mjs';
+import { HTTP_SOURCE_KEYS, httpSourceTypeOf, validateHttpSource } from '../../frontend-shell/httpSource.mjs';
 import { GET_ACTION, HTTP_ACTION } from '../../frontend-shell/httpAction.mjs';
 
 // What `check` compiles the views of a module against: the known keys of dsl-ui's components (bundled with this CLI, so it is the dsl-ui of the shell
@@ -88,7 +88,7 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
   const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
     // The source types the shell registers (ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
-    sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource } },
+    sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf } },
     // The action types the shell registers (ModuleView.tsx): descriptors only.
     actionTypes: { http: HTTP_ACTION, get: GET_ACTION },
     ...(context.hostActionKeys === undefined ? {} : { hostActionKeys: context.hostActionKeys }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HTTP_SOURCE_KEYS, buildHttpUrl, parseDurationMs, validateHttpSource } from './httpSource.mjs';
+import { HTTP_SOURCE_KEYS, buildHttpUrl, parseDurationMs, validateHttpSource, httpSourceTypeOf } from './httpSource.mjs';
 
 describe('buildHttpUrl', () => {
   it('fills a path placeholder, encoded', () => {
@@ -90,5 +90,12 @@ describe('validateHttpSource', () => {
 
   it('names the source in every message', () => {
     expect(messages({})[0]).toContain('x');
+  });
+});
+
+describe('httpSourceTypeOf (page-types.ts)', () => {
+  // Decision: no contract of the data is known to the host yet, so it is `unknown` on purpose: a component must narrow it.
+  it('declares the data as unknown', () => {
+    expect(httpSourceTypeOf('items', { url: '/api/items' })).toEqual({ typeExpr: 'unknown' });
   });
 });

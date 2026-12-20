@@ -61,7 +61,7 @@ function validateGet(name, spec) {
 }
 
 /** `$type: http`: a request that may change something (`$actions` only). */
-export const HTTP_ACTION = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody'], access: 'write', validate: validateHttp };
+export const HTTP_ACTION = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
 
 /** `$type: get`: a read (`$queries`, or an `$actions` entry that only reads). `strictParams` defaults to true here (a read fails before the request). */
-export const GET_ACTION = { specKeys: ['url', 'strictParams'], access: 'read', validate: validateGet };
+export const GET_ACTION = { specKeys: ['url', 'strictParams'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };

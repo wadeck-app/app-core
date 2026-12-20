@@ -67,3 +67,13 @@ describe('validate of $type: get', () => {
     expect(run({ url: '/x', strictParams: 'no' }).join()).toContain('"strictParams" must be true or false');
   });
 });
+
+describe('typeOf (page-types.ts)', () => {
+  // Decision: the data of an http entry has no contract known to the host yet, so it is declared loosely and on purpose, never left to fail.
+  it('http: a body of loose fields and an unknown response', () => {
+    expect(HTTP_ACTION.typeOf('save', { url: 'POST /api/x' })).toEqual({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } });
+  });
+  it('get: an unknown response and no body', () => {
+    expect(GET_ACTION.typeOf('load', { url: '/api/x' })).toEqual({ response: { typeExpr: 'unknown' } });
+  });
+});

@@ -1,5 +1,5 @@
 import type { Fetcher, SourceEmitter, SourceType } from '@wadeck-app/dsl-renderer';
-import { HTTP_SOURCE_KEYS, buildHttpUrl, parseDurationMs, validateHttpSource } from '../../httpSource.mjs';
+import { HTTP_SOURCE_KEYS, buildHttpUrl, httpSourceTypeOf, parseDurationMs, validateHttpSource } from '../../httpSource.mjs';
 
 // Answers kept for `cache`, per fetcher (a scenario's fetcher never reads or fills what the real one stored), keyed by the request url.
 const caches = new WeakMap<Fetcher, Map<string, { data: unknown; at: number; ttl: number }>>();
@@ -21,6 +21,7 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
   return {
     specKeys: HTTP_SOURCE_KEYS,
     validate: validateHttpSource,
+    typeOf: httpSourceTypeOf,
     subscribe(spec: Readonly<Record<string, unknown>>, params: Readonly<Record<string, string>>, emit: SourceEmitter): () => void {
       const template = String(spec['url']);
       let built: ReturnType<typeof buildHttpUrl>;

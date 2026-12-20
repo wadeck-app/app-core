@@ -125,3 +125,9 @@ export function validateHttpSource(name, spec) {
   }
   return problems;
 }
+
+// The TypeScript type of the data of an entry, for page-types.ts (`typeOf` of the source type). The host has no contract of the answers of a route,
+// so the data is `unknown` on purpose: a component binding it has to narrow it. A typed contract would replace this one function.
+export function httpSourceTypeOf(_name, _spec) {
+  return { typeExpr: 'unknown' };
+}
