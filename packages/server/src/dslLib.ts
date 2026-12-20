@@ -192,3 +192,31 @@ export function resolveFonts(moduleId: string, manifest: Manifest, manifestDir: 
     url: describeLibFile(moduleId, manifest.version, libDir, font.file, 'file', manifestDir, `fonts[${index}]`),
   }));
 }
+
+// The cascade layers of the shell (frontend-shell/cssTiers.mjs, TIER_LAYERS); a copy: the server does not depend on the shell package.
+const TIER_LAYERS = ['tw-base', 'tw-state', 'tw-max', 'tw-sm', 'tw-md', 'tw-lg', 'tw-xl', 'tw-2xl'];
+
+// A module sheet built before `app-core-cli package` put its rules in the shell's layers has them unlayered, and an unlayered rule beats every
+// layered one: its plain `.hidden` hides what the shell's `peer-data-[state=checked]:block` shows (a checked Checkbox keeps its empty box). Such a
+// sheet is served inside `tw-base`, the layer of the plain utilities, until its owner rebuilds it. `undefined`: nothing to do (already layered).
+export function layerLegacySheet(css: string): { css: string } | { problem: string } | undefined {
+  if (/@layer\b/i.test(css)) {
+    return undefined;
+  }
+  const rule = /@(import|charset)\b/i.exec(css);
+  if (rule !== null) {
+    return { problem: `it uses @${rule[1]!.toLowerCase()}, which cannot be put in a layer` };
+  }
+  return { css: `@layer ${TIER_LAYERS.join(', ')};\n@layer tw-base {\n${css}${css.endsWith('\n') ? '' : '\n'}}\n` };
+}
+
+const warnedSheets = new Set<string>();
+
+// Once per module and sentence (the sheet is asked on every page load): the log says which module to rebuild.
+export function warnLegacySheet(log: { warn: (message: string) => void }, moduleId: string, what: string): void {
+  const key = `${moduleId}|${what}`;
+  if (!warnedSheets.has(key)) {
+    warnedSheets.add(key);
+    log.warn(`[app-core] module "${moduleId}": ${what}`);
+  }
+}

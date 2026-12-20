@@ -287,3 +287,27 @@ describe('dsl-lib: serving, validation and lifecycle', () => {
     expect((await modules()).modules).toEqual([]);
   });
 });
+
+describe('dsl-lib: a stylesheet built before the shell layers', () => {
+  it('is served inside tw-base, and a layered one as it is', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-legacycss-'));
+    const manifestPath = writeModule(path.join(root, 'mod'));
+    const publicDir = path.join(root, 'public');
+    fs.mkdirSync(publicDir, { recursive: true });
+    fs.writeFileSync(path.join(publicDir, 'build-info.json'), JSON.stringify(BUILD_INFO));
+    const app = await buildServer({ configDir: path.join(root, 'cfg'), publicDir });
+    try {
+      const reg = await app.server.inject({ method: 'POST', url: '/api/modules/register', payload: { id: 'm1', source: { type: 'file', path: manifestPath } } });
+      expect(reg.statusCode).toBeLessThan(300);
+      const legacy = await app.server.inject({ method: 'GET', url: '/api/modules/m1/_lib/style.css' });
+      expect(legacy.statusCode).toBe(200);
+      expect(legacy.body).toContain('@layer tw-base {\n.x { color: red; }');
+      fs.writeFileSync(path.join(root, 'mod', 'dsl-lib', 'style.css'), '@layer tw-base, tw-state;\n@layer tw-base{.x{color:red}}');
+      const layered = await app.server.inject({ method: 'GET', url: '/api/modules/m1/_lib/style.css' });
+      expect(layered.body).toBe('@layer tw-base, tw-state;\n@layer tw-base{.x{color:red}}');
+    } finally {
+      await app.server.close();
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

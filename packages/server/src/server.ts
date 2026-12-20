@@ -10,7 +10,7 @@ import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './reques
 import { jitterMaxFrom, registerRequestJitter } from './requestJitter.js';
 import { ensureCliToken } from './cliToken.js';
 import { createRegisterGuard, resolveRegisterProtection } from './auth/registerGuard.js';
-import { libContentType, resolveLibRequest, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
+import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
 import { ModuleManager } from './loader.js';
 import { resolveConfigDir, resolveModulesDir } from './configDir.js';
 import { readRegistryEntries } from './registry.js';
@@ -203,6 +203,20 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
     const file = mod?.dslLib === undefined && mod?.scenariosUrl === undefined && mod?.fonts === undefined ? undefined : resolveLibRequest(mod.manifestDir, params['*'] ?? '');
     if (file === undefined) {
       return reply.code(404).send({ error: 'not-found' });
+    }
+    if (path.extname(file).toLowerCase() === '.css') {
+      const css = await fs.promises.readFile(file, 'utf8');
+      const layered = layerLegacySheet(css);
+      if (layered !== undefined) {
+        const moduleId = params['id'] ?? '';
+        if ('problem' in layered) {
+          warnLegacySheet(server.log, moduleId, `its stylesheet is not in the shell layers and ${layered.problem}: its plain utilities (.hidden, .block) can override the shell's state classes (a checked Checkbox shows its empty box). Rebuild the module with a current app-core-cli.`);
+        } else {
+          warnLegacySheet(server.log, moduleId, 'its stylesheet was built before the shell layers (no @layer): served inside tw-base so the shell state classes win. Rebuild the module with a current app-core-cli (app-core-cli package).');
+          return reply.header('Cache-Control', 'no-cache').type(libContentType(file)).send(layered.css);
+        }
+      }
+      return reply.header('Cache-Control', 'no-cache').type(libContentType(file)).send(css);
     }
     return reply.header('Cache-Control', 'no-cache').type(libContentType(file)).send(fs.createReadStream(file));
   });
