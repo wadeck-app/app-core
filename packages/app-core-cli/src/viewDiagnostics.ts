@@ -18,6 +18,8 @@ export interface ViewCheckContext {
   dslUi?: string;
   // Every name the dsl-ui of that shell exports (`dslUiExports` of its build-info.json); absent when the shell was built before it was written.
   dslUiExports?: string[];
+  // The props type of each dsl-ui component of that shell (`componentTypes` of its build-info.json, see componentTypes.ts); absent when the shell was built before it was written.
+  componentTypes?: Record<string, string>;
   // The icon names of the dsl-ui installed in the module, or why they could not be read (see loadIconCheck): in that case the icon props are not
   // judged, and a view that writes one says so.
   icons?: IconCheck | string;
@@ -42,7 +44,7 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
   if (file === undefined) {
     throw new Error(`The build-info.json of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the views cannot be checked against the host contexts it provides. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }
-  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown; dslUiExports?: unknown };
+  const info = JSON.parse(fs.readFileSync(file, 'utf8')) as { providedContexts?: unknown; dslUi?: unknown; dslUiExports?: unknown; componentTypes?: unknown };
   if (!Array.isArray(info.providedContexts) || !info.providedContexts.every((name) => typeof name === 'string')) {
     throw new Error(`${file} has no "providedContexts" list (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
@@ -50,7 +52,11 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
     throw new Error(`${file} has no "dslUi" version (the shell was built before it was written): rebuild the CLI ("npm run build:full" in app-core).`);
   }
   const exports = Array.isArray(info.dslUiExports) && info.dslUiExports.every((name) => typeof name === 'string') ? (info.dslUiExports as string[]) : undefined;
-  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }) };
+  const componentTypes =
+    typeof info.componentTypes === 'object' && info.componentTypes !== null && !Array.isArray(info.componentTypes) && Object.values(info.componentTypes).every((value) => typeof value === 'string')
+      ? (info.componentTypes as Record<string, string>)
+      : undefined;
+  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }), ...(componentTypes === undefined ? {} : { componentTypes }) };
 }
 
 // The components a module brings. With their known keys (`keys`, the file its lib commits, names "<id>:<Name>") they are judged like the ones of

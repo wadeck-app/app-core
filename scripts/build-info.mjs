@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { componentPropTypes } from '../packages/frontend-shell/componentPropTypes.mjs';
 
 function versionOf(file) {
   if (!existsSync(file)) {
@@ -77,6 +78,8 @@ export async function writeBuildInfo(destDir, repoRoot) {
     providedContexts: takeProvidedContexts(destDir),
     // Names dsl-ui exports (components, hooks): what the components of a module may import from it.
     dslUiExports: await dslUiExports(repoRoot),
+    // The props type of each dsl-ui component of the shell (`import('<file>').<Name>Props`): the answer of `componentTypes` of the typed binding check.
+    componentTypes: componentPropTypes(readFileSync(resolve(repoRoot, 'packages/frontend-shell/src/generated/entries.tsx'), 'utf8')),
   };
   writeFileSync(resolve(destDir, 'build-info.json'), JSON.stringify(buildInfo, null, 2) + '\n');
   return buildInfo;
