@@ -779,7 +779,7 @@ useAlert(failed ? { id: 'sync', tone: 'danger', title: 'Sync failed', actions: [
 - A wrong value (unknown tone, empty title, `progress` outside 0..1, an action without `label` or `onClick`) throws where you call, naming the problem.
 - An alert the user closed stays closed: `update` on it does nothing; push it again to show it again.
 - `warning` and `danger` are announced as `role="alert"`, the others as `role="status"` (all `aria-live="polite"`).
-- The look of one notice is a placeholder (`alerts/AlertNotice.tsx`) until dsl-ui ships its header, close and progress sub-components; the API above does not change.
+- One notice is drawn by dsl-ui's `AlertCard` (tone icon, title, close button, optional progress); the shell adds the live-region role.
 
 ### Density and fonts: the host's, not the module's
 

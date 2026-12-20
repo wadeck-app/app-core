@@ -36,7 +36,7 @@ describe('AlertStack', () => {
     expect(region.className).toContain('bottom-');
     expect(region.className).toContain('right-');
     expect(within(region).getByText('Deploying')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Close: Deploying' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close Deploying' }));
     expect(screen.queryByText('Deploying')).not.toBeInTheDocument();
     expect((Reflect.get(globalThis, ALERT_STORE) as Map<string, unknown>).has('a')).toBe(false);
   });
@@ -70,8 +70,8 @@ describe('AlertStack', () => {
       handle = pushAlert({ id: 'copy', tone: 'info', title: 'Copying', progress: 0.1 });
     });
     act(() => handle.update({ progress: 0.6 }));
-    expect(screen.getAllByText('Copying')).toHaveLength(1);
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60');
+    expect(screen.getAllByText(/Copying$/)).toHaveLength(1);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0.6');
   });
 
   it('keeps 4, newest nearest the corner, and folds the rest in a "+N more" row that expands', async () => {
@@ -81,14 +81,14 @@ describe('AlertStack', () => {
         pushAlert({ id: `n${n}`, tone: 'info', title: `Notice ${n}` });
       }
     });
-    expect(screen.queryByText('Notice 1')).not.toBeInTheDocument();
-    expect(screen.queryByText('Notice 2')).not.toBeInTheDocument();
-    const titles = screen.getAllByText(/^Notice \d$/).map((n) => n.textContent);
+    expect(screen.queryByText(/Notice 1$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Notice 2$/)).not.toBeInTheDocument();
+    const titles = screen.getAllByText(/Notice \d$/).map((n) => (n.textContent ?? '').replace(/^Info: /, ''));
     expect(titles).toEqual(['Notice 3', 'Notice 4', 'Notice 5', 'Notice 6']);
     await userEvent.click(screen.getByRole('button', { name: '+2 more' }));
-    expect(screen.getAllByText(/^Notice \d$/).map((n) => n.textContent)).toEqual(['Notice 1', 'Notice 2', 'Notice 3', 'Notice 4', 'Notice 5', 'Notice 6']);
+    expect(screen.getAllByText(/Notice \d$/).map((n) => (n.textContent ?? '').replace(/^Info: /, ''))).toEqual(['Notice 1', 'Notice 2', 'Notice 3', 'Notice 4', 'Notice 5', 'Notice 6']);
     await userEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
-    expect(screen.queryByText('Notice 1')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Notice 1$/)).not.toBeInTheDocument();
   });
 
   it('calls the action of an alert', async () => {
@@ -162,7 +162,7 @@ describe('useAlert (from the SDK), shown by the stack', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Go' }));
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
-    await userEvent.click(screen.getByRole('button', { name: 'Close: T' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close T' }));
     rerender({ onClick: second, title: 'T2' });
     expect(screen.queryByText('T2')).not.toBeInTheDocument();
   });
