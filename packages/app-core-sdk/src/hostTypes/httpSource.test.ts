@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HTTP_SOURCE_KEYS, buildHttpUrl, parseDurationMs, validateHttpSource, httpSourceTypeOf } from './httpSource.mjs';
+import { HTTP_SOURCE_KEYS, buildHttpUrl, parseDurationMs, validateHttpSource, httpSourceTypeOf } from './httpSource.js';
 
 describe('buildHttpUrl', () => {
   it('fills a path placeholder, encoded', () => {

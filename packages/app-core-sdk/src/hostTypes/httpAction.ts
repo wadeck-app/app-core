@@ -1,18 +1,29 @@
-// The `http`, `get` and `navigate` action types of the shell, the part with no React and no DOM: the descriptors (keys, access, check). One file for the shell
+// The `http`, `get` and `navigate` action types of a host (the shell, a standalone page), the part with no React and no DOM: the descriptors (keys, access, check). One file for the shell
 // (src/actions/httpActionTypes.ts runs them) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` / `get` entries with it).
-// A .mjs with a .d.mts, like httpSource.mjs: the CLI's tsc cannot read a .ts outside its rootDir. The url grammar is httpSource.mjs's `buildHttpUrl`.
-import { buildHttpUrl } from './httpSource.mjs';
+// The url grammar is httpSource.ts's `buildHttpUrl`.
+import { buildHttpUrl, type Problem, type TypeExpr } from './httpSource.js';
+
+type Spec = Readonly<Record<string, unknown>>;
+type ErrorFn = (message: string) => void;
+
+/** The shape the engine reads (dsl-renderer's ActionType minus `execute`, which a host adds). */
+export interface HttpActionDescriptor {
+  specKeys: readonly string[];
+  access: 'read' | 'write';
+  validate(name: string, spec: Spec, actionNames: readonly string[]): Problem[];
+  typeOf(name: string, spec: Spec): { body?: TypeExpr; response?: TypeExpr };
+}
 
 const METHOD_PREFIX = /^([A-Za-z]+)\s+(.*)$/s;
 
 /** "POST /api/x/{id}" to `{ method: 'POST', target: '/api/x/{id}' }`; no prefix: `method` is undefined and the fetcher reads it as GET. */
-export function splitMethod(url) {
+export function splitMethod(url: string): { method: string | undefined; target: string } {
   const match = METHOD_PREFIX.exec(url);
   return match === null ? { method: undefined, target: url } : { method: match[1], target: match[2] };
 }
 
 // The shared part of both checks: the url is a non-empty string and its grammar is valid (buildHttpUrl throws on `{key?}` in the path).
-function checkUrl(spec, error, kind) {
+function checkUrl(spec: Spec, error: ErrorFn, kind: 'http' | 'get'): { method: string | undefined; target: string } | undefined {
   const url = spec['url'];
   if (url === undefined) {
     error(`"url" is required for $type: ${kind}. Write url: ${kind === 'get' ? '/api/modules/<id>/...' : 'POST /api/modules/<id>/...'} (placeholders {name} are filled from the route, the query string and the form data).`);
@@ -31,14 +42,14 @@ function checkUrl(spec, error, kind) {
   return parts;
 }
 
-function checkFlag(spec, key, error) {
+function checkFlag(spec: Spec, key: string, error: ErrorFn): void {
   if (spec[key] !== undefined && typeof spec[key] !== 'boolean') {
     error(`"${key}" must be true or false, got ${JSON.stringify(spec[key])}.`);
   }
 }
 
 // `then: "<handler>"`: another handler of the page, run with the response once the request succeeded.
-function checkThen(name, spec, actionNames, error) {
+function checkThen(name: string, spec: Spec, actionNames: readonly string[], error: ErrorFn): void {
   const then = spec['then'];
   if (then === undefined) {
     return;
@@ -52,9 +63,9 @@ function checkThen(name, spec, actionNames, error) {
   }
 }
 
-function validateHttp(name, spec, actionNames = []) {
-  const problems = [];
-  const error = (message) => problems.push({ message });
+function validateHttp(name: string, spec: Spec, actionNames: readonly string[] = []): Problem[] {
+  const problems: Problem[] = [];
+  const error: ErrorFn = (message) => void problems.push({ message });
   const parts = checkUrl(spec, error, 'http');
   if (parts !== undefined && parts.method === undefined) {
     error(`url "${spec['url']}" has no method: a write type that would send a GET is a mistake. Write the method: url: "POST ${parts.target}" (or use $type: get for a read).`);
@@ -65,9 +76,9 @@ function validateHttp(name, spec, actionNames = []) {
   return problems;
 }
 
-function validateGet(name, spec, actionNames = []) {
-  const problems = [];
-  const error = (message) => problems.push({ message });
+function validateGet(name: string, spec: Spec, actionNames: readonly string[] = []): Problem[] {
+  const problems: Problem[] = [];
+  const error: ErrorFn = (message) => void problems.push({ message });
   const parts = checkUrl(spec, error, 'get');
   if (parts !== undefined && parts.method !== undefined && parts.method.toUpperCase() !== 'GET') {
     error(`url "${spec['url']}" uses ${parts.method}: $type: get only reads, use $type: http for writes.`);
@@ -80,9 +91,9 @@ function validateGet(name, spec, actionNames = []) {
 // A navigate target stays inside the app: one leading "/", no "//host", no backslash trick, no scheme anywhere (a "?next=https://..." is a redirect).
 const NOT_AN_APP_PATH = /^\/[\\/]|:\/\/|^[A-Za-z][A-Za-z0-9+.-]*:/;
 
-function validateNavigate(name, spec) {
-  const problems = [];
-  const error = (message) => problems.push({ message });
+function validateNavigate(_name: string, spec: Spec): Problem[] {
+  const problems: Problem[] = [];
+  const error: ErrorFn = (message) => void problems.push({ message });
   const to = spec['to'];
   if (to === undefined) {
     error('"to" is required for $type: navigate. Write to: "/<module-page>/{id}" (placeholders {name} are filled from the row, the route, the query string and the form data).');
@@ -103,15 +114,15 @@ function validateNavigate(name, spec) {
 }
 
 /** Is `to` (after its placeholders are filled) still an application path? The runtime check behind the same rule. */
-export function isAppPath(to) {
+export function isAppPath(to: string): boolean {
   return to.startsWith('/') && !NOT_AN_APP_PATH.test(to);
 }
 
 /** `$type: http`: a request that may change something (`$actions` only). */
-export const HTTP_ACTION = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody', 'then'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
+export const HTTP_ACTION: HttpActionDescriptor = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody', 'then'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
 
 /** `$type: get`: a read (`$queries`, or an `$actions` entry that only reads). `strictParams` defaults to true here (a read fails before the request). */
-export const GET_ACTION = { specKeys: ['url', 'strictParams', 'then'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
+export const GET_ACTION: HttpActionDescriptor = { specKeys: ['url', 'strictParams', 'then'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
 
 /** `$type: navigate`: client-side navigation inside the app (`$actions` only); nothing is sent, nothing comes back. */
-export const NAVIGATE_ACTION = { specKeys: ['to', 'replace', 'strictParams'], access: 'write', validate: validateNavigate, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' } }) };
+export const NAVIGATE_ACTION: HttpActionDescriptor = { specKeys: ['to', 'replace', 'strictParams'], access: 'write', validate: validateNavigate, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' } }) };

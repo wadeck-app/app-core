@@ -1,32 +1,43 @@
-// The `http` source type of the shell, the part with no React and no DOM: the keys, their check and the url builder. One file for the shell
-// (src/sources/httpSourceType.ts runs it) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` entries with it).
-// A .mjs with a .d.mts, like cssTiers.mjs: the CLI's tsc cannot read a .ts outside its rootDir.
+// The `http` source type, the part with no React and no DOM: the keys, their check and the url builder. One source for the shell, for any other host
+// (`createHttpSourceType`, httpSourceType.ts) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` entries with it).
+
+export interface TypeExpr {
+  typeExpr: string;
+  imports?: readonly string[];
+}
+
+export interface Problem {
+  message: string;
+  severity?: 'error' | 'warning';
+}
+
+export type BuiltUrl = { ok: true; url: string } | { ok: false; missing: string[] };
 
 // `pollWhen` is listed so that `validate` can answer it with the alternatives, instead of the bare "unknown key".
-export const HTTP_SOURCE_KEYS = ['url', 'poll', 'cache', 'strictParams', 'pollWhen'];
+export const HTTP_SOURCE_KEYS: readonly string[] = ['url', 'poll', 'cache', 'strictParams', 'pollWhen'];
 
-const DURATION_UNIT_MS = { s: 1000, m: 60_000 };
+const DURATION_UNIT_MS: Record<string, number> = { s: 1000, m: 60_000 };
 
 // "30s" / "5m" to milliseconds, undefined when the text is not in that form (the same forms as the legacy `poll` and `cache`).
-export function parseDurationMs(text) {
+export function parseDurationMs(text: string): number | undefined {
   const match = /^(\d+)([sm])$/.exec(text);
-  return match === null ? undefined : parseInt(match[1], 10) * DURATION_UNIT_MS[match[2]];
+  return match === null ? undefined : parseInt(match[1]!, 10) * DURATION_UNIT_MS[match[2]!]!;
 }
 
 const PLACEHOLDER = /\{([^}]+)\}/g;
 
 // Where the query starts: the first "?" outside a placeholder (the "?" of `{key?}` is not one).
-function splitQuery(url) {
+function splitQuery(url: string): { path: string; query: string | undefined } {
   const at = url.replace(PLACEHOLDER, (m) => '_'.repeat(m.length)).indexOf('?');
   return at === -1 ? { path: url, query: undefined } : { path: url.slice(0, at), query: url.slice(at + 1) };
 }
 
-function optionalInPath(url) {
-  const found = [...splitQuery(url).path.matchAll(PLACEHOLDER)].find((m) => m[1].endsWith('?'));
-  return found === undefined ? undefined : found[1].slice(0, -1);
+function optionalInPath(url: string): string | undefined {
+  const found = [...splitQuery(url).path.matchAll(PLACEHOLDER)].find((m) => m[1]!.endsWith('?'));
+  return found === undefined ? undefined : found[1]!.slice(0, -1);
 }
 
-function pathMessage(key, url) {
+function pathMessage(key: string, url: string): string {
   return `"{${key}?}" in "${url}": an optional placeholder is only allowed as the value of a query parameter (?name={${key}?}); a path segment cannot be left out. Write {${key}} or move it to the query.`;
 }
 
@@ -35,16 +46,16 @@ function pathMessage(key, url) {
  * absent or empty), the params no placeholder used appended as a query string (empty ones skipped).
  * `{ ok: false, missing }` when required placeholders have no value: the caller decides (error or skip). Throws on `{key?}` in the path.
  */
-export function buildHttpUrl(url, params) {
+export function buildHttpUrl(url: string, params: Readonly<Record<string, string>>): BuiltUrl {
   const bad = optionalInPath(url);
   if (bad !== undefined) {
     throw new Error(pathMessage(bad, url));
   }
-  const present = (key) => params[key] !== undefined && params[key] !== '';
-  const used = new Set();
-  const missing = [];
-  const fill = (text) =>
-    text.replace(PLACEHOLDER, (_, key) => {
+  const present = (key: string): boolean => params[key] !== undefined && params[key] !== '';
+  const used = new Set<string>();
+  const missing: string[] = [];
+  const fill = (text: string): string =>
+    text.replace(PLACEHOLDER, (_: string, key: string) => {
       used.add(key);
       if (!present(key)) {
         if (!missing.includes(key)) {
@@ -52,14 +63,14 @@ export function buildHttpUrl(url, params) {
         }
         return '';
       }
-      return encodeURIComponent(params[key]);
+      return encodeURIComponent(params[key]!);
     });
   const { path, query } = splitQuery(url);
   let result = fill(path);
   if (query !== undefined) {
-    const pairs = [];
+    const pairs: string[] = [];
     for (const pair of query.split('&')) {
-      const optional = [...pair.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((key) => key.endsWith('?'));
+      const optional = [...pair.matchAll(PLACEHOLDER)].map((m) => m[1]!).filter((key) => key.endsWith('?'));
       if (optional.length === 0) {
         pairs.push(fill(pair));
         continue;
@@ -70,7 +81,7 @@ export function buildHttpUrl(url, params) {
       if (optional.some((key) => !present(key.slice(0, -1)))) {
         continue;
       }
-      pairs.push(pair.replace(PLACEHOLDER, (_, key) => encodeURIComponent(params[key.endsWith('?') ? key.slice(0, -1) : key])));
+      pairs.push(pair.replace(PLACEHOLDER, (_: string, key: string) => encodeURIComponent(params[key.endsWith('?') ? key.slice(0, -1) : key]!)));
     }
     if (pairs.length > 0) {
       result = `${result}?${pairs.join('&')}`;
@@ -89,10 +100,10 @@ export function buildHttpUrl(url, params) {
 }
 
 /** Checks one `$type: http` entry whose keys are known. `[]` when it is fine. */
-export function validateHttpSource(name, spec) {
+export function validateHttpSource(name: string, spec: Readonly<Record<string, unknown>>): Problem[] {
   const where = `$sources.${name}`;
-  const problems = [];
-  const error = (message) => problems.push({ message: `${where}: ${message}` });
+  const problems: Problem[] = [];
+  const error = (message: string): void => void problems.push({ message: `${where}: ${message}` });
   const url = spec['url'];
   if (url === undefined) {
     error('"url" is required for $type: http. Write url: /api/modules/<id>/... (placeholders {name} are filled from params).');
@@ -104,7 +115,7 @@ export function validateHttpSource(name, spec) {
       error(pathMessage(bad, url));
     }
   }
-  const duration = (key, example) => {
+  const duration = (key: string, example: string): void => {
     const value = spec[key];
     if (value === undefined) {
       return;
@@ -128,6 +139,6 @@ export function validateHttpSource(name, spec) {
 
 // The TypeScript type of the data of an entry, for page-types.ts (`typeOf` of the source type). The host has no contract of the answers of a route,
 // so the data is `unknown` on purpose: a component binding it has to narrow it. A typed contract would replace this one function.
-export function httpSourceTypeOf(_name, _spec) {
+export function httpSourceTypeOf(_name: string, _spec: Readonly<Record<string, unknown>>): TypeExpr {
   return { typeExpr: 'unknown' };
 }

@@ -7,9 +7,8 @@ import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' }
 import type { IconCheck } from './iconNames.js';
 import { OUTPUT_DIR } from './outputDir.js';
 import { typesByModule, type DependencyKeys } from './providerKeys.js';
-// The same descriptor the shell runs (one source, like cssTiers.mjs in package.ts).
-import { HTTP_SOURCE_KEYS, httpSourceTypeOf, validateHttpSource } from '../../frontend-shell/httpSource.mjs';
-import { GET_ACTION, HTTP_ACTION, NAVIGATE_ACTION } from '../../frontend-shell/httpAction.mjs';
+// The same descriptors the shell runs (one source: the SDK's host-types subpath).
+import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, httpSourceTypeOf, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
 
 // What `check` compiles the views of a module against: the known keys of dsl-ui's components (bundled with this CLI, so it is the dsl-ui of the shell
 // this CLI serves) and the host contexts that shell provides (`providedContexts` of its build-info.json).

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Fetcher } from '@wadeck-app/dsl-renderer';
 import { createHttpSourceType } from './httpSourceType.js';

@@ -25,6 +25,11 @@
       "import": "./dist/alerts.bundle.js",
       "default": "./dist/alerts.bundle.js"
     },
+    "./host-types": {
+      "types": "./dist/host-types.bundle.d.ts",
+      "import": "./dist/host-types.bundle.js",
+      "default": "./dist/host-types.bundle.js"
+    },
     "./shell": {
       "types": "./dist/shell.bundle.d.ts",
       "import": "./dist/shell.bundle.js",
@@ -47,6 +52,7 @@
       "register": ["dist/register.bundle.d.ts"],
       "indicators": ["dist/indicators.bundle.d.ts"],
       "alerts": ["dist/alerts.bundle.d.ts"],
+      "host-types": ["dist/host-types.bundle.d.ts"],
       "shell": ["dist/shell.bundle.d.ts"],
       "scenarios": ["dist/scenarios.bundle.d.ts"],
       "violations": ["dist/violations.bundle.d.ts"]
@@ -61,6 +67,8 @@
     "dist/indicators.bundle.d.ts",
     "dist/alerts.bundle.js",
     "dist/alerts.bundle.d.ts",
+    "dist/host-types.bundle.js",
+    "dist/host-types.bundle.d.ts",
     "dist/shell.bundle.js",
     "dist/shell.bundle.d.ts",
     "dist/scenarios.bundle.js",
@@ -69,7 +77,8 @@
     "dist/violations.bundle.d.ts",
     "README.md",
     "docs/module-authoring.md",
-    "docs/registering-a-module.md"
+    "docs/registering-a-module.md",
+    "docs/using-host-types.md"
   ],
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
@@ -81,9 +90,13 @@
     "test:watch": "vitest"
   },
   "peerDependencies": {
+    "@wadeck-app/dsl-renderer": "*",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "@wadeck-app/dsl-renderer": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }
@@ -95,6 +108,7 @@
   "devDependencies": {
     "@types/node": "^22.10.2",
     "@wadeck-app/app-core-server": "*",
+    "@wadeck-app/dsl-renderer": "latest",
     "esbuild": "^0.28.2",
     "rollup": "^4.64.5",
     "rollup-plugin-dts": "^6.5.1",

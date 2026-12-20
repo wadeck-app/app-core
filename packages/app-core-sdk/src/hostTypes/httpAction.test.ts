@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GET_ACTION, HTTP_ACTION, NAVIGATE_ACTION, splitMethod } from './httpAction.mjs';
+import { GET_ACTION, HTTP_ACTION, NAVIGATE_ACTION, splitMethod } from './httpAction.js';
 
 const names: string[] = [];
 

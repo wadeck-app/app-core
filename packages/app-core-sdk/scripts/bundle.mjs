@@ -25,8 +25,9 @@ const external = ['zod', 'fastify'];
 // The `shell` subpath is browser code too (the PIN-aware fetcher and dialog of the shell): it imports nothing.
 // The `scenarios` subpath is browser code too (the mock backends of a module's pages): it imports nothing.
 // The `alerts` subpath is browser code too (the floating alerts of the shell): React stays the shell's, it is external.
-const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios'];
-for (const entry of ['index', 'register', 'violations', 'indicators', 'alerts', 'shell', 'scenarios']) {
+// The `host-types` subpath is browser code too (the typed http source and action types, for the shell and for a host without it): it imports nothing at run time (dsl-renderer is `import type` only).
+const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios', 'host-types'];
+for (const entry of ['index', 'register', 'violations', 'indicators', 'alerts', 'shell', 'scenarios', 'host-types']) {
   await build({
     entryPoints: [path.join(root, `dist/${entry}.js`)],
     bundle: true,
@@ -34,7 +35,7 @@ for (const entry of ['index', 'register', 'violations', 'indicators', 'alerts', 
     target: browserEntries.includes(entry) ? 'es2022' : 'node24',
     format: 'esm',
     outfile: path.join(root, `dist/${entry}.bundle.js`),
-    external: entry === 'indicators' || entry === 'alerts' ? ['react'] : entry === 'shell' || entry === 'scenarios' ? [] : external,
+    external: entry === 'indicators' || entry === 'alerts' ? ['react'] : entry === 'shell' || entry === 'scenarios' || entry === 'host-types' ? [] : external,
     logLevel: 'warning',
   });
   console.log(`Bundled dist/${entry}.bundle.js`);
@@ -86,6 +87,7 @@ await bundleTypes('indicators');
 await bundleTypes('alerts');
 await bundleTypes('shell');
 await bundleTypes('scenarios');
+await bundleTypes('host-types');
 
 // app-core-sdk is the "base" package every app-module depends on -- it must have
 // ZERO internal cross-package references in what actually gets published, runtime
@@ -123,6 +125,8 @@ function assertNoInternalReferences() {
     'dist/shell.bundle.d.ts',
     'dist/scenarios.bundle.js',
     'dist/scenarios.bundle.d.ts',
+    'dist/host-types.bundle.js',
+    'dist/host-types.bundle.d.ts',
   ].map((f) => path.join(root, f));
 
   for (const file of publishedFiles) {
