@@ -17,6 +17,7 @@
     "pretest:cli": "node scripts/build-fixtures.mjs",
     "test:cli": "npm run test --workspace=packages/app-core-cli",
     "test:all": "npm run test && npm run test:app && npm run test:sdk && npm run test:cli",
+    "test:front": "vitest run --config scripts/front/vitest.config.mjs",
     "test:violations-rules": "vitest run --config .violations/vitest.config.ts",
     "copy-app": "node scripts/copy-app.mjs",
     "build:full": "npm run build && npm run copy-app",

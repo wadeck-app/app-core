@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { installedCliEnv } from '../packages/server/dev/installedCli.mjs';
 import { serverWatchExcludes } from '../packages/server/dev/watchExcludes.mjs';
 import { createRestartPolicy } from '../packages/server/dev/restartPolicy.mjs';
+import { createFront } from './front/front.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,15 +49,23 @@ function watchExcludes() {
   return globs.flatMap((glob) => ['--exclude', glob]);
 }
 
+// The address of dev:all is a stable front (scripts/front): 4850 is the front, the app server restarted by `tsx watch` listens on an
+// internal port, so a restart of the server is a short wait for the browser and the modules, not an error.
+const FRONT_PORT = 4850;
+const serverPort = Number(process.env.APP_CORE_UPSTREAM_PORT ?? 4851);
+if (!Number.isInteger(serverPort) || serverPort <= 0 || serverPort > 65535 || serverPort === FRONT_PORT) {
+  fail(`APP_CORE_UPSTREAM_PORT "${process.env.APP_CORE_UPSTREAM_PORT}" is not a usable port: give an integer between 1 and 65535 other than ${FRONT_PORT} (default 4851).`);
+}
+
 const services = [
   {
     name: 'server',
-    port: 4850,
+    port: serverPort,
     cwd: resolve(root, 'packages/server'),
     bin: resolve(root, 'node_modules/tsx/dist/cli.mjs'),
     args: ['watch', ...watchExcludes(), 'src/index.ts'],
     // The A/B dock is on for the server of dev:all (the 4850 the user looks at): a variant under test shows on the real page, in the real shell.
-    env: { ...installedCli.env, APP_CORE_AB_TESTS: '1' },
+    env: { ...installedCli.env, APP_CORE_AB_TESTS: '1', APP_CORE_PORT: String(serverPort) },
   },
   {
     name: 'frontend',
@@ -113,10 +122,23 @@ for (const s of services) {
   }
 }
 
+if (await isPortInUse(FRONT_PORT)) {
+  fail(`port ${FRONT_PORT} (front) is already in use. A previous dev server is probably still running -- stop it, then retry.`);
+}
+let front;
+try {
+  front = await createFront({ port: FRONT_PORT, upstreamPort: serverPort, log: (line) => console.log(line) });
+} catch (err) {
+  fail(err.message);
+}
+console.log(`[dev-all] front on 127.0.0.1:${FRONT_PORT} -> server on 127.0.0.1:${serverPort}`);
+
 let shuttingDown = false;
 function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
+  // The front is in this process: closing it answers the held requests, then the process ends once the children are gone.
+  void front.close();
   for (const { child } of running) killTree(child);
 }
 
@@ -228,6 +250,6 @@ if (!shuttingDown) {
     console.error(`[dev-all] WARNING: ${[...pending].join(', ')} not listening after ${READY_TIMEOUT_MS / 1000} s; check the [${[...pending][0]}] lines above.`);
   } else {
     const portOf = (name) => services.find((s) => s.name === name).port;
-    console.log(`[dev-all] ready: app http://localhost:${portOf('frontend')}/  api http://127.0.0.1:${portOf('server')}/`);
+    console.log(`[dev-all] ready: app http://localhost:${portOf('frontend')}/  api http://127.0.0.1:${FRONT_PORT}/ (server behind the front: ${portOf('server')})`);
   }
 }
