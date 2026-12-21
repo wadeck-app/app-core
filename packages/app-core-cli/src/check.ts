@@ -326,6 +326,10 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
 
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const rel = `src/${entry.name}`;
+    // src/dsl-types.ts holds the response types of the http sources (`response: <Type>`, typed binding check): the one file allowed directly under src.
+    if (!entry.isDirectory() && rel === 'src/dsl-types.ts') {
+      continue;
+    }
     if (!entry.isDirectory()) {
       issues.push({ file: rel, problem: 'files are not allowed directly under src', fix: `Move it into one of src/${SRC_DIRS.join(', src/')}.` });
     } else if (!(SRC_DIRS as readonly string[]).includes(entry.name)) {

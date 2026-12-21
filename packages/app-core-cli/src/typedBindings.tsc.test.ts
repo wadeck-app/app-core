@@ -1,7 +1,8 @@
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkTypedBindings } from './typedBindings.js';
+import { checkTypedBindings, resolveModuleTsc } from './typedBindings.js';
 import { makeModule, removeModule } from './test-helpers/makeModule.js';
 
 // The shell's type of a real dsl-ui component, as the generated entries of the shell give it (`Progress.value` and `Progress.max` are `number | undefined`).
@@ -101,5 +102,41 @@ describe('typedBindings: the generated page types are compiled with the typescri
     const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', typescript: false });
     expect(found.join('\n')).toContain('typed binding types not compiled: typescript is not installed in');
     expect(found.join('\n')).toContain('devDependency');
+  });
+
+  describe('resolveModuleTsc', () => {
+    const fakeTypescript = (dir: string, files: Record<string, string>): void => {
+      for (const [rel, content] of Object.entries(files)) {
+        const abs = path.join(dir, 'node_modules/typescript', rel);
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, content);
+      }
+    };
+    const bare = (): string => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-tsc-'));
+      dirs.push(dir);
+      fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"m"}');
+      return dir;
+    };
+
+    it('finds the compiler of a typescript whose exports map does not list ./bin/tsc (typescript 7), through its bin field', () => {
+      const dir = bare();
+      fakeTypescript(dir, {
+        'package.json': JSON.stringify({ name: 'typescript', version: '7.0.2', exports: { '.': './lib/index.js', './package.json': './package.json' }, bin: { tsc: 'bin/tsc.js' } }),
+        'bin/tsc.js': '',
+      });
+      expect(resolveModuleTsc(dir)).toEqual({ tsc: path.join(dir, 'node_modules/typescript/bin/tsc.js') });
+    });
+
+    it('says "not installed" only when typescript is really absent', () => {
+      expect(resolveModuleTsc(bare())).toEqual({ notInstalled: true });
+    });
+
+    it('reports the real reason when typescript is there but its compiler cannot be found', () => {
+      const dir = bare();
+      fakeTypescript(dir, { 'package.json': JSON.stringify({ name: 'typescript', version: '7.0.2', exports: { './package.json': './package.json' } }) });
+      const found = resolveModuleTsc(dir);
+      expect(found).toEqual({ error: expect.stringContaining('bin') });
+    });
   });
 });

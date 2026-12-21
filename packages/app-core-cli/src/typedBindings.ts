@@ -88,20 +88,38 @@ function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, res
   };
 }
 
-function resolveModuleTsc(moduleDir: string): string | undefined {
+// The compiler of the typescript installed for the module. Resolves `typescript/package.json` (always exported) and joins its `bin.tsc`: typescript 7 has an
+// `exports` map without ./bin/tsc, so resolving the bin file directly fails although typescript is installed.
+export type ModuleTsc = { tsc: string } | { notInstalled: true } | { error: string };
+export function resolveModuleTsc(moduleDir: string): ModuleTsc {
+  let packageJson: string;
   try {
-    return createRequire(path.join(moduleDir, 'package.json')).resolve('typescript/bin/tsc');
-  } catch {
-    return undefined;
+    packageJson = createRequire(path.join(moduleDir, 'package.json')).resolve('typescript/package.json');
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND' ? { notInstalled: true } : { error: `typescript cannot be resolved from ${moduleDir}: ${err instanceof Error ? err.message : String(err)}` };
+  }
+  try {
+    const bin = (JSON.parse(fs.readFileSync(packageJson, 'utf8')) as { bin?: string | Record<string, string> }).bin;
+    const tsc = typeof bin === 'string' ? bin : bin?.['tsc'];
+    if (tsc === undefined) {
+      return { error: `the typescript at ${packageJson} declares no "bin.tsc": its compiler cannot be run` };
+    }
+    return { tsc: path.resolve(path.dirname(packageJson), tsc) };
+  } catch (err) {
+    return { error: `cannot read ${packageJson}: ${err instanceof Error ? err.message : String(err)}` };
   }
 }
 
 // Compiles the generated file with the typescript installed in the module. Findings: one per failing assertion, plus an explicit one when the compiler is missing or crashes.
 async function compileWithModuleTypescript(moduleDir: string, outDir: string, generatedFile: string, responseImports: ReadonlyMap<string, string[]>): Promise<string[]> {
-  const tsc = resolveModuleTsc(moduleDir);
-  if (tsc === undefined) {
+  const compiler = resolveModuleTsc(moduleDir);
+  if ('notInstalled' in compiler) {
     return [`typed binding types not compiled: typescript is not installed in ${moduleDir}: add it as a devDependency (npm install --save-dev typescript).`];
   }
+  if ('error' in compiler) {
+    return [`typed binding types not compiled: ${compiler.error}`];
+  }
+  const tsc = compiler.tsc;
   const moduleTsconfig = path.join(moduleDir, 'tsconfig.json');
   const config = {
     ...(fs.existsSync(moduleTsconfig) ? { extends: path.relative(outDir, moduleTsconfig).replace(/\\/g, '/') } : {}),

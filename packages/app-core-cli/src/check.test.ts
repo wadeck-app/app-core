@@ -31,6 +31,15 @@ function only(issues: CheckIssue[], file: string): CheckIssue {
   return found[0]!;
 }
 
+describe('checkModule: src/dsl-types.ts', () => {
+  it('accepts src/dsl-types.ts (the response types of the http sources), and still refuses any other file directly under src', async () => {
+    const ok = await issuesOf({ 'src/dsl-types.ts': 'export interface Stats { n: number }\n' });
+    expect(ok.filter((i) => i.file === 'src/dsl-types.ts')).toEqual([]);
+    const other = await issuesOf({ 'src/other.ts': 'export {};\n' });
+    expect(other.some((i) => i.file === 'src/other.ts' && /not allowed directly under src/.test(i.problem))).toBe(true);
+  });
+});
+
 describe('checkModule: a valid module', () => {
   it('passes and returns the parsed source manifest', async () => {
     const result = await checkModule(module_());
