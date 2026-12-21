@@ -68,7 +68,7 @@ export function TitleSection(): React.ReactElement {
 type Mode = 'none' | 'primary' | 'fixed';
 
 // The colour: the theme text, the primary color of the theme, or a fixed one chosen on the picker, from presets or typed.
-export function ColourSection({ pickerFirst = false }: { pickerFirst?: boolean }): React.ReactElement {
+export function ColourSection(): React.ReactElement {
   const eff = useEffectiveInstance();
   const mode: Mode = eff.color === undefined ? 'none' : eff.color === 'primary' ? 'primary' : 'fixed';
   const hex = eff.color !== undefined && isHex(eff.color) ? eff.color : FALLBACK_COLOR;
@@ -101,19 +101,18 @@ export function ColourSection({ pickerFirst = false }: { pickerFirst?: boolean }
   );
   return (
     <div className="space-y-2">
-      {pickerFirst && mode === 'fixed' ? picker : null}
       {modes}
-      {!pickerFirst && mode === 'fixed' ? picker : null}
+      {mode === 'fixed' ? picker : null}
     </div>
   );
 }
 
-export function LabelSection({ pickerFirst = false, colour = true }: { pickerFirst?: boolean; colour?: boolean }): React.ReactElement {
+export function LabelSection({ colour = true }: { colour?: boolean }): React.ReactElement {
   const eff = useEffectiveInstance();
   return (
     <div className="space-y-2">
       <CheckedText field="label" label={`Label, top left (max ${LIMITS.label})`} value={eff.label} onValid={(v) => patchOverrides({ label: v })} />
-      {colour ? <ColourSection pickerFirst={pickerFirst} /> : null}
+      {colour ? <ColourSection /> : null}
       <RadioGroup label="Size" orientation="horizontal" value={eff.size} onChange={(s) => patchOverrides({ size: s as Size })} options={SIZES.map((s) => ({ value: s, label: s }))} />
       <Switch label="Bold" checked={eff.bold} onChange={(b) => patchOverrides({ bold: b })} />
     </div>
@@ -127,18 +126,6 @@ export function ResetRow(): React.ReactElement {
     <div className="flex items-center justify-between gap-2">
       <span className="text-xs text-muted">{server.state === 'error' ? 'instance.json is refused: see the error on the page.' : 'Kept in this browser.'}</span>
       <ButtonAction label="Reset to the defaults" variant="secondary" size="xs" disabled={Object.keys(overrides).length === 0} disabledReason="Nothing was changed in this browser." onClick={resetOverrides} />
-    </div>
-  );
-}
-
-// The plain form: the preview, then every field stacked.
-export function InstanceForm({ fluid = false }: { fluid?: boolean }): React.ReactElement {
-  return (
-    <div className={`${fluid ? 'w-full p-4' : 'w-80 max-w-[calc(100vw-2rem)] p-1'} max-h-[min(36rem,calc(100vh-6rem))] space-y-3 overflow-y-auto text-sm`} data-instance-form>
-      <InstancePreview />
-      <TitleSection />
-      <LabelSection />
-      <ResetRow />
     </div>
   );
 }

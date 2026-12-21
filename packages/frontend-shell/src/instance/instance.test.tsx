@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstanceBrand } from './InstanceBrand.js';
-import { InstanceConfigProvider } from './InstanceConfigVariant.js';
 import { InstanceControl } from './InstanceControl.js';
 import { InstanceTitle } from './InstanceTitle.js';
 import { SETTINGS_KEY } from './instanceSettings.js';
@@ -10,21 +9,16 @@ import { InstanceNotice, InstanceProvider } from './useInstance.js';
 const answer = (status: number, body: unknown): void => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status }));
 };
-const choose = (variant: string): void => {
-  localStorage.setItem('ab.instance-config', variant);
-};
 
 const mount = () =>
   render(
     <InstanceProvider>
-      <InstanceConfigProvider>
         <InstanceNotice />
         <InstanceTitle />
         <b data-testid="brand">
           <InstanceBrand />
         </b>
         <InstanceControl />
-      </InstanceConfigProvider>
     </InstanceProvider>,
   );
 const brandEl = (): HTMLElement => screen.getByTestId('brand').querySelector('[data-instance-brand]') as HTMLElement;
@@ -78,7 +72,7 @@ describe('the defaults of instance.json', () => {
   });
 });
 
-describe('the control (default variant: sticky)', () => {
+describe('the control (two columns)', () => {
   beforeEach(() => answer(200, { label: 'DEV', color: '#d97706', titlePrefix: 'dev' }));
 
   it('changes the document title as the prefix is typed, and keeps it in the browser', async () => {
@@ -164,45 +158,16 @@ describe('the control (default variant: sticky)', () => {
   });
 });
 
-describe('the A/B variants of the control: all have the preview and the picker', () => {
+describe('the layout of the control: the preview, the fields and the picker', () => {
   beforeEach(() => answer(200, { label: 'DEV', color: '#d97706', titlePrefix: 'dev' }));
 
-  const fixed = (): void => {
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Colour' })).getByRole('radio', { name: 'Fixed' }));
-  };
-
-  for (const variant of ['stack', 'sticky', 'columns']) {
-    it(`${variant}: the icon opens the preview, the fields and the picker`, async () => {
-      choose(variant);
-      mount();
-      await open();
-      expect(document.querySelector('[data-instance-preview]')).not.toBeNull();
-      expect(screen.getByLabelText(/^Title prefix/)).toBeInTheDocument();
-      expect(screen.getByLabelText(/^Label/)).toBeInTheDocument();
-      fixed();
-      expect(screen.getByRole('slider', { name: 'Saturation and brightness' })).toBeInTheDocument();
-    });
-  }
-
-  it('tabs: the preview is shared, the fields are in the tabs Title and Label', async () => {
-    choose('tabs');
+  it('the icon opens the preview, the fields and the picker', async () => {
     mount();
     await open();
     expect(document.querySelector('[data-instance-preview]')).not.toBeNull();
     expect(screen.getByLabelText(/^Title prefix/)).toBeInTheDocument();
-    expect(screen.queryByLabelText(/^Label/)).toBeNull();
-    // Switching tabs and the picker inside the Label tab are checked in the browser (jsdom does not drive Radix tabs).
-    expect(screen.getByRole('tab', { name: 'Label' })).toBeInTheDocument();
-  });
-
-  it('drawer: the icon opens a drawer with the preview, the fields and the picker', async () => {
-    choose('drawer');
-    mount();
-    await open();
-    const dialog = await screen.findByRole('dialog');
-    expect(dialog.querySelector('[data-instance-preview]')).not.toBeNull();
-    expect(within(dialog).getByLabelText(/^Label/)).toBeInTheDocument();
-    fixed();
-    expect(within(dialog).getByRole('slider', { name: 'Saturation and brightness' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Label/)).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Colour' })).getByRole('radio', { name: 'Fixed' }));
+    expect(screen.getByRole('slider', { name: 'Saturation and brightness' })).toBeInTheDocument();
   });
 });
