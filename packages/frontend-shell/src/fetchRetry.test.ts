@@ -70,6 +70,20 @@ describe('fetcher: rides out a restart of app-core', () => {
     expect(getServerLink()).toBe('ok');
   });
 
+  it('logs the first retry of a request, and the end of the budget, naming the request and why', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    const p = fetcher('GET /api/modules/a/x');
+    const assertion = expect(p).rejects.toThrow('Failed to fetch');
+    await vi.advanceTimersByTimeAsync(120_000);
+    await assertion;
+    const lines = warn.mock.calls.map((c) => String(c[0]));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatch(/GET \/api\/modules\/a\/x.*Failed to fetch.*retrying for up to \d+ s/);
+    expect(lines[1]).toMatch(/GET \/api\/modules\/a\/x.*gave up after \d+ attempts/);
+    warn.mockRestore();
+  });
+
   it('gives the original error once the budget is used, and says the link is down', async () => {
     const f = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     vi.stubGlobal('fetch', f);

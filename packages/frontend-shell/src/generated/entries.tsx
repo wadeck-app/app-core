@@ -1387,7 +1387,8 @@ export const ImageGalleryEntry: ComponentRegistryEntry = {
 		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ImageGallery.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['label']
 		const items = coerceProp(resolveExpressionValue(node['items'], ctx), 'ImageGallery.items', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['items']
 		const thumbnailHeight = coerceProp(resolveExpressionValue(node['thumbnailHeight'], ctx), 'ImageGallery.thumbnailHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['thumbnailHeight']
-		return <ImageGallery label={label} items={items} thumbnailHeight={thumbnailHeight} />
+		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'ImageGallery.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['urlParam']
+		return <ImageGallery label={label} items={items} thumbnailHeight={thumbnailHeight} urlParam={urlParam} />
 	},
 }
 
@@ -3005,7 +3006,8 @@ FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [
 HighlightedTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","caseSensitive","query","text"] : [];
 IconEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["invisible","label","name","size","spin","tone"] : [];
 ImageEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["alt","enlargeable","fit","height","src"] : [];
-ImageGalleryEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","label","thumbnailHeight"] : [];
+ImageGalleryEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","label","thumbnailHeight","urlParam"] : [];
+ImageGalleryEntry.requiresContext = ["UrlParamContext"];
 JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","copyable","field","maxChars","maxHeight","row","wrap"] : [];
 KeyValueListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","items"] : [];
 LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","ariaLabel","ariaLive","defaultFollow","emptyText","fillHeight","fillOffset","follow","height","ink","lines","maxLines","onActiveMatchChange","onFollowChange","onMatchCountChange","onQueryChange","query","scrollToLine","search","searchMode","showFollowToggle","stripAnsi","textClassName","variant"] : [];

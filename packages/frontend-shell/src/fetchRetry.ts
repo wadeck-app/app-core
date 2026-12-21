@@ -6,6 +6,8 @@ import { markDown, markReachable, markReconnecting } from './serverLink.js';
 // jittered so the N sources of a page do not hit the server in the same instant.
 export const RETRY_DELAYS_MS = [250, 500, 1000, 2000, 3000, 3000, ...Array.from({ length: 17 }, () => 5000)] as const;
 
+const BUDGET_S = Math.round(RETRY_DELAYS_MS.reduce((sum, ms) => sum + ms, 0) / 1000);
+
 const RESTART_STATUSES = new Set([502, 503, 504]);
 
 const jitter = (ms: number): number => Math.round(ms * (0.8 + Math.random() * 0.4));
@@ -16,6 +18,7 @@ export const isIdempotent = (method: string): boolean => method === 'GET' || met
 
 export async function fetchWithRetry(path: string, init: RequestInit & { method?: string }): Promise<Response> {
   const retry = isIdempotent(init.method ?? 'GET');
+  const label = `${init.method ?? 'GET'} ${path}`;
   for (let attempt = 0; ; attempt += 1) {
     const delay = RETRY_DELAYS_MS[attempt];
     let failure: unknown;
@@ -39,13 +42,19 @@ export async function fetchWithRetry(path: string, init: RequestInit & { method?
       }
       throw failure;
     }
+    const why = res !== undefined ? `answered ${res.status}` : failure instanceof Error ? failure.message : String(failure);
     if (delay === undefined) {
       // Budget used: the original answer or error, nothing swallowed.
+      console.warn(`[shell] ${label}: ${why}, gave up after ${attempt + 1} attempts (~${BUDGET_S} s): app-core did not come back, check that it is running (its log says why).`);
       markDown();
       if (res !== undefined) {
         return res;
       }
       throw failure;
+    }
+    // One line per request (a page has several), not one per attempt.
+    if (attempt === 0) {
+      console.warn(`[shell] ${label}: ${why}, retrying for up to ${BUDGET_S} s (app-core is probably restarting).`);
     }
     markReconnecting();
     await new Promise<void>((resolve) => setTimeout(resolve, jitter(delay)));

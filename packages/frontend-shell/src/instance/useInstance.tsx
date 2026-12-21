@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { getErrorMessage } from '../errors.js';
+import { fetchWithRetry } from '../fetchRetry.js';
 import { resolve, useOverrides, type Effective } from './instanceSettings.js';
 
 export interface Instance {
@@ -14,7 +15,7 @@ export type InstanceState = { state: 'loading' } | { state: 'ready'; instance: I
 export const DEFAULT_INSTANCE: Instance = { label: 'app-core' };
 
 async function fetchInstance(): Promise<InstanceState> {
-  const res = await fetch('/api/instance');
+  const res = await fetchWithRetry('/api/instance', {});
   if (res.status === 422) {
     const body = (await res.json().catch(() => undefined)) as { message?: unknown } | undefined;
     return { state: 'error', message: typeof body?.message === 'string' ? body.message : 'GET /api/instance answered 422 without a message' };
