@@ -26,6 +26,8 @@ import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
 import { UnknownComponentHost } from './UnknownComponentHost.js';
 import { useModuleFonts } from './moduleFonts.js';
 import { AppLayout } from './layout/AppLayout.js';
+import { InstanceNotice, InstanceProvider } from './instance/useInstance.js';
+import { InstanceTitle } from './instance/InstanceTitle.js';
 import { navModulesFor } from './layout/navModel.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
 
@@ -85,6 +87,8 @@ export default function App(): React.ReactElement {
 
   return (
     <BrowserRouter>
+      {/* What tells this app-core from another (dev from prod): instance.json, read from /api/instance. */}
+      <InstanceProvider>
       {/* The one formatter of dates and times, from the user's settings: every date of the app goes through it. */}
       <DateSettingsProvider>
       {/* Provides UrlParamContext/RouterContext: module views bind components to URL params (e.g. Pagination `urlParam`). */}
@@ -98,6 +102,8 @@ export default function App(): React.ReactElement {
       <PaletteApplier />
       <SurfaceDepthApplier />
       <DensityApplier />
+      {/* The prefix of instance.json on every document title. */}
+      <InstanceTitle />
       {/* Development guard: a native control (button, input...) with unreadable text on its background is named in the console, with the component to use. */}
       <NativeControlGuard enabled={developing || abTests || scenarios} />
       <ScenariosEnabledContext.Provider value={scenariosOn}>
@@ -117,6 +123,7 @@ export default function App(): React.ReactElement {
           <ModuleLibsProvider value={libStatuses}>
             <UnknownComponentHost listed={modules.map((m) => m.id)}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
+              <InstanceNotice />
               {error ? (
                 <p role="alert" className="px-4 py-3 text-danger">
                   Failed to load modules: {String(error)}
@@ -190,6 +197,7 @@ export default function App(): React.ReactElement {
       </ScenariosEnabledContext.Provider>
       </AbExperiments>
       </DateSettingsProvider>
+      </InstanceProvider>
     </BrowserRouter>
   );
 }

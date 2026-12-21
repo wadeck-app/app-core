@@ -4,6 +4,7 @@ import { AppShell, useRootAccent, type ShellItem, type ShellLinkProps, type Shel
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { HeaderActionsProvider, IconButton } from '@wadeck-app/dsl-ui';
 import { TrailRow } from './TrailRow.js';
+import { InstanceBrand } from '../instance/InstanceBrand.js';
 import { useMenuCollapsed } from './useMenuCollapsed.js';
 import { Logo, moduleColor } from './Logo.js';
 import { NavSettings } from './NavSettings.js';
@@ -132,7 +133,7 @@ function AppLayoutBody({ modules, navModules, failed = [], standalone, children 
 
   return (
     <AppShell
-      brand={standalone === undefined ? 'app-core' : menuModule.title}
+      brand={standalone === undefined ? <InstanceBrand /> : menuModule.title}
       tabs={tabs}
       tabsLabel="Modules"
       menu={menu}

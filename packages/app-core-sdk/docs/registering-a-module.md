@@ -85,4 +85,9 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 - `APP_CORE_CONFIG_DIR` and `APP_CORE_PORT` still win over the profile.
 - A module is registered on dev while it is worked on; it reaches prod only through its CI, never from a developer's machine.
 - `install-local` prints `target: <profile> (config ..., port ...)` first. Once dev comes first (`DEV_FIRST` in `installLocal.ts`), it targets dev by default and refuses prod.
+- Tell the two apart at a glance with `<config dir>/instance.json` (all keys optional, read on every request, `GET /api/instance`):
+  `{"label": "DEV", "color": "#d97706", "titlePrefix": "dev"}`
+  - `label` replaces the bold "app-core" of the top bar (1-24 characters), drawn in `color` (`#rgb` or `#rrggbb`; without it the label stays plain).
+  - `titlePrefix` (1-16 characters) is added to every `document.title`, module pages included.
+  - A bad file (invalid JSON, unknown key, out-of-range value) is logged once by the server and shown as an error notice in the shell; the default look is used until it is fixed.
 - What a module saves (`ctx.dataDir`, e.g. the groups of agent-manager) lives in `<config dir>/data/<id>`, so dev starts empty. `app-core-cli data copy <id> [--from prod] [--to dev] [--force]` takes a one-way snapshot of it; nothing is shared live, a write on dev never reaches prod.

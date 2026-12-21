@@ -13,6 +13,7 @@ import { createRegisterGuard, resolveRegisterProtection } from './auth/registerG
 import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
 import { ModuleManager } from './loader.js';
 import { resolveConfigDir, resolveModulesDir } from './configDir.js';
+import { readInstance } from './instance.js';
 import { readRegistryEntries } from './registry.js';
 import { getErrorMessage } from './errors.js';
 import { orderByRequires, readRequiredIds } from './loadOrder.js';
@@ -184,6 +185,20 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   await server.register(clientLogRoutes);
   // What the shell cannot know from its build: settings of this server process, read once per page load.
   server.get('/api/shell-settings', { onSend: etagHook }, async () => ({ abTests: opts.abTests === true, scenarios: opts.scenarios === true, ...(opts.standalone === undefined ? {} : { standalone: { moduleId: opts.standalone.moduleId } }) }));
+  // What tells this app-core from another (dev from prod): <configDir>/instance.json, read on every request. A bad file is answered 422 and logged once (until the message changes).
+  let lastInstanceError: string | undefined;
+  server.get('/api/instance', async (_req, reply) => {
+    const result = readInstance(configDir);
+    if (result.ok) {
+      lastInstanceError = undefined;
+      return reply.header('Cache-Control', 'no-cache').send(result.instance);
+    }
+    if (result.error !== lastInstanceError) {
+      lastInstanceError = result.error;
+      process.stderr.write(`[app-core] instance file refused: ${result.error}\n`);
+    }
+    return reply.code(422).header('Cache-Control', 'no-cache').send({ error: 'invalid-instance', message: result.error });
+  });
   // The A/B tests the installed modules declare, over all their pages (see abTestScan.ts for what is exact and what is estimated).
   server.get('/api/ab-tests', { onSend: etagHook }, async () => {
     const inventory = await inventoryAbTests(manager.list());
