@@ -9,11 +9,13 @@ vi.mock('./useModules.js', () => ({
       modules: [
         { id: 'steady', version: '1.0.0', extensionPoints: [] },
         { id: 'late', version: '3.0.0', extensionPoints: [] },
+        { id: 'kept', version: '4.0.0', extensionPoints: [] },
       ],
       failed: [
         { id: 'ghost', source: '/x/manifest.json', error: 'ENOENT: no such file', failedAt: '2026-10-17T10:00:00.000Z' },
         { id: 'steady', source: '/y/manifest.json', error: 'bad yaml', failedAt: '2026-10-17T10:00:00.000Z', cause: 'error', stillRunning: '1.0.0' },
         { id: 'late', source: '/z/manifest.json', error: 'built for dsl-ui >=2', failedAt: '2026-10-17T10:00:00.000Z', cause: 'shared', stillRunning: '3.0.0' },
+        { id: 'kept', source: '/k/manifest.json', error: 'the manifest /k/manifest.json does not exist', failedAt: '2026-10-17T10:00:00.000Z', cause: 'stale', stillRunning: '4.0.0' },
       ],
     },
   }),
@@ -53,6 +55,16 @@ describe('App (modules that failed to load)', () => {
     expect(steady).toHaveTextContent('1.0.0');
     expect(steady).toHaveTextContent('bad yaml');
     expect(steady).toHaveTextContent('Fix it and register it again');
+  });
+
+  it('says a module that runs from its kept copy has lost its registered manifest, not that a newer build was refused', () => {
+    render(<App />);
+    const stale = screen.getByRole('note');
+    expect(stale).toHaveTextContent(/kept copy/);
+    expect(stale).toHaveTextContent(/kept 4\.0\.0/);
+    expect(stale).toHaveTextContent(/Register it again/);
+    expect(stale).not.toHaveTextContent(/refused/);
+    expect(within(screen.getByRole('status')).queryByText('kept')).toBeNull();
   });
 
   it('says a build refused for the shell version is tried again by itself', () => {

@@ -123,6 +123,7 @@ import { ConfirmDialog } from '@wadeck-app/dsl-ui/dist/components/overlay/Confir
 import { ContextMenu } from '@wadeck-app/dsl-ui/dist/components/overlay/ContextMenu.js'
 import { Dialog } from '@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js'
 import { DialogButton } from '@wadeck-app/dsl-ui/dist/components/overlay/DialogButton.js'
+import { DialogCancel } from '@wadeck-app/dsl-ui/dist/components/overlay/DialogCancel.js'
 import { DialogForm } from '@wadeck-app/dsl-ui/dist/components/overlay/DialogForm.js'
 import { Drawer } from '@wadeck-app/dsl-ui/dist/components/overlay/Drawer.js'
 import { Popover } from '@wadeck-app/dsl-ui/dist/components/overlay/Popover.js'
@@ -1125,6 +1126,7 @@ export const TextButtonEntry: ComponentRegistryEntry = {
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TextButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: ({ node, registry, ctx }: RegistryRenderProps) => {
 		const items = node['items'] as unknown[] | undefined
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'TextButton.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['label']
 		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'TextButton.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['onClick']
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'TextButton.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['ariaLabel']
 		const fullWidth = coerceProp(resolveExpressionValue(node['fullWidth'], ctx), 'TextButton.fullWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['fullWidth']
@@ -1137,7 +1139,7 @@ export const TextButtonEntry: ComponentRegistryEntry = {
 		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['elementRef']
 		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TextButton.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['data']
 		return (
-			<TextButton onClick={onClick} ariaLabel={ariaLabel} fullWidth={fullWidth} disabled={disabled} disabledReason={disabledReason} hoverIcon={hoverIcon} ariaExpanded={ariaExpanded} ariaControls={ariaControls} popup={popup} elementRef={elementRef} data={data}>
+			<TextButton label={label} onClick={onClick} ariaLabel={ariaLabel} fullWidth={fullWidth} disabled={disabled} disabledReason={disabledReason} hoverIcon={hoverIcon} ariaExpanded={ariaExpanded} ariaControls={ariaControls} popup={popup} elementRef={elementRef} data={data}>
 				{items ? renderChildren(items, registry, ctx) : null}
 			</TextButton>
 		)
@@ -2555,8 +2557,10 @@ export const DialogEntry: ComponentRegistryEntry = {
 		const discardPrompt = coerceProp(resolveExpressionValue(node['discardPrompt'], ctx), 'Dialog.discardPrompt', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js').DialogProps['discardPrompt']
 		const keepEditingLabel = coerceProp(resolveExpressionValue(node['keepEditingLabel'], ctx), 'Dialog.keepEditingLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js').DialogProps['keepEditingLabel']
 		const discardLabel = coerceProp(resolveExpressionValue(node['discardLabel'], ctx), 'Dialog.discardLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js').DialogProps['discardLabel']
+		const phoneFullScreen = coerceProp(resolveExpressionValue(node['phoneFullScreen'], ctx), 'Dialog.phoneFullScreen', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js').DialogProps['phoneFullScreen']
+		const alert = coerceProp(resolveExpressionValue(node['alert'], ctx), 'Dialog.alert', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/Dialog.js').DialogProps['alert']
 		return (
-			<Dialog title={title} titleContent={titleContent ? renderChildren(titleContent, registry, ctx) : null} trigger={trigger ? renderChildren(trigger, registry, ctx) : null} open={open} onOpenChange={onOpenChange} actions={actions ? renderChildren(actions, registry, ctx) : null} size={size} dismissible={dismissible} descriptionId={descriptionId} dirty={dirty} discardPrompt={discardPrompt} keepEditingLabel={keepEditingLabel} discardLabel={discardLabel}>
+			<Dialog title={title} titleContent={titleContent ? renderChildren(titleContent, registry, ctx) : null} trigger={trigger ? renderChildren(trigger, registry, ctx) : null} open={open} onOpenChange={onOpenChange} actions={actions ? renderChildren(actions, registry, ctx) : null} size={size} dismissible={dismissible} descriptionId={descriptionId} dirty={dirty} discardPrompt={discardPrompt} keepEditingLabel={keepEditingLabel} discardLabel={discardLabel} phoneFullScreen={phoneFullScreen} alert={alert}>
 				{items ? renderChildren(items, registry, ctx) : null}
 			</Dialog>
 		)
@@ -2579,6 +2583,18 @@ export const DialogButtonEntry: ComponentRegistryEntry = {
 		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'DialogButton.onAction', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/DialogButton.js').DialogButtonProps['onAction']
 		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'DialogButton.actionPending', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/DialogButton.js').DialogButtonProps['actionPending']
 		return <DialogButton label={label} variant={variant} action={action} params={params} body={body} closesDialog={closesDialog} disabled={disabled} disabledReason={disabledReason} onAction={onAction} actionPending={actionPending} />
+	},
+}
+
+export const DialogCancelEntry: ComponentRegistryEntry = {
+	name: 'DialogCancel', category: 'atomic', tags: ["button","dialog-action","action-bar-item"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DialogCancelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'DialogCancel.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/DialogCancel.js').DialogCancelProps['label']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'DialogCancel.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/DialogCancel.js').DialogCancelProps['disabled']
+		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'DialogCancel.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/overlay/DialogCancel.js').DialogCancelProps['disabledReason']
+		return <DialogCancel label={label} disabled={disabled} disabledReason={disabledReason} />
 	},
 }
 
@@ -2925,6 +2941,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	ContextMenuEntry,
 	DialogEntry,
 	DialogButtonEntry,
+	DialogCancelEntry,
 	DialogFormEntry,
 	DrawerEntry,
 	PopoverEntry,
@@ -2966,7 +2983,7 @@ SegmentedControlEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria
 SliderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","disabled","label","max","min","showValue","step"] : [];
 SwitchEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","label","size"] : [];
 TextButtonEntry.allowedChildren = {"items":["atomic"]};
-TextButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaExpanded","ariaLabel","data","disabled","disabledReason","elementRef","fullWidth","hoverIcon","items","onClick","popup"] : [];
+TextButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaExpanded","ariaLabel","data","disabled","disabledReason","elementRef","fullWidth","hoverIcon","items","label","onClick","popup"] : [];
 ThemePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options"] : [];
 ThemePickerEntry.requiresContext = ["ThemeContext"];
 ToggleButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","disabledReason","label","size"] : [];
@@ -3095,10 +3112,12 @@ ConfirmDialogEntry.allowedChildren = {"message":["content"]};
 ConfirmDialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["busy","confirmLabel","confirmVariant","error","initialFocus","message","onCancel","onConfirm","onOpenChange","open","title"] : [];
 ContextMenuEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","anchorPoint","items","onOpenChange","open","side","trigger"] : [];
 DialogEntry.allowedChildren = {"titleContent":["atomic","composite"],"trigger":["button"],"items":["atomic","composite","disposition"],"actions":["action-bar-item"]};
-DialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","descriptionId","dirty","discardLabel","discardPrompt","dismissible","items","keepEditingLabel","onOpenChange","open","size","title","titleContent","trigger"] : [];
-DialogEntry.providesContext = ["DialogCloseContext"];
+DialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","alert","descriptionId","dirty","discardLabel","discardPrompt","dismissible","items","keepEditingLabel","onOpenChange","open","phoneFullScreen","size","title","titleContent","trigger"] : [];
+DialogEntry.providesContext = ["DialogCloseContext","DialogRequestCloseContext"];
 DialogButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","body","closesDialog","disabled","disabledReason","label","onAction","params","variant"] : [];
 DialogButtonEntry.requiresContext = ["DialogCloseContext"];
+DialogCancelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","label"] : [];
+DialogCancelEntry.requiresContext = ["DialogRequestCloseContext"];
 DialogFormEntry.allowedChildren = {"fields":["field"]};
 DialogFormEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["fields","initialData","onClose","onSubmit","onSubmitEdit","size","title","visible"] : [];
 DrawerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["footer","hideCloseButton","items","onClose","open","side","size","title"] : [];

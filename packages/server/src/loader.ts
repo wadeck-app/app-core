@@ -24,6 +24,7 @@ import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, 
 import { orderByRequires, readRequiredIds } from './loadOrder.js';
 import { isUnloadable, loadCommonJs } from './commonJsBackend.js';
 import { fileVersion } from './conditionalGet.js';
+import { cachedManifestPath, removeModuleCopy, storeModuleCopy } from './moduleCache.js';
 
 const nodeRequire = createRequire(import.meta.url);
 
@@ -37,7 +38,11 @@ export class ModuleRequirementError extends Error {
 
 // The manifest file itself cannot be used (missing, unreadable, not JSON): the request was fine, the path or the file is not.
 export class ManifestFileError extends Error {
-  constructor(message: string) {
+  // `missing`: the file does not exist (ENOENT); the only case a kept copy of the module may stand in for.
+  constructor(
+    message: string,
+    readonly missing = false,
+  ) {
     super(message);
     this.name = 'ManifestFileError';
   }
@@ -78,8 +83,10 @@ export interface LoadedModule {
   id: string;
   manifest: Manifest;
   manifestDir: string;
-  // The manifest file this instance was loaded from.
+  // The manifest file registered for this module (may no longer exist when `staleError` is set).
   source: string;
+  // Set when the registered manifest is gone and this instance runs from the kept copy (manifestDir is inside it); the missing-file error.
+  staleError?: string;
   moduleContext: ModuleContext;
   resolvedViews: Array<{ kind: string; slot: string; label?: string; view: unknown; rawYaml: string; order?: number; path?: string; width?: number; height?: number }>;
   // Cache-busted URLs of the module's runtime-loaded components (served from /api/modules/<id>/_lib/).
@@ -127,7 +134,9 @@ function writeWarning(message: string): void {
 // shared: the module's dslLib.shared asks a version of a shared package (dsl-ui...) the served shell does not provide; retried automatically
 // when the shell's build-info.json changes (the shell was updated), see recoverShared.
 // error: anything else (invalid manifest, setup or migrate threw, ...); only a new registration retries it.
-export type FailureCause = 'requirement' | 'shared' | 'error';
+// stale: not a failure of the module: the registered manifest is gone and the module runs from the copy of its last good load (listed
+// under "failed" with `stillRunning`); cleared when a valid path is registered.
+export type FailureCause = 'requirement' | 'shared' | 'error' | 'stale';
 
 export interface FailedModule {
   id: string;
@@ -178,6 +187,8 @@ export class ModuleManager {
   private failed = new Map<string, FailedModule>();
   // What the shell served when each 'shared' failure was recorded: a failure is retried when this is no longer what the shell serves.
   private sharedAtFailure = new Map<string, unknown>();
+  // The modules whose "running from the copy" line was written: it is said once until the module loads from a real path again.
+  private staleSaid = new Set<string>();
   private readonly hookTimeoutMs: number;
   // Per-module chain: loads, unloads and forgets of one id never interleave across their awaits. Locks are only
   // ever taken provider first, then the modules that require it, so they cannot deadlock (a require cycle between
@@ -317,6 +328,11 @@ export class ModuleManager {
     try {
       const loaded = await this.load(entry, progress);
       this.failed.delete(entry.id);
+      if (loaded.staleError !== undefined) {
+        this.failed.set(entry.id, { id: entry.id, source: entry.source.path, error: loaded.staleError, failedAt: new Date().toISOString(), cause: 'stale' });
+      } else {
+        this.staleSaid.delete(entry.id);
+      }
       this.reloads.end(entry.id);
       this.changed();
       return loaded;
@@ -391,6 +407,7 @@ export class ModuleManager {
       if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
         throw new ManifestFileError(
           `module "${id}": the manifest ${manifestPath} does not exist. Fix: register the absolute path of the packaged manifest ("app-core-cli package" writes <module>/dist-module/manifest.json), or correct the path.`,
+          true,
         );
       }
       throw new ManifestFileError(`module "${id}": cannot read the manifest ${manifestPath}: ${getErrorMessage(err)}. Fix: register the path of the packaged manifest.json file, and check its permissions.`);
@@ -411,9 +428,24 @@ export class ModuleManager {
   // version), setup, and finally the persisted version. A failure after the teardown leaves the module
   // failed: the old instance is not restored. `progress.applied` tells the caller which side of that line a failure was on.
   private async load(entry: RegistryEntry, progress: { applied: boolean }): Promise<LoadedModule> {
-    const manifestPath = entry.source.path;
+    const registeredPath = entry.source.path;
+    let manifestPath = registeredPath;
+    let staleError: string | undefined;
+    let raw: unknown;
+    try {
+      raw = this.readManifestFile(entry.id, registeredPath);
+    } catch (err) {
+      // Only a manifest that is gone is covered by the copy of the last good load; a bad file stays a failure, never masked.
+      const cached = err instanceof ManifestFileError && err.missing ? cachedManifestPath(this.options.configDir, entry.id) : undefined;
+      if (cached === undefined) {
+        throw err;
+      }
+      staleError = getErrorMessage(err);
+      manifestPath = cached;
+      raw = this.readManifestFile(entry.id, cached);
+    }
     const manifestDir = path.dirname(manifestPath);
-    const manifest = parseManifest(this.readManifestFile(entry.id, manifestPath));
+    const manifest = parseManifest(raw);
     if (manifest.id !== entry.id) {
       throw new ManifestIdMismatchError(entry.id, manifest.id, manifestPath);
     }
@@ -527,7 +559,8 @@ export class ModuleManager {
         id: entry.id,
         manifest,
         manifestDir,
-        source: manifestPath,
+        source: registeredPath,
+        ...(staleError === undefined ? {} : { staleError }),
         moduleContext,
         resolvedViews,
         dslLib,
@@ -542,6 +575,7 @@ export class ModuleManager {
       };
       this.loaded.set(entry.id, loadedModule);
       this.changed();
+      this.keepCopy(entry.id, manifest.version, registeredPath, staleError);
       // Said once in the logs when the module loads; the answer of GET /api/modules is the live one. Not while the registry is being
       // loaded at startup: an optional provider that comes later in the registry would be reported as missing (see reportOptionalWarnings).
       if (!this.deferOptionalWarnings) {
@@ -551,6 +585,27 @@ export class ModuleManager {
     } catch (err) {
       releaseAll();
       throw err;
+    }
+  }
+
+  // After a successful load: keeps a copy of the folder of the manifest (unless the same version is there), or, when the module runs from the
+  // copy, says so once. Neither can fail the load: a copy that cannot be written is a warning that names the fix.
+  private keepCopy(id: string, version: string, registeredPath: string, staleError: string | undefined): void {
+    const warn = this.options.onWarning ?? writeWarning;
+    if (staleError !== undefined) {
+      if (!this.staleSaid.has(id)) {
+        this.staleSaid.add(id);
+        warn(
+          `module "${id}" runs from its kept copy (version ${version}): the registered manifest ${registeredPath} does not exist. ` +
+            `Fix: re-register the module with the path of its current manifest (GET /api/modules lists it under "failed", cause "stale").`,
+        );
+      }
+      return;
+    }
+    try {
+      storeModuleCopy(this.options.configDir, id, registeredPath, version);
+    } catch (err) {
+      warn(getErrorMessage(err));
     }
   }
 
@@ -829,8 +884,10 @@ export class ModuleManager {
       const wasKnown = this.loaded.has(id) || this.failed.has(id);
       await this.unloadNow(id, 'unregister', { kind: 'unregistered' }, report);
       this.failed.delete(id);
+      this.staleSaid.delete(id);
       this.changed();
       clearModuleState(this.options.configDir, id);
+      removeModuleCopy(this.options.configDir, id);
       return wasKnown;
     });
     await this.recoverFailed(report);

@@ -72,7 +72,9 @@ export default function App(): React.ReactElement {
   const modules = data?.modules ?? NO_MODULES;
   const failedModules = data?.failed ?? [];
   // A refused update is not a module that is down: its previous version still serves the users (`stillRunning`, set by the server).
-  const refusedUpdates = failedModules.filter((f) => f.stillRunning !== undefined);
+  const refusedUpdates = failedModules.filter((f) => f.stillRunning !== undefined && f.cause !== 'stale');
+  // A stale module runs from the copy the server kept of its last good load: its registered manifest is gone.
+  const staleModules = failedModules.filter((f) => f.cause === 'stale');
   const downModules = failedModules.filter((f) => f.stillRunning === undefined);
   const libStatuses = useModuleLibs(modules);
   useModuleFonts(modules);
@@ -139,6 +141,18 @@ export default function App(): React.ReactElement {
                     {downModules.map((f) => (
                       <li key={f.id}>
                         <strong>{f.id}</strong>: {f.error}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {staleModules.length > 0 ? (
+                <div role="note" className="px-4 py-3 text-warning">
+                  <p>These modules run from the kept copy of their last good load, their registered manifest is gone:</p>
+                  <ul className="list-disc pl-6">
+                    {staleModules.map((f) => (
+                      <li key={f.id}>
+                        <strong>{f.id}</strong> kept {f.stillRunning}: {f.error} Register it again with the path of its current manifest.
                       </li>
                     ))}
                   </ul>

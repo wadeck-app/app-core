@@ -81,6 +81,8 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 | Config dir (PIN, auth, logs, modules, port file) | `~/.config/app-core-dev` | `~/.config/app-core` |
 | Receives | work in progress, hot reload (`install-local`, `app-core-cli dev`) | published builds, once the CI of the module is green |
 
+A registered manifest that disappears (the owner replaced its versioned folder) does not take the module down: app-core keeps a copy of the folder of the last good load (`<config dir>/module-cache/<id>`) and serves it, and lists the module in `GET /api/modules` under `failed` with `cause: "stale"` and `stillRunning`, until the owner registers the path of its current manifest. Only a missing file falls back: invalid JSON or an invalid manifest still fails.
+
 Only dev runs on the user's desktop since 2026-12-21: no env is needed, and the prod folder is no longer used.
 
 - `registerModule`, `unregisterModule` and `resolveAppCorePort` follow `APP_CORE_PROFILE` (an invalid value throws; it never falls back to the other instance).
