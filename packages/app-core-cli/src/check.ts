@@ -807,7 +807,7 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
 }
 
 // The typed binding check (dsl-renderer buildPageTypesFile) on the views the manifest points at. A warning until BINDING_CHECK_ERRORS_FROM, an error after.
-async function bindingWarnings(moduleDir: string, manifest: { extensionPoints: { slot: string; view: { type: string; value: unknown } }[] }, viewCheck: ViewCheckContext): Promise<string[]> {
+async function bindingWarnings(moduleDir: string, manifest: { id: string; extensionPoints: { slot: string; view: { type: string; value: unknown } }[] }, viewCheck: ViewCheckContext): Promise<string[]> {
   // A view contributed to a slot of a module's page (`<module>:<name>`, not its menu) reads the $sources of that host page, declared in another module: not judgeable here.
   const isContribution = (slot: string): boolean => splitCustomSlot(slot) !== undefined && menuSlotProvider(slot) === undefined;
   const contributed = manifest.extensionPoints
@@ -827,7 +827,7 @@ async function bindingWarnings(moduleDir: string, manifest: { extensionPoints: {
   if (viewCheck.componentTypes === undefined) {
     return [`typed binding check not run: the shell bundled with this CLI has no componentTypes in its build-info.json. Rebuild the CLI ("npm run build:full" in app-core) or update it.`];
   }
-  const found = await checkTypedBindings(moduleDir, files, viewCheck.componentTypes);
+  const found = await checkTypedBindings(moduleDir, files, viewCheck.componentTypes, { id: manifest.id });
   const grace = `a warning until ${BINDING_CHECK_ERRORS_FROM}, then an error`;
   return [...contributed, ...found.problems.map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
 }

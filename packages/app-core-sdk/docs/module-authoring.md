@@ -865,7 +865,10 @@ You write the React source in the module, in `src/dsl-components/`; `package` bu
 src/dsl-components/
   index.ts      default export = ComponentRegistryEntry[]
   style.css     precompiled CSS for those components (the shell does not scan your classes)
+  <Name>Props.ts  `export interface <Name>Props { ... }`: the props the YAML node `<moduleId>:<Name>` passes
 ```
+
+The typed binding check judges the props bound to `$sources` on a view node `<moduleId>:<Name>` of your own module against `<Name>Props` (without that file the node is reported, naming the file to create). The components of other modules are not typed yet.
 
 Declare it in the source manifest with the ranges you built against; `package` adds `entry` and `css`:
 

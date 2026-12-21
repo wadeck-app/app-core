@@ -30,6 +30,8 @@ interface Options {
   response?: string;
   // Body of the Progress node, one binding per line.
   bindings?: string;
+  // Files written into the module besides the view (path from the module root).
+  files?: Record<string, string>;
   // The whole view, replacing the Progress node (the `$sources` block is still prepended).
   body?: string;
   typescript?: boolean;
@@ -40,7 +42,7 @@ function moduleWith(options: Options = {}): { dir: string; view: string } {
   const response = options.response === undefined ? '' : `    response: ${options.response}\n`;
   const bindings = options.bindings ?? 'value: $sources.s.count\n';
   const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}${options.body ?? `$type: Progress\n${bindings}`}`;
-  const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view };
+  const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view, ...options.files };
   if (options.dslTypes !== undefined) {
     files[options.legacyPlace === true ? 'src/dsl-types.ts' : 'src/commons/dsl-types.ts'] = options.dslTypes;
   }
@@ -54,7 +56,7 @@ function moduleWith(options: Options = {}): { dir: string; view: string } {
 
 async function problemsOf(options: Options): Promise<string[]> {
   const { dir, view } = moduleWith(options);
-  return (await checkTypedBindings(dir, [view], SHELL)).problems;
+  return (await checkTypedBindings(dir, [view], SHELL, { id: 'tiny' })).problems;
 }
 
 describe('typedBindings: the generated page types are compiled with the typescript of the module', () => {
@@ -137,6 +139,33 @@ describe('typedBindings: the generated page types are compiled with the typescri
     const body = '$type: AbTest\nid: t\nlabel: T\ninitial: a\nvariants:\n  a:\n    label: A\n    hint: h\n    view:\n      $type: Badge\n      label: $sources.s.rows\n';
     const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body });
     expect(found.join('\n')).toContain('label <- $sources.s.rows');
+  });
+
+  // A component of the module itself (`tiny:RunBars`): its props type is `RunBarsProps`, exported by src/dsl-components/RunBarsProps.ts.
+  describe('a component of the module itself', () => {
+    const PROPS = 'export interface RunBarsProps { count: number; label: string }\n';
+    const bar = (binding: string): string => `$type: 'tiny:RunBars'\n${binding}\n`;
+    const files = { 'src/dsl-components/RunBarsProps.ts': PROPS };
+
+    it('judges its bound props against <Name>Props: a string for a number is reported with the YAML path', async () => {
+      const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', files, body: bar('count: $sources.s.label') });
+      expect(found.join('\n')).toContain('count <- $sources.s.label');
+    });
+
+    it('says nothing when the bindings fit', async () => {
+      expect(await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', files, body: bar('count: $sources.s.count\nlabel: $sources.s.label') })).toEqual([]);
+    });
+
+    it('names the file to create when the component has no <Name>Props.ts', async () => {
+      const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: bar('count: $sources.s.count') });
+      expect(found.join('\n')).toContain('src/dsl-components/RunBarsProps.ts');
+      expect(found.join('\n')).toContain('RunBarsProps');
+    });
+
+    it('still refuses a component of another module, saying so', async () => {
+      const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', files, body: "$type: 'other:Board'\ncount: $sources.s.count\n" });
+      expect(found.join('\n')).toMatch(/other:Board.*another module/);
+    });
   });
 
   it('leaves nothing in the module tree', async () => {

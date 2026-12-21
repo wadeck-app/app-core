@@ -29,6 +29,7 @@ export async function checkTypedBindings(
   moduleDir: string,
   viewFiles: readonly string[],
   shellComponents: Readonly<Record<string, string>>,
+  own?: { id: string },
 ): Promise<BindingFindings> {
   if (viewFiles.length === 0) {
     return { problems: [], unchecked: [] };
@@ -44,7 +45,7 @@ export async function checkTypedBindings(
     const result = await buildPageTypesFile(moduleDir, {
       sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports, legacyUsed) } },
       actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
-      componentTypes: shellComponentTypes(shellComponents),
+      componentTypes: shellComponentTypes(shellComponents, own === undefined ? undefined : { id: own.id, dir: moduleDir }),
       pages: viewFiles,
       outFile,
     });
