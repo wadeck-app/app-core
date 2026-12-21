@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { PROFILE_DEFAULTS } from '@wadeck-app/app-core-server/profile';
 import { MODULE_ID_PATTERN, MODULE_ID_RULE } from '@wadeck-app/app-core-server/moduleId';
-import { resolveDataDir } from '@wadeck-app/app-core-server/moduleState';
+import { resolveOwnDataDir } from '@wadeck-app/app-core-server/moduleState';
 
 export interface CopyDataOptions {
   moduleId: string;
@@ -25,8 +25,8 @@ export function copyModuleData(options: CopyDataOptions): { from: string; to: st
   if (path.resolve(options.fromConfigDir) === path.resolve(options.toConfigDir)) {
     throw new Error(`The source and the target are the same config dir (${options.fromConfigDir}). Choose two different instances (--from prod --to dev).`);
   }
-  const from = resolveDataDir(options.fromConfigDir, options.moduleId);
-  const to = resolveDataDir(options.toConfigDir, options.moduleId);
+  const from = resolveOwnDataDir(options.fromConfigDir, options.moduleId);
+  const to = resolveOwnDataDir(options.toConfigDir, options.moduleId);
   if (!fs.existsSync(from) || !fs.statSync(from).isDirectory() || fs.readdirSync(from).length === 0) {
     throw new Error(`The source has no data for module "${options.moduleId}" (looked in ${from}). Nothing was copied: check the module id and that the source instance has run it.`);
   }
