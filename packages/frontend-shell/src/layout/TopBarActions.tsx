@@ -8,6 +8,7 @@ import { LockControl } from '../auth/LockControl.js';
 import { UpdateControl } from '../update/UpdateControl.js';
 import { ScenarioControl } from '../scenarios/ScenarioControls.js';
 import { ThemeControls } from '../theme/ThemeControls.js';
+import { InstanceControl } from '../instance/InstanceControl.js';
 import { TopBarPopover } from './TopBarPopover.js';
 import { useNarrowBar } from './useNarrowBar.js';
 
@@ -28,6 +29,7 @@ export function TopBarActions({ modules, failed = [] }: { modules: LoadedModuleS
       <DateSettingsButton />
       <VersionsMenu modules={modules} failed={failed} />
       <ThemeControls />
+      <InstanceControl />
     </>
   );
   if (narrow) {

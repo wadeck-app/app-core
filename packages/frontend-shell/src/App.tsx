@@ -28,6 +28,7 @@ import { useModuleFonts } from './moduleFonts.js';
 import { AppLayout } from './layout/AppLayout.js';
 import { InstanceNotice, InstanceProvider } from './instance/useInstance.js';
 import { InstanceTitle } from './instance/InstanceTitle.js';
+import { InstanceConfigProvider } from './instance/InstanceConfigVariant.js';
 import { navModulesFor } from './layout/navModel.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
 
@@ -107,6 +108,8 @@ export default function App(): React.ReactElement {
       {/* Development guard: a native control (button, input...) with unreadable text on its background is named in the console, with the component to use. */}
       <NativeControlGuard enabled={developing || abTests || scenarios} />
       <ScenariosEnabledContext.Provider value={scenariosOn}>
+      {/* A/B "Instance control": where the label and the title are configured (read by the top bar and the brand). */}
+      <InstanceConfigProvider>
       <RouterProvider>
         <ToastProvider>
           <ConfirmProvider confirm={confirm}>
@@ -194,6 +197,7 @@ export default function App(): React.ReactElement {
           </ConfirmProvider>
         </ToastProvider>
       </RouterProvider>
+      </InstanceConfigProvider>
       </ScenariosEnabledContext.Provider>
       </AbExperiments>
       </DateSettingsProvider>

@@ -89,5 +89,6 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
   `{"label": "DEV", "color": "#d97706", "titlePrefix": "dev"}`
   - `label` replaces the bold "app-core" of the top bar (1-24 characters), drawn in `color` (`#rgb` or `#rrggbb`; without it the label stays plain).
   - `titlePrefix` (1-16 characters) is added to every `document.title`, module pages included.
+  - These are the defaults: the tag icon of the top bar edits label, colour, size and title prefix in the browser (localStorage, per origin, so dev and prod are separate); "Reset to the defaults" drops them.
   - A bad file (invalid JSON, unknown key, out-of-range value) is logged once by the server and shown as an error notice in the shell; the default look is used until it is fixed.
 - What a module saves (`ctx.dataDir`, e.g. the groups of agent-manager) lives in `<config dir>/data/<id>`, so dev starts empty. `app-core-cli data copy <id> [--from prod] [--to dev] [--force]` takes a one-way snapshot of it; nothing is shared live, a write on dev never reaches prod.

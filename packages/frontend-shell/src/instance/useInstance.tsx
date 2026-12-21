@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { getErrorMessage } from '../errors.js';
+import { resolve, useOverrides, type Effective } from './instanceSettings.js';
 
 export interface Instance {
   label: string;
@@ -31,6 +32,11 @@ async function fetchInstance(): Promise<InstanceState> {
 const InstanceContext = createContext<InstanceState>({ state: 'loading' });
 
 export const instanceOf = (s: InstanceState): Instance => (s.state === 'ready' ? s.instance : DEFAULT_INSTANCE);
+// What the page shows: the user's choices of this browser over the defaults of instance.json.
+export function useEffectiveInstance(): Effective {
+  const defaults = instanceOf(useContext(InstanceContext));
+  return resolve(defaults, useOverrides());
+}
 export const useInstanceState = (): InstanceState => useContext(InstanceContext);
 
 // Read at load and again when the tab gets the focus back (the file is edited on disk, the server reads it on every request).
