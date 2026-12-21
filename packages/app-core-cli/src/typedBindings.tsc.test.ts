@@ -4,10 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { checkTypedBindings } from './typedBindings.js';
 import { makeModule, removeModule } from './test-helpers/makeModule.js';
 
-const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
-const buildInfo = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'public/build-info.json'), 'utf8')) as { componentTypes: Record<string, string> };
-// The shell types of the real dsl-ui components (`Progress.value` and `Progress.max` are `number | undefined`).
-const SHELL = { Progress: buildInfo.componentTypes.Progress };
+// The shell's type of a real dsl-ui component, as the generated entries of the shell give it (`Progress.value` and `Progress.max` are `number | undefined`).
+// Written here, not read from public/build-info.json: that file only exists after `npm run build:full`, which CI does not run before the tests.
+const SHELL = { Progress: "import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps" };
 
 const DSL_TYPES = 'export interface Stats { count: number; label: string }\n';
 
