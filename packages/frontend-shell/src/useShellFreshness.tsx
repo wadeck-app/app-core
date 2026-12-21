@@ -36,7 +36,7 @@ export function ShellFreshness(): React.ReactElement | null {
     return null;
   }
   return (
-    <div role="status" className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded border border-warning bg-surface px-4 py-2 text-warning shadow-lg">
+    <div role="status" className="fixed bottom-[calc(1rem+var(--floating-bottom-offset,0px))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded border border-warning bg-surface px-4 py-2 text-warning shadow-lg">
       <span>app-core was updated: reload to use the new version.</span>
       <ButtonAction label="Reload" variant="primary" onClick={() => window.location.reload()} />
     </div>

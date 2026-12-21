@@ -36,4 +36,12 @@ describe('ServerLinkNotice', () => {
     act(() => markDown());
     expect(screen.getByRole('status').textContent).toContain(`not answering at ${window.location.origin}`);
   });
+
+  // The A/B dock sits at the bottom center: a floating notice rises above it with `--floating-bottom-offset` (as the bulk-actions bar of dsl-ui does).
+  it('rises above the A/B dock (--floating-bottom-offset), never under it', () => {
+    render(<ServerLinkNotice />);
+    act(() => markReconnecting());
+    act(() => markDown());
+    expect(screen.getByRole('status').className).toContain('var(--floating-bottom-offset');
+  });
 });

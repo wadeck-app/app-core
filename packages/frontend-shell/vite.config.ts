@@ -4,6 +4,7 @@ import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { entriesGeneratorUrl, restartOnDslUpdate } from './viteRestartOnDslUpdate';
 import { providedHostContexts } from './src/hostContexts';
+import { lastGood } from './viteLastGood';
 
 // Phase 1c: wires the real @wadeck-app/dsl-renderer entriesGenerator (the actual
 // working precedent is orchestrator/packages/orch-app's vite.config.ts, not
@@ -38,6 +39,8 @@ export default defineConfig(async ({ command }) => {
     // The root package-lock.json is where `npm install` of a new dsl ends: see restartOnDslUpdate.
     plugins: [
       react(),
+      // Dev only: the page shows the last version of the sources that passed the type check, never a half-written one (viteLastGood.ts).
+      lastGood({ projectDir: fileURLToPath(new URL('.', import.meta.url)) }),
       // The host contexts this shell provides (src/hostContexts.ts), next to the build: scripts/build-info.mjs moves them into build-info.json.
       { name: 'app-core-host-contexts', generateBundle() { this.emitFile({ type: 'asset', fileName: HOST_CONTEXTS_FILE, source: JSON.stringify(providedHostContexts()) }); } },
       { name: 'app-core-shell-build-id', generateBundle() { this.emitFile({ type: 'asset', fileName: SHELL_BUILD_ID_FILE, source: JSON.stringify(shellBuildId) }); } },
@@ -56,6 +59,8 @@ export default defineConfig(async ({ command }) => {
     },
     base: '/',
     server: {
+      // No red overlay on the viewer's screen: a compile problem is for the agents who write it, in the log of the dev server (viteLastGood.ts).
+      hmr: { overlay: false },
       proxy: {
         '/api': api,
         // Written by the build next to the served frontend (versions shown in the shell's versions menu).
