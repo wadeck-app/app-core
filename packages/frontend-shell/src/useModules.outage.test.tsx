@@ -24,16 +24,16 @@ describe('useModules: an outage', () => {
     });
     expect(result.current.data?.modules).toEqual([{ id: 'a' }]);
     up = false;
-    // The retry budget (~10 s) runs out on the next poll: the error shows, the list stays.
+    // The retry budget (~95 s) runs out on the next poll: the error shows, the list stays.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(150_000);
     });
     expect(result.current.error).toBeDefined();
     expect(result.current.data?.modules).toEqual([{ id: 'a' }]);
     up = true;
     name = 'b';
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(30_000);
+      await vi.advanceTimersByTimeAsync(150_000);
     });
     expect(result.current.error).toBeUndefined();
     expect(result.current.data?.modules).toEqual([{ id: 'b' }]);

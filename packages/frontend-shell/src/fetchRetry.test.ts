@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetcher } from './fetcher.js';
+import { RETRY_DELAYS_MS } from './fetchRetry.js';
 import { getServerLink, resetServerLink } from './serverLink.js';
 
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -55,14 +56,28 @@ describe('fetcher: rides out a restart of app-core', () => {
     expect(p503).toHaveBeenCalledTimes(1);
   });
 
+  // The Vite dev server restarts itself on a new dsl: its log shows 37 s, 42 s and 77 s without an answer on 5173 (orch job app-core-dev logs).
+  it('rides out an outage of 80 s (a restart of the dev server) without handing an error to the page', async () => {
+    let up = false;
+    const f = vi.fn(async () => (up ? json({ ok: 1 }) : Promise.reject(new TypeError('Failed to fetch'))));
+    vi.stubGlobal('fetch', f);
+    const p = fetcher('GET /api/modules/a/x');
+    await vi.advanceTimersByTimeAsync(80_000);
+    expect(getServerLink()).toBe('reconnecting');
+    up = true;
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(await p).toEqual({ ok: 1 });
+    expect(getServerLink()).toBe('ok');
+  });
+
   it('gives the original error once the budget is used, and says the link is down', async () => {
     const f = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     vi.stubGlobal('fetch', f);
     const p = fetcher('GET /api/modules/a/x');
     const assertion = expect(p).rejects.toThrow('Failed to fetch');
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(120_000);
     await assertion;
-    expect(f).toHaveBeenCalledTimes(7);
+    expect(f).toHaveBeenCalledTimes(RETRY_DELAYS_MS.length + 1);
     expect(getServerLink()).toBe('down');
   });
 
@@ -70,7 +85,7 @@ describe('fetcher: rides out a restart of app-core', () => {
     vi.stubGlobal('fetch', vi.fn(async () => down()));
     const p = fetcher('GET /api/modules/a/x');
     const assertion = expect(p).rejects.toMatchObject({ status: 503 });
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(120_000);
     await assertion;
   });
 });

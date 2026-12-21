@@ -1,15 +1,17 @@
 import { markDown, markReachable, markReconnecting } from './serverLink.js';
 
-// A restart of app-core lasts a few seconds: the browser gets a reset (fetch rejects with a TypeError) or the dev proxy answers 502/503/504.
-// Growing delays, about 10 s in all, each one jittered so the N sources of a page do not hit the server in the same instant.
-export const RETRY_DELAYS_MS = [250, 500, 1000, 2000, 3000, 3000] as const;
+// A restart of app-core lasts a few seconds, but the Vite dev server (5173, the proxy of the shell on the dev profile) restarts itself on a new dsl and
+// answers nothing for 37 to 77 s (measured in the log of the app-core-dev job, 2026-12-21): the browser gets a reset (fetch rejects with a TypeError) or the
+// proxy answers 502/503/504. Growing delays, about 95 s in all (the yellow notice of serverLink.ts says app-core is being waited for the whole time), each one
+// jittered so the N sources of a page do not hit the server in the same instant.
+export const RETRY_DELAYS_MS = [250, 500, 1000, 2000, 3000, 3000, ...Array.from({ length: 17 }, () => 5000)] as const;
 
 const RESTART_STATUSES = new Set([502, 503, 504]);
 
 const jitter = (ms: number): number => Math.round(ms * (0.8 + Math.random() * 0.4));
 
 // Only a read is repeated. A POST/PUT/PATCH/DELETE whose answer was lost may have been applied: repeating it could create twice or act twice,
-// and the user must decide. The fetcher has no abort signal, so a retry of an unmounted page runs to its end (at most ~10 s, one GET at a time).
+// and the user must decide. The fetcher has no abort signal, so a retry of an unmounted page runs to its end (at most ~95 s, one GET at a time).
 export const isIdempotent = (method: string): boolean => method === 'GET' || method === 'HEAD';
 
 export async function fetchWithRetry(path: string, init: RequestInit & { method?: string }): Promise<Response> {

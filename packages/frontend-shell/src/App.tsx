@@ -126,7 +126,8 @@ export default function App(): React.ReactElement {
             <UnknownComponentHost listed={modules.map((m) => m.id)}>
             <AppFrame modules={modules} failed={failedModules} standalone={standalone}>
               <InstanceNotice />
-              {error ? (
+              {/* A failed poll with a list in hand is no red error: the last list stays and the notice of the server link (yellow) says app-core is awaited. */}
+              {error && data === undefined ? (
                 <p role="alert" className="px-4 py-3 text-danger">
                   Failed to load modules: {String(error)}
                 </p>
