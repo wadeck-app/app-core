@@ -1,5 +1,7 @@
 # app-core
 
+The rules the user stated about the host (resilience, one dev instance, no silent fallback) are in `.claude/guiding-principles.md`: read it first.
+
 ## A/B testing UI variants
 
 - Wire every variant into the normal page of the running app (real route, real modules), never only into a separate demo route.
