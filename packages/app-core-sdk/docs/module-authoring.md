@@ -448,8 +448,10 @@ $sources:
 | `poll` | `5s`, `1m`. Paused while the tab is hidden, one reload when it is back. |
 | `cache` | `30s`, `5m`. Serves the first load only; poll ticks always request. |
 | `strictParams` | A required `{name}` with no value is an error naming it. Without it the source is not requested and the console warns once. |
+| `response` | Name of the type of the data, exported by `src/dsl-types.ts` of the module. `check` compiles the props bound to `$sources.<key>...` against it (with the module's own `typescript`, a devDependency). |
 
 - `{name?}` is only allowed as a query value: the whole `name=...` pair is dropped when the value is empty. In the path it is an error.
+- A source without `response` is not judged and `check` says so, per source: a warning until 2027-01-19, then an error. Only dsl-ui components are typed so far.
 - `pollWhen` is not supported by this type: drop it or keep that source in the legacy form.
 - The `$sources.x.poll` note below on reloading every source applies to the legacy form only; here each source polls alone.
 

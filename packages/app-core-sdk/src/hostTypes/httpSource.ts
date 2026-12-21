@@ -13,8 +13,9 @@ export interface Problem {
 
 export type BuiltUrl = { ok: true; url: string } | { ok: false; missing: string[] };
 
+// `response` names the type of the data (exported by the module's `src/dsl-types.ts`); `app-core-cli check` types the source with it (typedBindings.ts).
 // `pollWhen` is listed so that `validate` can answer it with the alternatives, instead of the bare "unknown key".
-export const HTTP_SOURCE_KEYS: readonly string[] = ['url', 'poll', 'cache', 'strictParams', 'pollWhen'];
+export const HTTP_SOURCE_KEYS: readonly string[] = ['url', 'poll', 'cache', 'strictParams', 'pollWhen', 'response'];
 
 const DURATION_UNIT_MS: Record<string, number> = { s: 1000, m: 60_000 };
 
@@ -131,14 +132,17 @@ export function validateHttpSource(name: string, spec: Readonly<Record<string, u
   if (spec['strictParams'] !== undefined && typeof spec['strictParams'] !== 'boolean') {
     error(`"strictParams" must be true or false, got ${JSON.stringify(spec['strictParams'])}.`);
   }
+  const response = spec['response'];
+  if (response !== undefined && (typeof response !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(response))) {
+    error(`"response" must be the name of a type exported by src/dsl-types.ts (a TypeScript identifier such as TaskList), got ${JSON.stringify(response)}.`);
+  }
   if (spec['pollWhen'] !== undefined) {
     error('"pollWhen" is not supported by $type: http: drop pollWhen or keep this source on the legacy form (no $type).');
   }
   return problems;
 }
 
-// The TypeScript type of the data of an entry, for page-types.ts (`typeOf` of the source type). The host has no contract of the answers of a route,
-// so the data is `unknown` on purpose: a component binding it has to narrow it. A typed contract would replace this one function.
+// `unknown`, for the hosts that read the entry without the module (viewDiagnostics.ts). `app-core-cli check` builds its own `typeOf` (typedBindings.ts) from `response`.
 export function httpSourceTypeOf(_name: string, _spec: Readonly<Record<string, unknown>>): TypeExpr {
   return { typeExpr: 'unknown' };
 }

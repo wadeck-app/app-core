@@ -50,7 +50,17 @@ describe('validateHttpSource', () => {
   const messages = (spec: Record<string, unknown>): string[] => validateHttpSource('x', spec).map((p) => p.message);
 
   it('declares the keys of the type', () => {
-    expect([...HTTP_SOURCE_KEYS].sort()).toEqual(['cache', 'pollWhen', 'poll', 'strictParams', 'url'].sort());
+    expect([...HTTP_SOURCE_KEYS].sort()).toEqual(['cache', 'pollWhen', 'poll', 'response', 'strictParams', 'url'].sort());
+  });
+
+  it('accepts a response type name', () => {
+    expect(validateHttpSource('x', { url: '/api/x', response: 'TaskList' })).toEqual([]);
+  });
+
+  it.each(['not an id', '1Task', '', 3, ['A']])('rejects response %j, naming the source and the fix', (response) => {
+    const found = messages({ url: '/a', response });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(/\$sources\.x: "response" must be the name of a type exported by src\/dsl-types\.ts/);
   });
 
   it('accepts a valid entry', () => {

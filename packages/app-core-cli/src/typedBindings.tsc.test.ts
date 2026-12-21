@@ -1,0 +1,106 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { checkTypedBindings } from './typedBindings.js';
+import { makeModule, removeModule } from './test-helpers/makeModule.js';
+
+const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
+const buildInfo = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'public/build-info.json'), 'utf8')) as { componentTypes: Record<string, string> };
+// The shell types of the real dsl-ui components (`Progress.value` and `Progress.max` are `number | undefined`).
+const SHELL = { Progress: buildInfo.componentTypes.Progress };
+
+const DSL_TYPES = 'export interface Stats { count: number; label: string }\n';
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) {
+    removeModule(dir);
+  }
+});
+
+interface Options {
+  // Content of src/dsl-types.ts; undefined leaves the file out.
+  dslTypes?: string;
+  response?: string;
+  // Body of the Progress node, one binding per line.
+  bindings?: string;
+  typescript?: boolean;
+}
+
+// makeModule links the repo's typescript, the way it links the dsl packages; `typescript: false` removes the link.
+function moduleWith(options: Options = {}): { dir: string; view: string } {
+  const response = options.response === undefined ? '' : `    response: ${options.response}\n`;
+  const bindings = options.bindings ?? 'value: $sources.s.count\n';
+  const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}$type: Progress\n${bindings}`;
+  const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view };
+  if (options.dslTypes !== undefined) {
+    files['src/dsl-types.ts'] = options.dslTypes;
+  }
+  const dir = makeModule(files);
+  dirs.push(dir);
+  if (options.typescript === false) {
+    fs.rmSync(path.join(dir, 'node_modules/typescript'), { recursive: true });
+  }
+  return { dir, view: path.join(dir, 'src/dsl-views/home.yaml') };
+}
+
+async function problemsOf(options: Options): Promise<string[]> {
+  const { dir, view } = moduleWith(options);
+  return (await checkTypedBindings(dir, [view], SHELL)).problems;
+}
+
+describe('typedBindings: the generated page types are compiled with the typescript of the module', () => {
+  it('says nothing about a numeric field of the response type bound to a numeric prop', async () => {
+    expect(await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats' })).toEqual([]);
+  });
+
+  it('reports a string field bound to the numeric prop of a real dsl-ui component, with the YAML path and the binding', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', bindings: 'value: $sources.s.label\n' });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('src/dsl-views/home.yaml');
+    expect(found[0]).toContain('value <- $sources.s.label');
+    expect(found[0]).toMatch(/TS2344/);
+  });
+
+  it('reports a source with no response once, saying what to add, and judges none of its bindings', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, bindings: 'value: $sources.s.count\nmax: $sources.s.label\n' });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('source "s" (/api/modules/tiny/stats) has no response type, its bindings are not judged');
+    expect(found[0]).toContain('add response: <TypeName> to the source and export that type from src/dsl-types.ts');
+    expect(found[0]).not.toContain('tsc');
+  });
+
+  it('fails loudly when the source has a response and the module has no src/dsl-types.ts', async () => {
+    const found = await problemsOf({ response: 'Stats' });
+    expect(found.join('\n')).toContain('$sources.s');
+    expect(found.join('\n')).toContain('src/dsl-types.ts');
+    expect(found.join('\n')).toMatch(/export .*Stats/);
+  });
+
+  it('reports a response type that src/dsl-types.ts does not export, keeping the YAML path', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Nope' });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('src/dsl-views/home.yaml');
+    expect(found[0]).toContain('$sources.s');
+    expect(found[0]).toContain('"Nope"');
+    expect(found[0]).toContain('src/dsl-types.ts');
+  });
+
+  it('rejects a response that is not a type name', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: "'not an id'" });
+    expect(found.join('\n')).toContain('"response"');
+    expect(found.join('\n')).toContain('$sources.s');
+  });
+
+  it('leaves nothing in the module tree', async () => {
+    const { dir, view } = moduleWith({ dslTypes: DSL_TYPES, response: 'Stats' });
+    await checkTypedBindings(dir, [view], SHELL);
+    expect(fs.readdirSync(path.join(dir, 'node_modules/.cache')).filter((n) => n.startsWith('app-core-check'))).toEqual([]);
+  });
+
+  it('says so, never silently, when the module has no typescript', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', typescript: false });
+    expect(found.join('\n')).toContain('typed binding types not compiled: typescript is not installed in');
+    expect(found.join('\n')).toContain('devDependency');
+  });
+});

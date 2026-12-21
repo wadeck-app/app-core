@@ -57,7 +57,7 @@ function addForkStories(dir: string, files: Record<string, string | null>): void
   }
 }
 
-// The dsl-renderer and dsl-ui of this repo as the module's own install of them: `check` runs the rules and generates the known keys with the
+// The dsl-renderer, dsl-ui and typescript of this repo as the module's own install of them: `check` runs the rules and generates the known keys with the
 // dsl-renderer installed in the module. Idempotent (a test may link them itself).
 export function installDslPackages(dir: string): void {
   const scope = path.join(dir, 'node_modules', '@wadeck-app');
@@ -67,6 +67,11 @@ export function installDslPackages(dir: string): void {
     if (!fs.existsSync(link)) {
       fs.symlinkSync(fs.realpathSync(path.resolve(import.meta.dirname, '../../../../node_modules/@wadeck-app', name)), link, 'junction');
     }
+  }
+  // The module's own typescript compiles the generated page types (typedBindings.ts): a module of a fixture has the one of this repo.
+  const ts = path.join(dir, 'node_modules', 'typescript');
+  if (!fs.existsSync(ts)) {
+    fs.symlinkSync(fs.realpathSync(path.resolve(import.meta.dirname, '../../../../node_modules/typescript')), ts, 'junction');
   }
 }
 

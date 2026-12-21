@@ -1,8 +1,9 @@
 import * as fs from 'node:fs';
-import * as os from 'node:os';
+import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { buildPageTypesFile } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
-import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, httpSourceTypeOf, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
+import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
 import { shellComponentTypes } from './componentTypes.js';
 
 // Until this day the findings of the typed binding check are warnings; from it they fail `check` (decision D-binding-check).
@@ -15,23 +16,184 @@ export interface BindingFindings {
   unchecked: string[];
 }
 
-// The typed binding check of dsl-renderer (`buildPageTypesFile`) on the views a module declares. The generated file goes to a temp folder: the module's own
-// tsc step does not read it yet, so nothing is written in the module tree.
-export async function checkTypedBindings(moduleDir: string, viewFiles: readonly string[], shellComponents: Readonly<Record<string, string>>): Promise<BindingFindings> {
+// Cap on the module's own tsc run: a hung compiler is a finding, never a check that waits for ever.
+const TSC_TIMEOUT_MS = 60_000;
+const CACHE_PARENT = path.join('node_modules', '.cache');
+const CACHE_PREFIX = 'app-core-check-';
+
+// The typed binding check of dsl-renderer (`buildPageTypesFile`) on the views a module declares. The generated file goes to a hidden folder inside the module
+// (`node_modules/.cache/app-core-check-*`, gitignored, removed after) so that its `@wadeck-app/dsl-ui/...` imports resolve from the module's node_modules,
+// and the module's own typescript compiles it: the prop type assertions are enforced, not only the generator's structural problems.
+// The data of an http source is typed by its `response: <TypeName>`, exported by the module's `src/dsl-types.ts`; a source without it is not judged, and says so.
+export async function checkTypedBindings(
+  moduleDir: string,
+  viewFiles: readonly string[],
+  shellComponents: Readonly<Record<string, string>>,
+): Promise<BindingFindings> {
   if (viewFiles.length === 0) {
     return { problems: [], unchecked: [] };
   }
-  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-bindings-'));
+  const cacheDir = path.join(moduleDir, CACHE_PARENT);
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const outDir = fs.mkdtempSync(path.join(cacheDir, CACHE_PREFIX));
   try {
+    const outFile = path.join(outDir, 'page-types.ts');
+    const notJudged = new Map<string, string>();
+    const responseImports = new Map<string, string[]>();
     const result = await buildPageTypesFile(moduleDir, {
-      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf } },
+      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports) } },
       actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
       componentTypes: shellComponentTypes(shellComponents),
       pages: viewFiles,
-      outFile: path.join(outDir, 'page-types.ts'),
+      outFile,
     });
-    return { problems: result.problems, unchecked: result.unchecked };
+    const problems = [...result.problems, ...notJudged.values()];
+    if (result.file !== null) {
+      problems.push(...(await compileWithModuleTypescript(moduleDir, outDir, result.file, responseImports)));
+    }
+    return { problems, unchecked: result.unchecked };
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
+}
+
+const DSL_TYPES_FILE = 'src/dsl-types.ts';
+
+// `typeOf` of the http source for this module. `notJudged` collects one finding per distinct source (name + url) without `response`; `responseImports` maps the import
+// line written in the generated file to the sources it types, to name them when tsc rejects it.
+function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, responseImports: Map<string, string[]>) {
+  return (name: string, spec: Readonly<Record<string, unknown>>): { typeExpr: string; imports?: readonly string[] } | { error: string } => {
+    const response = spec['response'];
+    if (response === undefined) {
+      const url = String(spec['url']);
+      notJudged.set(
+        `${name}\n${url}`,
+        `source "${name}" (${url}) has no response type, its bindings are not judged: add response: <TypeName> to the source and export that type from ${DSL_TYPES_FILE}.`,
+      );
+      // Never a silent `unknown`: `any` judges nothing, and the finding above says so.
+      return { typeExpr: 'any' };
+    }
+    const invalid = validateHttpSource(name, spec).find((p) => p.message.includes('"response"'));
+    if (invalid !== undefined) {
+      return { error: invalid.message };
+    }
+    const typesFile = path.join(moduleDir, DSL_TYPES_FILE);
+    if (!fs.existsSync(typesFile)) {
+      return { error: `response: ${String(response)} needs ${DSL_TYPES_FILE} (${typesFile}), which does not exist: create it and export the type (export interface ${String(response)} { ... }).` };
+    }
+    // `.js` is how every moduleResolution (node16, bundler) reaches the .ts file; the folder of the generated file is not the module's.
+    const importLine = `import type { ${String(response)} } from '${typesFile.replace(/\\/g, '/').replace(/\.ts$/, '.js')}';`;
+    responseImports.set(importLine, [...(responseImports.get(importLine) ?? []), name]);
+    return { typeExpr: String(response), imports: [importLine] };
+  };
+}
+
+function resolveModuleTsc(moduleDir: string): string | undefined {
+  try {
+    return createRequire(path.join(moduleDir, 'package.json')).resolve('typescript/bin/tsc');
+  } catch {
+    return undefined;
+  }
+}
+
+// Compiles the generated file with the typescript installed in the module. Findings: one per failing assertion, plus an explicit one when the compiler is missing or crashes.
+async function compileWithModuleTypescript(moduleDir: string, outDir: string, generatedFile: string, responseImports: ReadonlyMap<string, string[]>): Promise<string[]> {
+  const tsc = resolveModuleTsc(moduleDir);
+  if (tsc === undefined) {
+    return [`typed binding types not compiled: typescript is not installed in ${moduleDir}: add it as a devDependency (npm install --save-dev typescript).`];
+  }
+  const moduleTsconfig = path.join(moduleDir, 'tsconfig.json');
+  const config = {
+    ...(fs.existsSync(moduleTsconfig) ? { extends: path.relative(outDir, moduleTsconfig).replace(/\\/g, '/') } : {}),
+    compilerOptions: {
+      ...(fs.existsSync(moduleTsconfig) ? {} : { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, jsx: 'react-jsx' }),
+      noEmit: true,
+      skipLibCheck: true,
+      composite: false,
+      incremental: false,
+      declaration: false,
+      declarationMap: false,
+      noUnusedLocals: false,
+    },
+    files: [generatedFile],
+    include: [],
+  };
+  const tsconfig = path.join(outDir, 'tsconfig.json');
+  fs.writeFileSync(tsconfig, JSON.stringify(config, null, 2));
+  const run = await new Promise<{ code: number | string | null; output: string; failure?: string }>((resolve) => {
+    execFile(process.execPath, [tsc, '-p', tsconfig, '--pretty', 'false'], { cwd: moduleDir, timeout: TSC_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, (error, stdout, stderr) => {
+      const output = `${stdout}${stderr}`.trim();
+      if (error === null) {
+        resolve({ code: 0, output });
+      } else if ('killed' in error && error.killed === true) {
+        resolve({ code: null, output, failure: `timed out after ${TSC_TIMEOUT_MS / 1000} s` });
+      } else {
+        resolve({ code: (error as { code?: number | string }).code ?? null, output });
+      }
+    });
+  });
+  if (run.failure !== undefined) {
+    return [`typed binding types not compiled: the typescript of ${moduleDir} ${run.failure}.${run.output === '' ? '' : ` Output: ${run.output}`}`];
+  }
+  const found = parseTscOutput(run.output, fs.readFileSync(generatedFile, 'utf8').split(/\r?\n/), responseImports);
+  if (run.code !== 0 && !found.sawDiagnostic) {
+    return [`typed binding types not compiled: the typescript of ${moduleDir} exited with ${String(run.code)} and no diagnostic. Output: ${run.output === '' ? '(none)' : run.output}`];
+  }
+  return found.findings;
+}
+
+const TSC_LINE = /^(.+)\((\d+),(\d+)\): error (TS\d+): (.*)$/;
+
+// `file(line,col): error TSxxxx: msg` lines (indented lines continue the message). A line of an assertion becomes "<view> <node>.<prop> <- <raw>: ..." from the
+// comment the generator writes above it; TS2578 (unused @ts-expect-error) is the generator's own problem marker, already reported by it.
+function parseTscOutput(output: string, generated: readonly string[], responseImports: ReadonlyMap<string, string[]>): { findings: string[]; sawDiagnostic: boolean } {
+  const findings: string[] = [];
+  let sawDiagnostic = false;
+  let current: { code: string; line: number; message: string[] } | undefined;
+  const flush = (): void => {
+    if (current === undefined || current.code === 'TS2578') {
+      return;
+    }
+    const text = current.message.join(' ');
+    // The import line of a response type tsc cannot resolve carries no binding comment: name the YAML page and the sources through the generated file.
+    const imported = responseImports.get(generated[current.line - 1] ?? '');
+    if (imported !== undefined) {
+      const page = pageOf(generated, imported[0]!);
+      const type = /\{ (\w+) \}/.exec(generated[current.line - 1] ?? '')?.[1] ?? '?';
+      findings.push(`${page === undefined ? '' : `${page}: `}${imported.map((n) => `$sources.${n}`).join(', ')}: the response type "${type}" is not exported by ${DSL_TYPES_FILE}: export it (tsc ${current.code}: ${text})`);
+      return;
+    }
+    const above = generated[current.line - 2] ?? '';
+    const where = above.startsWith('// ') && !above.startsWith('// ERROR') ? above.slice(3) : undefined;
+    findings.push(where === undefined ? `tsc ${current.code}: ${text}` : `${where}: the binding does not type-check against the prop (tsc ${current.code}: ${text})`);
+  };
+  for (const raw of output.split(/\r?\n/)) {
+    const match = TSC_LINE.exec(raw);
+    if (match !== null) {
+      flush();
+      sawDiagnostic = true;
+      current = { code: match[4]!, line: Number(match[2]), message: [match[5]!] };
+    } else if (current !== undefined && /^\s+/.test(raw)) {
+      current.message.push(raw.trim());
+    }
+  }
+  flush();
+  return { findings, sawDiagnostic };
+}
+
+// The view file of the page that declares a source, read in the generated file.
+function pageOf(generated: readonly string[], source: string): string | undefined {
+  // A binding comment of the source carries the view path (`src/dsl-views/home.yaml $.value <- $sources.s.n`); a source nobody binds only has the page slug.
+  const bound = generated.find((l) => l.startsWith('// ') && new RegExp(`<- \\$sources\\.${source}\\b`).test(l));
+  if (bound !== undefined) {
+    return bound.slice(3).split(' ')[0];
+  }
+  const at = generated.findIndex((l) => l.includes(`_source_${source} =`));
+  for (let i = at; i >= 0; i--) {
+    const header = /^\/\/ ─── Page: (.+) ───$/.exec(generated[i]!);
+    if (header !== null) {
+      return header[1];
+    }
+  }
+  return undefined;
 }
