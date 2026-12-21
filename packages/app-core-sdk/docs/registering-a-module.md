@@ -39,8 +39,8 @@ directory and sent as an absolute path. `env` defaults to `process.env`. `timeou
 ## Rules
 
 - **Port:** `APP_CORE_PORT`, else the `port` in `<config dir>/server.port.json` (the port app-core really
-  bound), else `4850`. A malformed `APP_CORE_PORT` throws; it never falls back to another source.
-- **Config dir:** `APP_CORE_CONFIG_DIR`, else `~/.config/app-core`.
+  bound), else `4860` (dev profile; `4850` with `APP_CORE_PROFILE=prod`). A malformed `APP_CORE_PORT` throws; it never falls back to another source.
+- **Config dir:** `APP_CORE_CONFIG_DIR`, else `~/.config/app-core-dev` (`~/.config/app-core` with `APP_CORE_PROFILE=prod`).
 - **Slow is not down.** app-core answers a registration only after the module's load (teardown, migrate, setup)
   finished, and its routes are live before that. After a timeout or a broken connection, `registerModule` asks
   `GET /api/modules` (`probeTimeoutMs`): the manifest's version is served -> `registered` with a `note`; otherwise
@@ -74,14 +74,16 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 
 ## Dev and prod: two app-cores that share nothing
 
-| | prod (default) | dev |
+| | dev (default) | prod |
 |---|---|---|
-| Select | nothing, or `APP_CORE_PROFILE=prod` | `APP_CORE_PROFILE=dev` (or `--profile dev` on `install-local`) |
-| Port | 4850 | 4860 |
-| Config dir (PIN, auth, logs, modules, port file) | `~/.config/app-core` | `~/.config/app-core-dev` |
-| Receives | published builds, once the CI of the module is green | work in progress, hot reload (`install-local`, `app-core-cli dev`) |
+| Select | nothing, or `APP_CORE_PROFILE=dev` | `APP_CORE_PROFILE=prod` |
+| Port | 4860 | 4850 |
+| Config dir (PIN, auth, logs, modules, port file) | `~/.config/app-core-dev` | `~/.config/app-core` |
+| Receives | work in progress, hot reload (`install-local`, `app-core-cli dev`) | published builds, once the CI of the module is green |
 
-- `registerModule`, `unregisterModule` and `resolveAppCorePort` follow `APP_CORE_PROFILE` (an invalid value throws; it never falls back to prod).
+Only dev runs on the user's desktop since 2026-12-21: no env is needed, and the prod folder is only a source to copy from (`app-core-cli instance copy`).
+
+- `registerModule`, `unregisterModule` and `resolveAppCorePort` follow `APP_CORE_PROFILE` (an invalid value throws; it never falls back to the other instance).
 - `APP_CORE_CONFIG_DIR` and `APP_CORE_PORT` still win over the profile.
 - A module is registered on dev while it is worked on; it reaches prod only through its CI, never from a developer's machine.
 - `install-local` prints `target: <profile> (config ..., port ...)` first. Once dev comes first (`DEV_FIRST` in `installLocal.ts`), it targets dev by default and refuses prod.
@@ -92,3 +94,4 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
   - These are the defaults: the tag icon of the top bar edits label, colour, size and title prefix in the browser (localStorage, per origin, so dev and prod are separate); "Reset to the defaults" drops them.
   - A bad file (invalid JSON, unknown key, out-of-range value) is logged once by the server and shown as an error notice in the shell; the default look is used until it is fixed.
 - What a module saves (`ctx.dataDir`, e.g. the groups of agent-manager) lives in `<config dir>/data/<id>`, so dev starts empty. `app-core-cli data copy <id> [--from prod] [--to dev] [--force]` takes a one-way snapshot of it; nothing is shared live, a write on dev never reaches prod.
+- `app-core-cli instance copy [--from prod] [--to dev] [--apply]` brings what prod holds to dev: the module registrations dev lacks, the data of modules (a module linked to prod by `data-links.json` gets its own copy and the link is dropped), the PIN when dev has none. Without `--apply` it only prints the plan; `--apply` backs the dev folder up first (`app-core-dev.backup-<time>`), refuses while either app-core runs, and never writes the prod folder.

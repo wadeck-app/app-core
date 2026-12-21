@@ -29,9 +29,9 @@ function readGlobalNodeModules() {
 const globalNodeModules = readGlobalNodeModules();
 
 // APP_CORE_PROFILE=dev: the dev app-core (its own config dir, PIN, auth, logs and modules; front on 4860), apart from the prod one (profile.ts of the server).
-const PROFILE = process.env.APP_CORE_PROFILE ?? 'prod';
+const PROFILE = process.env.APP_CORE_PROFILE ?? 'dev';
 if (PROFILE !== 'prod' && PROFILE !== 'dev') {
-  fail(`APP_CORE_PROFILE "${PROFILE}" is not valid: use "prod" or "dev" (unset means prod).`);
+  fail(`APP_CORE_PROFILE "${PROFILE}" is not valid: use "prod" or "dev" (unset means dev).`);
 }
 
 // The server runs from sources, but the machine has an installed app-core-cli that updates itself: the update indicator follows it.

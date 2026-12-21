@@ -1,6 +1,6 @@
 import { PROFILE_DEFAULTS, resolveProfile } from './profile.js';
 
-// Hardcoded default port of the prod profile, overridable via env for testing (the dev profile has its own: profile.ts).
+// Port of the prod profile (the default one is the dev profile: profile.ts), overridable via env for testing (the dev profile has its own: profile.ts).
 export const DEFAULT_PORT = PROFILE_DEFAULTS.prod.port;
 
 // The port named by APP_CORE_PORT, undefined when the variable is unset or empty. A value that is

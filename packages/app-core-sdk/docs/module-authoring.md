@@ -183,7 +183,7 @@ To validate a single manifest against the server schema, run `app-core-cli valid
 A daemon pushes a registration to app-core's own server, pointing at the packaged manifest:
 
 ```sh
-curl -X POST http://127.0.0.1:4850/api/modules/register \
+curl -X POST http://127.0.0.1:4860/api/modules/register \
   -H 'Content-Type: application/json' \
   -d '{"id": "my-module", "source": {"type": "file", "path": "/absolute/path/to/dist-module/manifest.json"}}'
 ```
@@ -241,7 +241,7 @@ Publish `dist-module` as a folder, not a zip: an npm tarball is already an archi
 - When your daemon is uninstalled, unregister the module so it does not come back on restart:
 
 ```sh
-curl -X POST http://127.0.0.1:4850/api/modules/unregister \
+curl -X POST http://127.0.0.1:4860/api/modules/unregister \
   -H 'Content-Type: application/json' -d '{"id": "my-module"}'
 ```
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { enableArguments, outdatedFields, parseStartupArgs, runStartup, type OrchRun, type OrchRunner } from './startup.js';
 
 const ok = (stdout: string): OrchRun => ({ status: 0, stdout, stderr: '' });
-const PORT_FILE = '~/.config/app-core/server.port.json';
+const PORT_FILE = '~/.config/app-core-dev/server.port.json';
 const ours = { id: 'app-core', type: 'startup', command: 'app-core-cli serve', timeoutSeconds: 0, maxConcurrency: 1, liveness: { strategy: 'portFile', portFile: PORT_FILE } };
 // The job that exists on the author's machine: the repository's own dev server.
 const dev = { ...ours, id: 'app-core-dev', command: 'npm run dev:all', cwd: 'C:/Workspace_Tooling/app-core', label: 'app-core (server+frontend dev)' };

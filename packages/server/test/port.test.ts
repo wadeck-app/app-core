@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { DEFAULT_PORT, parsePortEnv, resolvePort } from '../src/port.js';
 
 describe('APP_CORE_PORT', () => {
-  it('defaults to 4850 when unset or empty', () => {
+  it('defaults to the port of the dev profile (4860) when nothing is set; 4850 is the prod profile', () => {
     expect(DEFAULT_PORT).toBe(4850);
+    expect(resolvePort({ APP_CORE_PROFILE: 'prod' })).toBe(4850);
     expect(parsePortEnv({})).toBeUndefined();
     expect(parsePortEnv({ APP_CORE_PORT: '' })).toBeUndefined();
-    expect(resolvePort({})).toBe(4850);
+    expect(resolvePort({})).toBe(4860);
   });
 
   it('reads a valid port', () => {

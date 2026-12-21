@@ -83,7 +83,7 @@ export interface UnregisterModuleOptions {
 
 /**
  * The port app-core listens on: APP_CORE_PORT, else the one app-core wrote for itself (the port it
- * really bound, which differs from the default when that one was taken), else the default of the profile (4850 prod, 4860 dev: APP_CORE_PROFILE).
+ * really bound, which differs from the default when that one was taken), else the default of the profile (4860 dev unless APP_CORE_PROFILE=prod: then 4850).
  * A malformed APP_CORE_PORT throws instead of falling through to another source.
  */
 export function resolveAppCorePort(env: NodeJS.ProcessEnv = process.env): number {

@@ -97,10 +97,10 @@ describe('app-core module registration from a daemon', () => {
   });
 
   describe('resolveAppCorePort', () => {
-    it('prefers APP_CORE_PORT, then the port file app-core wrote, then 4850', () => {
+    it('prefers APP_CORE_PORT, then the port file app-core wrote, then the dev default 4860', () => {
       const configDir = path.join(tmp, 'cfg');
       fs.mkdirSync(configDir);
-      expect(resolveAppCorePort({ APP_CORE_CONFIG_DIR: configDir })).toBe(4850);
+      expect(resolveAppCorePort({ APP_CORE_CONFIG_DIR: configDir })).toBe(4860);
 
       fs.writeFileSync(path.join(configDir, 'server.port.json'), JSON.stringify({ pid: 1, port: 4861 }));
       expect(resolveAppCorePort({ APP_CORE_CONFIG_DIR: configDir })).toBe(4861);
@@ -121,7 +121,7 @@ describe('app-core module registration from a daemon', () => {
       const configDir = path.join(tmp, 'cfg');
       fs.mkdirSync(configDir);
       fs.writeFileSync(path.join(configDir, 'server.port.json'), 'not json');
-      expect(resolveAppCorePort({ APP_CORE_CONFIG_DIR: configDir, APP_CORE_PORT: '' })).toBe(4850);
+      expect(resolveAppCorePort({ APP_CORE_CONFIG_DIR: configDir, APP_CORE_PORT: '' })).toBe(4860);
     });
   });
 

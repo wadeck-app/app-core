@@ -1,11 +1,13 @@
 import { spawnSync } from 'node:child_process';
+import { PROFILE_DEFAULTS, resolveProfile } from '@wadeck-app/app-core-server/profile';
 
 // Same surface as `machine startup enable | disable | status`: the name says it is about what starts at login.
 // The job id Orchestrator knows the installed server by. The repository's own dev job is "app-core-dev": another id.
 export const DEFAULT_STARTUP_ID = 'app-core';
 export const STARTUP_USAGE = 'app-core-cli startup enable | disable | status [--id <job-id>]';
 // Where the server publishes its pid and port (packages/server/src/portFile.ts); Orchestrator reads it to skip a start while the server is alive.
-const PORT_FILE = '~/.config/app-core/server.port.json';
+// The folder is the one of the profile `serve` runs under (dev unless APP_CORE_PROFILE says prod).
+const PORT_FILE = `~/.config/${PROFILE_DEFAULTS[resolveProfile()].configDirName}/server.port.json`;
 const COMMAND = 'app-core-cli serve';
 // `orch install` is never run from here: it changes the login behaviour of Orchestrator itself, for every job.
 export const ORCH_INSTALL_HINT = 'if orch does not start at login, run: orch install';
