@@ -26,6 +26,7 @@ import { RefreshButton } from '@wadeck-app/dsl-ui/dist/components/controls/Refre
 import { SegmentedControl } from '@wadeck-app/dsl-ui/dist/components/controls/SegmentedControl.js'
 import { Slider } from '@wadeck-app/dsl-ui/dist/components/controls/Slider.js'
 import { Switch } from '@wadeck-app/dsl-ui/dist/components/controls/Switch.js'
+import { TextButton } from '@wadeck-app/dsl-ui/dist/components/controls/TextButton.js'
 import { ThemePicker } from '@wadeck-app/dsl-ui/dist/components/controls/ThemePicker.js'
 import { ToggleButton } from '@wadeck-app/dsl-ui/dist/components/controls/ToggleButton.js'
 import { AbTest } from '@wadeck-app/dsl-ui/dist/components/dev/AbTest.js'
@@ -873,8 +874,9 @@ export const ButtonActionEntry: ComponentRegistryEntry = {
 		const popup = coerceProp(resolveExpressionValue(node['popup'], ctx), 'ButtonAction.popup', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['popup']
 		const trailingIcon = coerceProp(resolveExpressionValue(node['trailingIcon'], ctx), 'ButtonAction.trailingIcon', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['trailingIcon']
 		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'ButtonAction.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['count']
+		const fullWidth = coerceProp(resolveExpressionValue(node['fullWidth'], ctx), 'ButtonAction.fullWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['fullWidth']
 		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'ButtonAction.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ButtonAction.js').ButtonActionProps['data']
-		return <ButtonAction label={label} variant={variant} icon={icon ? renderChildren(icon, registry, ctx) : null} iconOnly={iconOnly} size={size} sizeOverrideReason={sizeOverrideReason} ariaLabel={ariaLabel} tooltip={tooltip} onClick={onClick} disabled={disabled} disabledReason={disabledReason} loading={loading} type={type} form={form} ariaExpanded={ariaExpanded} current={current} ariaControls={ariaControls} underline={underline} autoFocus={autoFocus} aria-describedby={ariaDescribedby} elementRef={elementRef} popup={popup} trailingIcon={trailingIcon} count={count} data={data} />
+		return <ButtonAction label={label} variant={variant} icon={icon ? renderChildren(icon, registry, ctx) : null} iconOnly={iconOnly} size={size} sizeOverrideReason={sizeOverrideReason} ariaLabel={ariaLabel} tooltip={tooltip} onClick={onClick} disabled={disabled} disabledReason={disabledReason} loading={loading} type={type} form={form} ariaExpanded={ariaExpanded} current={current} ariaControls={ariaControls} underline={underline} autoFocus={autoFocus} aria-describedby={ariaDescribedby} elementRef={elementRef} popup={popup} trailingIcon={trailingIcon} count={count} fullWidth={fullWidth} data={data} />
 	},
 }
 
@@ -909,6 +911,8 @@ export const ChipButtonEntry: ComponentRegistryEntry = {
 		const active = coerceProp(resolveExpressionValue(node['active'], ctx), 'ChipButton.active', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['active']
 		const color = (resolveExpressionValue(node['color'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['color']
 		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'ChipButton.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['tone']
+		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'ChipButton.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['look']
+		const fullWidth = coerceProp(resolveExpressionValue(node['fullWidth'], ctx), 'ChipButton.fullWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['fullWidth']
 		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'ChipButton.onClick', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['onClick']
 		const shape = coerceProp(resolveExpressionValue(node['shape'], ctx), 'ChipButton.shape', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['shape']
 		const emphasis = coerceProp(resolveExpressionValue(node['emphasis'], ctx), 'ChipButton.emphasis', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['emphasis']
@@ -926,7 +930,7 @@ export const ChipButtonEntry: ComponentRegistryEntry = {
 		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'ChipButton.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['count']
 		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'ChipButton.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ChipButton.js').ChipButtonProps['data']
 		return (
-			<ChipButton active={active} color={color} tone={tone} onClick={onClick} shape={shape} emphasis={emphasis} icon={icon ? renderChildren(icon, registry, ctx) : null} aria-pressed={ariaPressed} aria-label={ariaLabel} title={title} disabled={disabled} disabledReason={disabledReason} elementRef={elementRef} popup={popup} ariaExpanded={ariaExpanded} ariaControls={ariaControls} trailingIcon={trailingIcon} count={count} data={data}>
+			<ChipButton active={active} color={color} tone={tone} look={look} fullWidth={fullWidth} onClick={onClick} shape={shape} emphasis={emphasis} icon={icon ? renderChildren(icon, registry, ctx) : null} aria-pressed={ariaPressed} aria-label={ariaLabel} title={title} disabled={disabled} disabledReason={disabledReason} elementRef={elementRef} popup={popup} ariaExpanded={ariaExpanded} ariaControls={ariaControls} trailingIcon={trailingIcon} count={count} data={data}>
 				{items ? renderChildren(items, registry, ctx) : null}
 			</ChipButton>
 		)
@@ -1113,6 +1117,31 @@ export const SwitchEntry: ComponentRegistryEntry = {
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SwitchNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: (props: RegistryRenderProps) => <SwitchWithContext {...props} />,
+}
+
+export const TextButtonEntry: ComponentRegistryEntry = {
+	name: 'TextButton', category: 'atomic', tags: ["text","inline"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TextButtonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'TextButton.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['onClick']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'TextButton.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['ariaLabel']
+		const fullWidth = coerceProp(resolveExpressionValue(node['fullWidth'], ctx), 'TextButton.fullWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['fullWidth']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'TextButton.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['disabled']
+		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'TextButton.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['disabledReason']
+		const hoverIcon = coerceProp(resolveExpressionValue(node['hoverIcon'], ctx), 'TextButton.hoverIcon', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['hoverIcon']
+		const ariaExpanded = coerceProp(resolveExpressionValue(node['ariaExpanded'], ctx), 'TextButton.ariaExpanded', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['ariaExpanded']
+		const ariaControls = coerceProp(resolveExpressionValue(node['ariaControls'], ctx), 'TextButton.ariaControls', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['ariaControls']
+		const popup = coerceProp(resolveExpressionValue(node['popup'], ctx), 'TextButton.popup', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['popup']
+		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['elementRef']
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TextButton.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/controls/TextButton.js').TextButtonProps['data']
+		return (
+			<TextButton onClick={onClick} ariaLabel={ariaLabel} fullWidth={fullWidth} disabled={disabled} disabledReason={disabledReason} hoverIcon={hoverIcon} ariaExpanded={ariaExpanded} ariaControls={ariaControls} popup={popup} elementRef={elementRef} data={data}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</TextButton>
+		)
+	},
 }
 
 export const ThemePickerEntry: ComponentRegistryEntry = {
@@ -2803,6 +2832,7 @@ export const allEntries: ComponentRegistryEntry[] = [
 	SegmentedControlEntry,
 	SliderEntry,
 	SwitchEntry,
+	TextButtonEntry,
 	ThemePickerEntry,
 	ToggleButtonEntry,
 	AbTestEntry,
@@ -2912,11 +2942,11 @@ export const allEntries: ComponentRegistryEntry[] = [
 // ─── Auto-detected metadata (allowedChildren, providesContext, requiresContext) ─
 // Generated from @slot JSDoc tags and createContext/useContext calls in component sources.
 ActionButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","ariaLabel","body","disabled","disabledReason","icon","iconOnly","label","loadingStyle","onAction","params","size","sizeOverrideReason","variant"] : [];
-ButtonActionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","ariaControls","ariaExpanded","ariaLabel","autoFocus","count","current","data","disabled","disabledReason","elementRef","form","icon","iconOnly","label","loading","onClick","popup","size","sizeOverrideReason","tooltip","trailingIcon","type","underline","variant"] : [];
+ButtonActionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","ariaControls","ariaExpanded","ariaLabel","autoFocus","count","current","data","disabled","disabledReason","elementRef","form","fullWidth","icon","iconOnly","label","loading","onClick","popup","size","sizeOverrideReason","tooltip","trailingIcon","type","underline","variant"] : [];
 CheckboxEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["checked","defaultChecked","indeterminate","isolate","label","onChange"] : [];
 CheckboxGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options","orientation"] : [];
 ChipButtonEntry.allowedChildren = {"items":["atomic"]};
-ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","ariaControls","ariaExpanded","color","count","data","disabled","disabledReason","elementRef","emphasis","icon","items","onClick","popup","shape","title","tone","trailingIcon"] : [];
+ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","ariaControls","ariaExpanded","color","count","data","disabled","disabledReason","elementRef","emphasis","fullWidth","icon","items","look","onClick","popup","shape","title","tone","trailingIcon"] : [];
 ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","labels","options","radio"] : [];
 CompactMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","disabled","label","onOpenChange","open","options","placeholder","resetUrlParams","searchLabel","searchable","selectAll","selectAllLabel","showSelectedCount","size","urlParam"] : [];
 CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
@@ -2935,6 +2965,8 @@ RefreshButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disable
 SegmentedControlEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","disabled","options","size"] : [];
 SliderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","disabled","label","max","min","showValue","step"] : [];
 SwitchEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","label","size"] : [];
+TextButtonEntry.allowedChildren = {"items":["atomic"]};
+TextButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaExpanded","ariaLabel","data","disabled","disabledReason","elementRef","fullWidth","hoverIcon","items","onClick","popup"] : [];
 ThemePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options"] : [];
 ThemePickerEntry.requiresContext = ["ThemeContext"];
 ToggleButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","disabledReason","label","size"] : [];
