@@ -85,3 +85,4 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 - `APP_CORE_CONFIG_DIR` and `APP_CORE_PORT` still win over the profile.
 - A module is registered on dev while it is worked on; it reaches prod only through its CI, never from a developer's machine.
 - `install-local` prints `target: <profile> (config ..., port ...)` first. Once dev comes first (`DEV_FIRST` in `installLocal.ts`), it targets dev by default and refuses prod.
+- What a module saves (`ctx.dataDir`, e.g. the groups of agent-manager) lives in `<config dir>/data/<id>`, so dev starts empty. `app-core-cli data copy <id> [--from prod] [--to dev] [--force]` takes a one-way snapshot of it; nothing is shared live, a write on dev never reaches prod.

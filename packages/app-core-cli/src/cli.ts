@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
+import * as os from 'node:os';
 import { CLI_VERSION } from './cliVersion.js';
 import { validateManifestFile } from './validate.js';
 import { DEV_USAGE, parseDevArgs, runDev } from './dev.js';
@@ -27,6 +28,7 @@ import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help.js';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { startNextServe } from './restartSpawn.js';
 import { runPin } from './pin.js';
+import { runData } from './dataCopy.js';
 import { runInstallLocal } from './installLocal.js';
 import { readHidden } from './hiddenPrompt.js';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
@@ -386,6 +388,11 @@ async function main(): Promise<void> {
     const result = runStartup(parsed.options);
     (result.exitCode === 0 ? console.log : console.error)(result.message);
     process.exitCode = result.exitCode;
+    return;
+  }
+
+  if (command === 'data') {
+    process.exitCode = runData([target, ...rest].filter((arg): arg is string => arg !== undefined), { stdout: process.stdout, stderr: process.stderr, homeDir: os.homedir() });
     return;
   }
 
