@@ -7,6 +7,7 @@ import type { SourceManifest } from '@wadeck-app/app-core-sdk';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { evaluateOptionalContributions, rootTypeOf, validateContributions } from '@wadeck-app/app-core-server/contributions';
 import { tabContributionsOf } from '@wadeck-app/app-core-server/manifest';
+import { menuSlotProvider, splitCustomSlot } from '@wadeck-app/app-core-server/slotIds';
 import { OUTPUT_DIR } from './outputDir.js';
 import { findProvider, type Links } from './providers.js';
 import { validateSourceManifestFile } from './validate.js';
@@ -795,24 +796,29 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
 }
 
 // The typed binding check (dsl-renderer buildPageTypesFile) on the views the manifest points at. A warning until BINDING_CHECK_ERRORS_FROM, an error after.
-async function bindingWarnings(moduleDir: string, manifest: { extensionPoints: { view: { type: string; value: unknown } }[] }, viewCheck: ViewCheckContext): Promise<string[]> {
+async function bindingWarnings(moduleDir: string, manifest: { extensionPoints: { slot: string; view: { type: string; value: unknown } }[] }, viewCheck: ViewCheckContext): Promise<string[]> {
+  // A view contributed to a slot of a module's page (`<module>:<name>`, not its menu) reads the $sources of that host page, declared in another module: not judgeable here.
+  const isContribution = (slot: string): boolean => splitCustomSlot(slot) !== undefined && menuSlotProvider(slot) === undefined;
+  const contributed = manifest.extensionPoints
+    .filter((ep) => ep.view.type === 'path' && isContribution(ep.slot))
+    .map((ep) => `typed binding check, not judged: ${String(ep.view.value)} is contributed to the slot "${ep.slot}": its $sources are the sources of the host page, declared in the module that owns the slot.`);
   const files = [
     ...new Set(
       manifest.extensionPoints
-        .filter((ep) => ep.view.type === 'path')
+        .filter((ep) => ep.view.type === 'path' && !isContribution(ep.slot))
         .map((ep) => path.resolve(moduleDir, String(ep.view.value)))
         .filter((abs) => fs.existsSync(abs) && fs.statSync(abs).isFile()),
     ),
   ];
   if (files.length === 0) {
-    return [];
+    return contributed;
   }
   if (viewCheck.componentTypes === undefined) {
     return [`typed binding check not run: the shell bundled with this CLI has no componentTypes in its build-info.json. Rebuild the CLI ("npm run build:full" in app-core) or update it.`];
   }
   const found = await checkTypedBindings(moduleDir, files, viewCheck.componentTypes);
   const grace = `a warning until ${BINDING_CHECK_ERRORS_FROM}, then an error`;
-  return [...found.problems.map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
+  return [...contributed, ...found.problems.map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
 }
 
 export function formatCheckIssues(moduleDir: string, issues: CheckIssue[]): string {
