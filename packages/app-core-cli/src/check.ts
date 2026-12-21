@@ -15,7 +15,7 @@ import { checkDslUiVersion } from './dslVersion.js';
 import { loadIconCheck } from './iconNames.js';
 import { checkDslUiImports } from './dslUiImports.js';
 import { unusedStylesheetWarning } from './unusedStylesheet.js';
-import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings } from './typedBindings.js';
+import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings, DSL_TYPES_FILE, LEGACY_DSL_TYPES_FILE, LEGACY_DSL_TYPES_UNTIL } from './typedBindings.js';
 import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { loadOwnKeys } from './libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providerKeys.js';
@@ -52,6 +52,11 @@ export interface CheckResult {
 }
 
 // `dsl-forks`: the hand-written components that draw (each file carries an @fork block); business components import them, a fork never imports a business component.
+// True before LEGACY_DSL_TYPES_UNTIL (UTC); `now` is a parameter for the tests.
+export function legacyDslTypesAccepted(now: Date = new Date()): boolean {
+  return now.toISOString().slice(0, 10) < LEGACY_DSL_TYPES_UNTIL;
+}
+
 export const SRC_DIRS = ['backend', 'dsl-views', 'dsl-components', 'dsl-forks', 'dsl-scenarios', 'commons'] as const;
 type SrcDir = (typeof SRC_DIRS)[number];
 
@@ -326,11 +331,13 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
 
   for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
     const rel = `src/${entry.name}`;
-    // src/dsl-types.ts holds the response types of the http sources (`response: <Type>`, typed binding check): the one file allowed directly under src.
-    if (!entry.isDirectory() && rel === 'src/dsl-types.ts') {
+    // The old place of the response types of the http sources (now src/commons/dsl-types.ts): accepted until LEGACY_DSL_TYPES_UNTIL; the typed binding check asks to move it.
+    if (!entry.isDirectory() && rel === LEGACY_DSL_TYPES_FILE && legacyDslTypesAccepted()) {
       continue;
     }
-    if (!entry.isDirectory()) {
+    if (!entry.isDirectory() && rel === LEGACY_DSL_TYPES_FILE) {
+      issues.push({ file: rel, problem: `${LEGACY_DSL_TYPES_FILE} is no longer accepted since ${LEGACY_DSL_TYPES_UNTIL}`, fix: `Move it to ${DSL_TYPES_FILE} (it re-exports the types the backend routes declare) and fix its relative paths.` });
+    } else if (!entry.isDirectory()) {
       issues.push({ file: rel, problem: 'files are not allowed directly under src', fix: `Move it into one of src/${SRC_DIRS.join(', src/')}.` });
     } else if (!(SRC_DIRS as readonly string[]).includes(entry.name)) {
       issues.push({

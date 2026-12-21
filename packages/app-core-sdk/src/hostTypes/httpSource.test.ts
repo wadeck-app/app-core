@@ -60,7 +60,7 @@ describe('validateHttpSource', () => {
   it.each(['not an id', '1Task', '', 3, ['A']])('rejects response %j, naming the source and the fix', (response) => {
     const found = messages({ url: '/a', response });
     expect(found).toHaveLength(1);
-    expect(found[0]).toMatch(/\$sources\.x: "response" must be the name of a type exported by src\/dsl-types\.ts/);
+    expect(found[0]).toMatch(/\$sources\.x: "response" must be the name of a type exported by src\/commons\/dsl-types\.ts/);
   });
 
   it('accepts a valid entry', () => {

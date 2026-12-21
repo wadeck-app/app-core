@@ -1,7 +1,7 @@
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it, expect, afterEach } from 'vitest';
-import { checkModule, formatCheckIssues, type CheckIssue } from './check.js';
+import { checkModule, formatCheckIssues, legacyDslTypesAccepted, type CheckIssue } from './check.js';
 import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
 
 const dirs: string[] = [];
@@ -31,12 +31,18 @@ function only(issues: CheckIssue[], file: string): CheckIssue {
   return found[0]!;
 }
 
-describe('checkModule: src/dsl-types.ts', () => {
-  it('accepts src/dsl-types.ts (the response types of the http sources), and still refuses any other file directly under src', async () => {
-    const ok = await issuesOf({ 'src/dsl-types.ts': 'export interface Stats { n: number }\n' });
-    expect(ok.filter((i) => i.file === 'src/dsl-types.ts')).toEqual([]);
+describe('checkModule: the response types file of the http sources', () => {
+  it('accepts src/commons/dsl-types.ts, still accepts the old src/dsl-types.ts before the date, and refuses any other file directly under src', async () => {
+    const commons = await issuesOf({ 'src/commons/dsl-types.ts': 'export interface Stats { n: number }\n' });
+    expect(commons.filter((i) => i.file.endsWith('dsl-types.ts'))).toEqual([]);
+    const old = await issuesOf({ 'src/dsl-types.ts': 'export interface Stats { n: number }\n' });
+    expect(old.filter((i) => i.file === 'src/dsl-types.ts')).toEqual([]);
     const other = await issuesOf({ 'src/other.ts': 'export {};\n' });
     expect(other.some((i) => i.file === 'src/other.ts' && /not allowed directly under src/.test(i.problem))).toBe(true);
+  });
+  it('stops accepting the old place on LEGACY_DSL_TYPES_UNTIL', () => {
+    expect(legacyDslTypesAccepted(new Date('2027-01-18T23:59:59Z'))).toBe(true);
+    expect(legacyDslTypesAccepted(new Date('2027-01-19T00:00:00Z'))).toBe(false);
   });
 });
 

@@ -23,8 +23,10 @@ afterEach(() => {
 });
 
 interface Options {
-  // Content of src/dsl-types.ts; undefined leaves the file out.
+  // Content of src/commons/dsl-types.ts; undefined leaves the file out.
   dslTypes?: string;
+  // Where dslTypes is written: the old place src/dsl-types.ts instead of src/commons/dsl-types.ts.
+  legacyPlace?: boolean;
   response?: string;
   // Body of the Progress node, one binding per line.
   bindings?: string;
@@ -40,7 +42,7 @@ function moduleWith(options: Options = {}): { dir: string; view: string } {
   const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}${options.body ?? `$type: Progress\n${bindings}`}`;
   const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view };
   if (options.dslTypes !== undefined) {
-    files['src/dsl-types.ts'] = options.dslTypes;
+    files[options.legacyPlace === true ? 'src/dsl-types.ts' : 'src/commons/dsl-types.ts'] = options.dslTypes;
   }
   const dir = makeModule(files);
   dirs.push(dir);
@@ -72,24 +74,38 @@ describe('typedBindings: the generated page types are compiled with the typescri
     const found = await problemsOf({ dslTypes: DSL_TYPES, bindings: 'value: $sources.s.count\nmax: $sources.s.label\n' });
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('source "s" (/api/modules/tiny/stats) has no response type, its bindings are not judged');
-    expect(found[0]).toContain('add response: <TypeName> to the source and export that type from src/dsl-types.ts');
+    expect(found[0]).toContain('add response: <TypeName> to the source and re-export that type from src/commons/dsl-types.ts');
     expect(found[0]).not.toContain('tsc');
   });
 
-  it('fails loudly when the source has a response and the module has no src/dsl-types.ts', async () => {
+  it('fails loudly when the source has a response and the module has no src/commons/dsl-types.ts', async () => {
     const found = await problemsOf({ response: 'Stats' });
     expect(found.join('\n')).toContain('$sources.s');
-    expect(found.join('\n')).toContain('src/dsl-types.ts');
-    expect(found.join('\n')).toMatch(/export .*Stats/);
+    expect(found.join('\n')).toContain('src/commons/dsl-types.ts');
+    expect(found.join('\n')).toMatch(/export type \{ Stats \}/);
   });
 
-  it('reports a response type that src/dsl-types.ts does not export, keeping the YAML path', async () => {
+  it('reports a response type that src/commons/dsl-types.ts does not export, keeping the YAML path', async () => {
     const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Nope' });
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('src/dsl-views/home.yaml');
     expect(found[0]).toContain('$sources.s');
     expect(found[0]).toContain('"Nope"');
-    expect(found[0]).toContain('src/dsl-types.ts');
+    expect(found[0]).toContain('src/commons/dsl-types.ts');
+  });
+
+  it('still reads the old src/dsl-types.ts, and says once to move it to src/commons/dsl-types.ts', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, legacyPlace: true, response: 'Stats', bindings: 'value: $sources.s.count\nmax: $sources.s.count\n' });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('src/dsl-types.ts is the old place');
+    expect(found[0]).toContain('move it to src/commons/dsl-types.ts');
+    expect(found[0]).toContain('2027-01-19');
+  });
+
+  it('reads src/commons/dsl-types.ts first when both exist, with nothing to report', async () => {
+    const { dir, view } = moduleWith({ dslTypes: DSL_TYPES, response: 'Stats' });
+    fs.writeFileSync(path.join(dir, 'src/dsl-types.ts'), 'export interface Stats { count: string }\n');
+    expect((await checkTypedBindings(dir, [view], SHELL)).problems).toEqual([]);
   });
 
   it('rejects a response that is not a type name', async () => {

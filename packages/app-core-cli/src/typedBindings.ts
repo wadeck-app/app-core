@@ -40,14 +40,15 @@ export async function checkTypedBindings(
     const outFile = path.join(outDir, 'page-types.ts');
     const notJudged = new Map<string, string>();
     const responseImports = new Map<string, string[]>();
+    const legacyUsed = new Set<string>();
     const result = await buildPageTypesFile(moduleDir, {
-      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports) } },
+      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports, legacyUsed) } },
       actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
       componentTypes: shellComponentTypes(shellComponents),
       pages: viewFiles,
       outFile,
     });
-    const problems = [...result.problems, ...notJudged.values()];
+    const problems = [...result.problems, ...notJudged.values(), ...legacyUsed];
     if (result.file !== null) {
       problems.push(...(await compileWithModuleTypescript(moduleDir, outDir, result.file, responseImports)));
     }
@@ -57,18 +58,38 @@ export async function checkTypedBindings(
   }
 }
 
-const DSL_TYPES_FILE = 'src/dsl-types.ts';
+// The one file that names the response types of the http sources (decision D-dsl-types of dsl-owner): it only re-exports the types the backend routes declare.
+export const DSL_TYPES_FILE = 'src/commons/dsl-types.ts';
+// Where the first modules put it (CLI 478-481): read, with a finding asking to move it, until LEGACY_DSL_TYPES_UNTIL.
+export const LEGACY_DSL_TYPES_FILE = 'src/dsl-types.ts';
+export const LEGACY_DSL_TYPES_UNTIL = '2027-01-19';
+
+// The file to import the response types from: the commons one, else the legacy one (once reported in `legacyUsed`), else undefined.
+function resolveDslTypesFile(moduleDir: string, legacyUsed: Set<string>): string | undefined {
+  const current = path.join(moduleDir, DSL_TYPES_FILE);
+  if (fs.existsSync(current)) {
+    return current;
+  }
+  const legacy = path.join(moduleDir, LEGACY_DSL_TYPES_FILE);
+  if (fs.existsSync(legacy)) {
+    legacyUsed.add(
+      `${LEGACY_DSL_TYPES_FILE} is the old place of the response types (accepted until ${LEGACY_DSL_TYPES_UNTIL}, then refused): move it to ${DSL_TYPES_FILE} (it only re-exports the types of the backend routes: export type { Board } from '../backend/...') and fix its relative paths.`,
+    );
+    return legacy;
+  }
+  return undefined;
+}
 
 // `typeOf` of the http source for this module. `notJudged` collects one finding per distinct source (name + url) without `response`; `responseImports` maps the import
 // line written in the generated file to the sources it types, to name them when tsc rejects it.
-function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, responseImports: Map<string, string[]>) {
+function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, responseImports: Map<string, string[]>, legacyUsed: Set<string>) {
   return (name: string, spec: Readonly<Record<string, unknown>>): { typeExpr: string; imports?: readonly string[] } | { error: string } => {
     const response = spec['response'];
     if (response === undefined) {
       const url = String(spec['url']);
       notJudged.set(
         `${name}\n${url}`,
-        `source "${name}" (${url}) has no response type, its bindings are not judged: add response: <TypeName> to the source and export that type from ${DSL_TYPES_FILE}.`,
+        `source "${name}" (${url}) has no response type, its bindings are not judged: add response: <TypeName> to the source and re-export that type from ${DSL_TYPES_FILE} (the type the backend route declares).`,
       );
       // Never a silent `unknown`: `any` judges nothing, and the finding above says so.
       return { typeExpr: 'any' };
@@ -77,9 +98,9 @@ function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, res
     if (invalid !== undefined) {
       return { error: invalid.message };
     }
-    const typesFile = path.join(moduleDir, DSL_TYPES_FILE);
-    if (!fs.existsSync(typesFile)) {
-      return { error: `response: ${String(response)} needs ${DSL_TYPES_FILE} (${typesFile}), which does not exist: create it and export the type (export interface ${String(response)} { ... }).` };
+    const typesFile = resolveDslTypesFile(moduleDir, legacyUsed);
+    if (typesFile === undefined) {
+      return { error: `response: ${String(response)} needs ${DSL_TYPES_FILE} (${path.join(moduleDir, DSL_TYPES_FILE)}), which does not exist: create it and re-export the type the backend route declares (export type { ${String(response)} } from '../backend/...').` };
     }
     // `.js` is how every moduleResolution (node16, bundler) reaches the .ts file; the folder of the generated file is not the module's.
     const importLine = `import type { ${String(response)} } from '${typesFile.replace(/\\/g, '/').replace(/\.ts$/, '.js')}';`;

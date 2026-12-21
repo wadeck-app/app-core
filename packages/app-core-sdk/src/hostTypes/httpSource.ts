@@ -13,7 +13,7 @@ export interface Problem {
 
 export type BuiltUrl = { ok: true; url: string } | { ok: false; missing: string[] };
 
-// `response` names the type of the data (exported by the module's `src/dsl-types.ts`); `app-core-cli check` types the source with it (typedBindings.ts).
+// `response` names the type of the data (exported by the module's `src/commons/dsl-types.ts`); `app-core-cli check` types the source with it (typedBindings.ts).
 // `pollWhen` is listed so that `validate` can answer it with the alternatives, instead of the bare "unknown key".
 export const HTTP_SOURCE_KEYS: readonly string[] = ['url', 'poll', 'cache', 'strictParams', 'pollWhen', 'response'];
 
@@ -134,7 +134,7 @@ export function validateHttpSource(name: string, spec: Readonly<Record<string, u
   }
   const response = spec['response'];
   if (response !== undefined && (typeof response !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(response))) {
-    error(`"response" must be the name of a type exported by src/dsl-types.ts (a TypeScript identifier such as TaskList), got ${JSON.stringify(response)}.`);
+    error(`"response" must be the name of a type exported by src/commons/dsl-types.ts (a TypeScript identifier such as TaskList), got ${JSON.stringify(response)}.`);
   }
   if (spec['pollWhen'] !== undefined) {
     error('"pollWhen" is not supported by $type: http: drop pollWhen or keep this source on the legacy form (no $type).');
