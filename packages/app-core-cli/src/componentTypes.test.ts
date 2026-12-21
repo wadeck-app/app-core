@@ -11,6 +11,10 @@ describe('shellComponentTypes: the answer of the typed binding check for the com
   it('answers the built-in ExtensionSlot of dsl-renderer (it is no dsl-ui entry): its only prop is the array of nodes', () => {
     expect(answer('ExtensionSlot')).toEqual({ typeExpr: '{ items?: readonly unknown[] }' });
   });
+  it('opens the row type of a generic component: an interface (no index signature) is a valid row, a string is not an array', () => {
+    const generic = shellComponentTypes({ DataTable: "import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<Record<string, unknown>>" });
+    expect(generic('DataTable')).toEqual({ typeExpr: "import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<any>" });
+  });
   it('names the component and what to do when the shell has no typed props for it', () => {
     const result = answer('Nope');
     expect(result).toEqual({ error: expect.stringContaining('"Nope"') });

@@ -9,10 +9,11 @@ import { makeModule, removeModule } from './test-helpers/makeModule.js';
 // Written here, not read from public/build-info.json: that file only exists after `npm run build:full`, which CI does not run before the tests.
 const SHELL = {
   Progress: "import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps",
+  DataTable: "import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<Record<string, unknown>>",
   Badge: "import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps",
 };
 
-const DSL_TYPES = 'export interface Stats { count: number; label: string; rows: string[] }\n';
+const DSL_TYPES = 'export interface Stats { count: number; label: string; rows: string[]; items: Item[] }\nexport interface Item { id: string }\n';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -107,6 +108,12 @@ describe('typedBindings: the generated page types are compiled with the typescri
   it('reports a property the response type does not have, in a nested Badge', async () => {
     const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: NESTED('$sources.s.rowz') });
     expect(found.join('\n')).toContain('rowz');
+  });
+
+  it('accepts an array of interface rows for a DataTable, and rejects a string', async () => {
+    const table = (rows: string): string => `$type: DataTable\nrows: ${rows}\ncolumns:\n  - { key: id, label: Id }\n`;
+    expect(await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: table('$sources.s.items') })).toEqual([]);
+    expect((await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: table('$sources.s.label') })).join('\n')).toContain('rows <- $sources.s.label');
   });
 
   // The view of a variant of an AbTest node sits under `variants.<name>.view`, not under `items`.

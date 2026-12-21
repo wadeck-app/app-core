@@ -13,6 +13,11 @@ export function shellComponentTypes(shellMap: Readonly<Record<string, string>>):
     const typeExpr = shellMap[name];
     return typeExpr === undefined
       ? { error: `the shell has no typed props for the component "${name}" (not a dsl-ui component of this shell, or its generated entry has no typed prop). Check the name against the components of dsl-ui.` }
-      : { typeExpr };
+      : { typeExpr: openRowType(typeExpr) };
   };
+}
+
+// `DataTableProps<Record<string, unknown>>` makes tsc refuse an `interface Row {...}` (no index signature) as a row type, which is what every response type is: the generic argument is opened to `any`, the prop is still an array.
+function openRowType(typeExpr: string): string {
+  return typeExpr.replace(/<Record<string, unknown>>$/, '<any>');
 }
