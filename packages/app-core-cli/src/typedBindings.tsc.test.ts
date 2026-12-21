@@ -7,9 +7,12 @@ import { makeModule, removeModule } from './test-helpers/makeModule.js';
 
 // The shell's type of a real dsl-ui component, as the generated entries of the shell give it (`Progress.value` and `Progress.max` are `number | undefined`).
 // Written here, not read from public/build-info.json: that file only exists after `npm run build:full`, which CI does not run before the tests.
-const SHELL = { Progress: "import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps" };
+const SHELL = {
+  Progress: "import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps",
+  Badge: "import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps",
+};
 
-const DSL_TYPES = 'export interface Stats { count: number; label: string }\n';
+const DSL_TYPES = 'export interface Stats { count: number; label: string; rows: string[] }\n';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -24,6 +27,8 @@ interface Options {
   response?: string;
   // Body of the Progress node, one binding per line.
   bindings?: string;
+  // The whole view, replacing the Progress node (the `$sources` block is still prepended).
+  body?: string;
   typescript?: boolean;
 }
 
@@ -31,7 +36,7 @@ interface Options {
 function moduleWith(options: Options = {}): { dir: string; view: string } {
   const response = options.response === undefined ? '' : `    response: ${options.response}\n`;
   const bindings = options.bindings ?? 'value: $sources.s.count\n';
-  const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}$type: Progress\n${bindings}`;
+  const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}${options.body ?? `$type: Progress\n${bindings}`}`;
   const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view };
   if (options.dslTypes !== undefined) {
     files['src/dsl-types.ts'] = options.dslTypes;
@@ -91,6 +96,21 @@ describe('typedBindings: the generated page types are compiled with the typescri
     expect(found.join('\n')).toContain('"response"');
     expect(found.join('\n')).toContain('$sources.s');
   });
+
+  const NESTED = (label: string): string => `$type: Stack\nitems:\n  - $type: Badge\n    $if: $sources.s.label\n    label: ${label}\n`;
+
+  it('reports an array bound to the label of a Badge nested in items under $if', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: NESTED('$sources.s.rows') });
+    expect(found.join('\n')).toContain('label <- $sources.s.rows');
+  });
+
+  it('reports a property the response type does not have, in a nested Badge', async () => {
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body: NESTED('$sources.s.rowz') });
+    expect(found.join('\n')).toContain('rowz');
+  });
+
+  // Pending dsl-renderer: collectBindings does not walk a node inside a plain map (`variants.<name>.view` of an AbTest), so its bindings are neither judged nor reported.
+  it.todo('reports an array bound to the label of a Badge inside the view of an AbTest variant');
 
   it('leaves nothing in the module tree', async () => {
     const { dir, view } = moduleWith({ dslTypes: DSL_TYPES, response: 'Stats' });
