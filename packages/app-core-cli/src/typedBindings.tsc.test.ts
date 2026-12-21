@@ -109,8 +109,12 @@ describe('typedBindings: the generated page types are compiled with the typescri
     expect(found.join('\n')).toContain('rowz');
   });
 
-  // Pending dsl-renderer: collectBindings does not walk a node inside a plain map (`variants.<name>.view` of an AbTest), so its bindings are neither judged nor reported.
-  it.todo('reports an array bound to the label of a Badge inside the view of an AbTest variant');
+  // The view of a variant of an AbTest node sits under `variants.<name>.view`, not under `items`.
+  it('reports an array bound to the label of a Badge inside the view of an AbTest variant', async () => {
+    const body = '$type: AbTest\nid: t\nlabel: T\ninitial: a\nvariants:\n  a:\n    label: A\n    hint: h\n    view:\n      $type: Badge\n      label: $sources.s.rows\n';
+    const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', body });
+    expect(found.join('\n')).toContain('label <- $sources.s.rows');
+  });
 
   it('leaves nothing in the module tree', async () => {
     const { dir, view } = moduleWith({ dslTypes: DSL_TYPES, response: 'Stats' });
