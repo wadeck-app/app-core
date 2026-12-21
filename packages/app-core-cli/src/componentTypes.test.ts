@@ -8,6 +8,9 @@ describe('shellComponentTypes: the answer of the typed binding check for the com
   it('gives the props type of a dsl-ui component', () => {
     expect(answer('SearchBar')).toEqual({ typeExpr: MAP.SearchBar });
   });
+  it('answers the built-in ExtensionSlot of dsl-renderer (it is no dsl-ui entry): its only prop is the array of nodes', () => {
+    expect(answer('ExtensionSlot')).toEqual({ typeExpr: '{ items?: readonly unknown[] }' });
+  });
   it('names the component and what to do when the shell has no typed props for it', () => {
     const result = answer('Nope');
     expect(result).toEqual({ error: expect.stringContaining('"Nope"') });

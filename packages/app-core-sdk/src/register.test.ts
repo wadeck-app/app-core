@@ -8,6 +8,7 @@ import {
   describeRegistrationFailure,
   registerModule,
   resolveAppCorePort,
+  resolveConfigDir,
   unregisterModule,
 } from './register.js';
 
@@ -94,6 +95,14 @@ describe('app-core module registration from a daemon', () => {
     await fake?.close();
     fake = undefined;
     fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  describe('resolveConfigDir', () => {
+    it('is the dev folder by default, the prod one with APP_CORE_PROFILE=prod, and APP_CORE_CONFIG_DIR wins', () => {
+      expect(resolveConfigDir({})).toBe(path.join(os.homedir(), '.config', 'app-core-dev'));
+      expect(resolveConfigDir({ APP_CORE_PROFILE: 'prod' })).toBe(path.join(os.homedir(), '.config', 'app-core'));
+      expect(resolveConfigDir({ APP_CORE_CONFIG_DIR: '/x' })).toBe('/x');
+    });
   });
 
   describe('resolveAppCorePort', () => {

@@ -82,6 +82,12 @@ export interface UnregisterModuleOptions {
 }
 
 /**
+ * The config folder of the app-core a daemon targets: APP_CORE_CONFIG_DIR, else the one of the profile
+ * (`~/.config/app-core-dev` unless APP_CORE_PROFILE=prod). Lets a daemon test for the folder before `registerModule`.
+ */
+export { resolveConfigDir };
+
+/**
  * The port app-core listens on: APP_CORE_PORT, else the one app-core wrote for itself (the port it
  * really bound, which differs from the default when that one was taken), else the default of the profile (4860 dev unless APP_CORE_PROFILE=prod: then 4850).
  * A malformed APP_CORE_PORT throws instead of falling through to another source.

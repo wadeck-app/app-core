@@ -81,7 +81,7 @@ export async function registerWithAppCore(manifestPath: string, log: (line: stri
 | Config dir (PIN, auth, logs, modules, port file) | `~/.config/app-core-dev` | `~/.config/app-core` |
 | Receives | work in progress, hot reload (`install-local`, `app-core-cli dev`) | published builds, once the CI of the module is green |
 
-Only dev runs on the user's desktop since 2026-12-21: no env is needed, and the prod folder is only a source to copy from (`app-core-cli instance copy`).
+Only dev runs on the user's desktop since 2026-12-21: no env is needed, and the prod folder is no longer used.
 
 - `registerModule`, `unregisterModule` and `resolveAppCorePort` follow `APP_CORE_PROFILE` (an invalid value throws; it never falls back to the other instance).
 - `APP_CORE_CONFIG_DIR` and `APP_CORE_PORT` still win over the profile.
@@ -94,4 +94,3 @@ Only dev runs on the user's desktop since 2026-12-21: no env is needed, and the 
   - These are the defaults: the tag icon of the top bar edits label, colour, size and title prefix in the browser (localStorage, per origin, so dev and prod are separate); "Reset to the defaults" drops them.
   - A bad file (invalid JSON, unknown key, out-of-range value) is logged once by the server and shown as an error notice in the shell; the default look is used until it is fixed.
 - What a module saves (`ctx.dataDir`, e.g. the groups of agent-manager) lives in `<config dir>/data/<id>`, so dev starts empty. `app-core-cli data copy <id> [--from prod] [--to dev] [--force]` takes a one-way snapshot of it; nothing is shared live, a write on dev never reaches prod.
-- `app-core-cli instance copy [--from prod] [--to dev] [--apply]` brings what prod holds to dev: the module registrations dev lacks, the data of modules (a module linked to prod by `data-links.json` gets its own copy and the link is dropped), the PIN when dev has none. Without `--apply` it only prints the plan; `--apply` backs the dev folder up first (`app-core-dev.backup-<time>`), refuses while either app-core runs, and never writes the prod folder.

@@ -5,7 +5,6 @@ import { INSTALL_LOCAL_USAGE } from './installLocal.js';
 import { STANDALONE_HELP, STANDALONE_SUMMARY } from './helpStandalone.js';
 import { PIN_USAGE } from './pin.js';
 import { DATA_USAGE } from './dataCopy.js';
-import { INSTANCE_USAGE } from './instanceCopy.js';
 import { LINK_USAGE } from './providers.js';
 import { STARTUP_USAGE } from './startup.js';
 
@@ -60,11 +59,6 @@ const COMMANDS: Record<string, CommandHelp> = {
     usage: DATA_USAGE,
     summary:
       'copy takes a one-way snapshot of what a module saved (its data folder, e.g. the groups of agent-manager) from one instance to the other, prod to dev by default, so dev shows the same data without sharing it: nothing written on dev reaches prod. Refuses to replace data the target already has unless --force.',
-  },
-  instance: {
-    usage: INSTANCE_USAGE,
-    summary:
-      'copy moves what prod holds to dev when only the dev app-core is kept: the module registrations dev lacks, the data of modules (a module that read prod through data-links.json gets its own copy), and the PIN when dev has none. Without --apply it only prints the plan. --apply first backs the dev folder up next to it (app-core-dev.backup-<time>), refuses while either app-core is running, and never writes the prod folder.',
   },
   tray: {
     usage: 'app-core-cli tray --url <address "Open app-core" goes to>',

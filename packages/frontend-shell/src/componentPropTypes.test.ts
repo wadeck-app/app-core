@@ -14,6 +14,12 @@ describe('componentPropTypes: the props type of each component, read from the ge
       SearchBar: "import('@wadeck-app/dsl-ui/dist/components/table/SearchBar.js').SearchBarProps",
     });
   });
+  it('keeps the type arguments of a generic props type (DataTable)', () => {
+    const line = "\t\tconst rows = coerceProp(resolveExpressionValue(node['rows'], ctx), 'DataTable.rows', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<Record<string, unknown>>['rows']\n";
+    expect(componentPropTypes(line)).toEqual({
+      DataTable: "import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<Record<string, unknown>>",
+    });
+  });
   it('refuses a component whose props type differs between two of its lines (the generated file is inconsistent)', () => {
     expect(() => componentPropTypes(LINE('X', 'a', 'a/X', 'XProps') + LINE('X', 'b', 'a/X', 'OtherProps'))).toThrow(/"X".*XProps.*OtherProps/s);
   });
