@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { FetcherContext } from './fetcherContext.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { appRegistry } from './registry.js';
+import './NestedPage.js';
 
 // A view contributed to a slot that declares its own `$sources` is served by GET /api/slots/:id wrapped in a NestedPage node (server/src/routes/slots.ts).
 // The host page and the contribution both declare a source named `job`: each keeps its own data.

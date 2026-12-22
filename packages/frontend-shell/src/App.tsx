@@ -30,6 +30,8 @@ import { InstanceNotice, InstanceProvider } from './instance/useInstance.js';
 import { InstanceTitle } from './instance/InstanceTitle.js';
 import { navModulesFor } from './layout/navModel.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
+// Registers the NestedPage node served for a contribution that runs its own sources (NestedPage.tsx).
+import './NestedPage.js';
 
 const NO_MODULES: LoadedModuleSummary[] = [];
 
