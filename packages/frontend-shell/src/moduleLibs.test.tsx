@@ -356,12 +356,12 @@ describe('ModuleLibGate: the components of the other modules', () => {
     expect(screen.getByText('content')).toBeInTheDocument();
   });
 
-  it('shows the page again, from scratch, once another lib is ready later (a retry that worked, a new version): the unknown component is found', () => {
+  it('keeps the page mounted when another lib is ready later (a retry that worked, a new version): the page is rendered again with the new registry, not mounted again (ModulePage.libSwap.test.tsx)', () => {
     const log: string[] = [];
     const view = render(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'error', message: 'it broke' } }, log));
     expect(log).toEqual(['mount']);
     view.rerender(tree({ orchestrator: { state: 'ready', generation: 1 }, other: { state: 'ready', generation: 2 } }, log));
-    expect(log).toEqual(['mount', 'mount']);
+    expect(log).toEqual(['mount']);
   });
 
   it('does not hide a page already shown when another lib starts loading again (a new version of it)', () => {

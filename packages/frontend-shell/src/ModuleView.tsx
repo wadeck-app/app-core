@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { GenericPageRunner, type LoadFailure } from '@wadeck-app/dsl-renderer';
-import { appRegistry } from './registry.js';
+import { useRegistrySnapshot } from './useModuleLibs.js';
 import { useFetcher } from './fetcherContext.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { useActionTypes } from './actions/useActionTypes.js';
@@ -25,10 +25,12 @@ export function pageReadsSourceError(rawYaml: string, source: string | undefined
 // The feedback of its actions (success, failure) goes through the NotifierProvider mounted once in App (ShellNotifier).
 export function ModuleView({ rawYaml }: { rawYaml: string }): React.ReactElement {
   const fetcher = useFetcher();
+  // A new object when a lib changes: the tree is rendered again, the sources are kept (useRegistrySnapshot).
+  const registry = useRegistrySnapshot();
   const shouldNotifyLoadFailure = useCallback((failure: LoadFailure) => !pageReadsSourceError(rawYaml, failure.source), [rawYaml]);
   // One `http` source type per fetcher in effect: a scenario's fetcher serves the sources of its page, and the type keeps its cache and warnings per fetcher.
   const sourceTypes = useMemo(() => ({ http: createHttpSourceType(fetcher) }), [fetcher]);
   // Same for the action types (`http`, `get`, `navigate`): they send through the fetcher in effect and navigate with the shell router.
   const actionTypes = useActionTypes();
-  return <GenericPageRunner yamlText={rawYaml} registry={appRegistry} shouldNotifyLoadFailure={shouldNotifyLoadFailure} sourceTypes={sourceTypes} actionTypes={actionTypes} />;
+  return <GenericPageRunner yamlText={rawYaml} registry={registry} shouldNotifyLoadFailure={shouldNotifyLoadFailure} sourceTypes={sourceTypes} actionTypes={actionTypes} />;
 }

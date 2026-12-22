@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
-import { moduleComponentCount, registerModuleEntries, unregisterModuleEntries } from './registry.js';
+import type { ComponentRegistry, ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
+import { appRegistry, moduleComponentCount, registerModuleEntries, unregisterModuleEntries } from './registry.js';
 import { getErrorMessage } from './errors.js';
 import { reportClientError } from './clientReport.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
@@ -226,20 +226,17 @@ export function modulesUsedBy(rawYaml: string): string[] {
 export function ModuleLibGate({
   moduleId,
   quiet = false,
-  uses = [],
   children,
 }: {
   moduleId: string;
   quiet?: boolean;
-  // The other modules whose components the children use (see modulesUsedBy): their libs becoming ready show the children again.
+  // The other modules whose components the children use (see modulesUsedBy). Not read any more: a lib becoming ready re-renders the children (useRegistrySnapshot) instead of mounting them again.
   uses?: readonly string[];
   children: React.ReactNode;
 }): React.ReactElement {
   const statuses = useContext(ModuleLibsContext);
   const status = statuses[moduleId];
   const shown = useRef(false);
-  // The libs that were not ready when the children were first shown: their components were unknown then, so their becoming ready shows the children again.
-  const waitedFor = useRef<Set<string>>(new Set());
   // The page of this module may use the components of the others (`<module>:<Name>`): the first time, wait for the libs still loading, or the
   // page would say "Unknown component type" for a component that is a moment away. A lib that failed does not hold it back (its error is shown
   // by the banner, and it is imported again).
@@ -247,26 +244,9 @@ export function ModuleLibGate({
   if (!shown.current && others.length > 0 && status?.state !== 'error') {
     return quiet ? <></> : <p className="p-4 text-muted">Loading the components of {others.map(([id]) => `"${id}"`).join(', ')}...</p>;
   }
-  if (!shown.current) {
-    for (const [id, other] of Object.entries(statuses)) {
-      if (id !== moduleId && other.state !== 'ready') {
-        waitedFor.current.add(id);
-      }
-    }
-  }
-  // The lib of the module itself, the ones its children use and the ones that were not ready at first show: each becoming ready (a retry that
-  // worked, a new version) shows the children again from scratch, their unknown components are looked up again. The lib of any other module does
-  // not: it would remount every page (and fire its source loads again) each time a module that has nothing to do with it finishes loading.
-  const registryGeneration = Math.max(
-    0,
-    ...[moduleId, ...uses, ...waitedFor.current].map((id) => {
-      const lib = statuses[id];
-      return lib?.state === 'ready' ? lib.generation : 0;
-    }),
-  );
   if (status === undefined) {
     shown.current = true;
-    return <React.Fragment key={registryGeneration}>{children}</React.Fragment>;
+    return <>{children}</>;
   }
   if (status.state === 'loading') {
     return quiet ? <></> : <p className="p-4 text-muted">Loading the components of "{moduleId}"...</p>;
@@ -281,5 +261,17 @@ export function ModuleLibGate({
     );
   }
   shown.current = true;
-  return <React.Fragment key={registryGeneration}>{children}</React.Fragment>;
+  return <>{children}</>;
+}
+
+// The registry the views are rendered with: a new object each time the set of loaded libs changes (a lib ready, a new version, a module dropped). The runner re-renders its
+// tree with it and keeps its sources and variables (dsl-renderer GenericPageRunner.registrySwap.test.tsx): a component whose function changed is mounted again, the rest of
+// the page is not, and a component that was unknown is looked up again. appRegistry itself stays one mutable object (modules register into it).
+export function useRegistrySnapshot(): ComponentRegistry {
+  const statuses = useContext(ModuleLibsContext);
+  const signature = Object.entries(statuses)
+    .map(([id, status]) => `${id}:${status.state === 'ready' ? status.generation : status.state}`)
+    .join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the signature is the dependency: appRegistry is mutated in place
+  return useMemo(() => ({ ...appRegistry }), [signature]);
 }
