@@ -1,5 +1,6 @@
 import { createRegistry, type ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { allEntries } from './generated/entries.js';
+import { NestedPageEntry } from './NestedPage.js';
 
 // Real dsl-ui component catalogue, auto-generated at build time by
 // @wadeck-app/dsl-renderer's entriesGenerator (see vite.config.ts). Modules add
@@ -10,7 +11,7 @@ import { allEntries } from './generated/entries.js';
 const holder = globalThis as unknown as { __appCoreRegistry?: { registry: ReturnType<typeof createRegistry>; keys: Map<string, string[]> } };
 holder.__appCoreRegistry ??= { registry: {}, keys: new Map() };
 export const appRegistry = holder.__appCoreRegistry.registry;
-Object.assign(appRegistry, createRegistry(allEntries));
+Object.assign(appRegistry, createRegistry([...allEntries, NestedPageEntry]));
 
 const keysByModule = holder.__appCoreRegistry.keys;
 

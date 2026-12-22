@@ -58,9 +58,8 @@ describe('a view contributed to a slot, in the context of the host page', () => 
     expect(await screen.findByText('42')).toBeInTheDocument();
   });
 
-  // A fact to know, pinned here: only a PAGE declares $sources. The key on a contributed node is not read, nothing is fetched and
-  // nothing is shown, without an error. A contribution gets data from the host's sources, from the route, or from a dsl-lib
-  // component of its own module that fetches by itself.
+  // A fact to know, pinned here: the ENGINE alone reads $sources only on a page. app-core serves a contribution that declares its own entries wrapped in a
+  // NestedPage node, which runs it as a page of its own (NestedPage.test.tsx); this is what a bare node does.
   it('does not load a $sources declared on the contributed node itself', async () => {
     const fetcher = renderHost(
       [{ $type: 'Badge', label: '$sources.related.title', $sources: { related: { $type: 'http', url: 'GET /api/modules/task/related' } } }],

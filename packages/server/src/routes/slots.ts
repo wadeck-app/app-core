@@ -2,6 +2,15 @@ import type { FastifyInstance } from 'fastify';
 import type { ModuleManager } from '../loader.js';
 import { etagHook } from '../conditionalGet.js';
 
+// What only a page runs. A contribution that declares one of these keys carries its own sources, actions, queries or vars: the shell mounts it as its own
+// page runner (decision D-nested-runner of dsl-owner), so it is served wrapped, with the module it belongs to. One without them renders with the data of the host page.
+export const NESTED_PAGE_TYPE = 'NestedPage';
+const PAGE_RUNNER_KEYS = ['$sources', '$actions', '$queries', '$vars'] as const;
+
+export function declaresPageRunnerKeys(view: unknown): boolean {
+  return typeof view === 'object' && view !== null && !Array.isArray(view) && PAGE_RUNNER_KEYS.some((key) => key in view);
+}
+
 export interface SlotsRoutesOptions {
   manager: ModuleManager;
 }
@@ -28,7 +37,7 @@ export async function slotsRoutes(server: FastifyInstance, opts: SlotsRoutesOpti
       const { inactive } = manager.optionalOutcome(mod);
       for (const [index, ep] of mod.resolvedViews.entries()) {
         if (ep.slot === slotId && !inactive.has(index)) {
-          contributions.push({ order: ep.order, view: ep.view });
+          contributions.push({ order: ep.order, view: declaresPageRunnerKeys(ep.view) ? { $type: NESTED_PAGE_TYPE, moduleId: mod.id, document: ep.view } : ep.view });
         }
       }
     }
