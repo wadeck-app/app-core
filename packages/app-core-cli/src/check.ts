@@ -671,17 +671,25 @@ async function checkExposedTypes(moduleDir: string, manifest: SourceManifest, is
 }
 
 // The root $type of the view of an extension point, read the same way the server reads it at load.
-function viewRootType(moduleDir: string, view: SourceManifest['extensionPoints'][number]['view']): { file: string | undefined; rootType: string | undefined } {
+// What only a page runs: on a contributed view these keys are ignored by app-core (a contribution reads the `$sources` and the `$route` of the host page).
+const PAGE_RUNNER_KEYS = ['$sources', '$actions', '$queries'] as const;
+
+function pageRunnerKeysOf(value: unknown): string[] {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? PAGE_RUNNER_KEYS.filter((key) => key in value) : [];
+}
+
+function viewRootType(moduleDir: string, view: SourceManifest['extensionPoints'][number]['view']): { file: string | undefined; rootType: string | undefined; pageRunnerKeys: string[] } {
   if (view.type === 'inline') {
-    return { file: undefined, rootType: rootTypeOf(view.value) };
+    return { file: undefined, rootType: rootTypeOf(view.value), pageRunnerKeys: pageRunnerKeysOf(view.value) };
   }
   const abs = path.resolve(moduleDir, String(view.value));
   const file = toPosix(path.relative(moduleDir, abs));
   try {
-    return { file, rootType: rootTypeOf(parseYaml(fs.readFileSync(abs, 'utf8'))) };
+    const parsed = parseYaml(fs.readFileSync(abs, 'utf8'));
+    return { file, rootType: rootTypeOf(parsed), pageRunnerKeys: pageRunnerKeysOf(parsed) };
   } catch {
     // A missing or invalid view file is reported by checkViewFile; no root type to compare here.
-    return { file, rootType: undefined };
+    return { file, rootType: undefined, pageRunnerKeys: [] };
   }
 }
 
@@ -714,9 +722,19 @@ function checkContributions(moduleDir: string, manifest: SourceManifest, links: 
     const viewFile = why.about === 'view' ? views[index]?.file : undefined;
     issues.push({ file: viewFile ?? 'manifest.json', problem: why.reason, fix: why.fix ?? 'Fix the contribution, or the optionalRequires range.' });
   }
-  return [...absent].map(
+  const ignored = manifest.extensionPoints.flatMap((ep, index) => {
+    const keys = views[index]?.pageRunnerKeys ?? [];
+    if (keys.length === 0 || splitCustomSlot(ep.slot) === undefined || menuSlotProvider(ep.slot) !== undefined) {
+      return [];
+    }
+    const where = views[index]?.file ?? 'an inline view';
+    return [
+      `${where} is contributed to the slot "${ep.slot}" and declares ${keys.join(', ')}, which are ignored (only a page runs them). Read the \`$sources\` of the host page, or put the request in a dslLib component, or link to a page of your own module.`,
+    ];
+  });
+  return [...ignored, ...[...absent].map(
     ([id, reason]) => `${reason}. The contributions to it are not validated here; at run time they are used only while ${id} is loaded. To validate them, install the provider, or pass --link ${id}=<folder of the provider>.`,
-  );
+  )];
 }
 
 // Checks a module folder against the layout rules (decision 81) and its source manifest. Collects every
