@@ -30,6 +30,9 @@ interface Options {
   response?: string;
   // Body of the Progress node, one binding per line.
   bindings?: string;
+  // Lines of the page's `$queries:` and `$actions:` blocks, written as given (two-space indented entries).
+  queries?: string;
+  actions?: string;
   // Files written into the module besides the view (path from the module root).
   files?: Record<string, string>;
   // The whole view, replacing the Progress node (the `$sources` block is still prepended).
@@ -41,7 +44,9 @@ interface Options {
 function moduleWith(options: Options = {}): { dir: string; view: string } {
   const response = options.response === undefined ? '' : `    response: ${options.response}\n`;
   const bindings = options.bindings ?? 'value: $sources.s.count\n';
-  const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}${options.body ?? `$type: Progress\n${bindings}`}`;
+  const queries = options.queries === undefined ? '' : `$queries:\n${options.queries}`;
+  const actions = options.actions === undefined ? '' : `$actions:\n${options.actions}`;
+  const view = `$sources:\n  s:\n    $type: http\n    url: /api/modules/tiny/stats\n${response}${queries}${actions}${options.body ?? `$type: Progress\n${bindings}`}`;
   const files: Record<string, string | null> = { 'src/dsl-views/home.yaml': view, ...options.files };
   if (options.dslTypes !== undefined) {
     files[options.legacyPlace === true ? 'src/dsl-types.ts' : 'src/commons/dsl-types.ts'] = options.dslTypes;
@@ -165,6 +170,40 @@ describe('typedBindings: the generated page types are compiled with the typescri
     it('still refuses a component of another module, saying so', async () => {
       const found = await problemsOf({ dslTypes: DSL_TYPES, response: 'Stats', files, body: "$type: 'other:Board'\ncount: $sources.s.count\n" });
       expect(found.join('\n')).toMatch(/other:Board.*another module/);
+    });
+  });
+
+  // D-http-response extended (dsl-owner): `response: <Type>` on the GET actions and the `$queries`, same file, same rule, same grace date.
+  describe('$queries and GET actions', () => {
+    const ok = { dslTypes: DSL_TYPES, response: 'Stats' };
+
+    it('accepts a query that declares a response type exported by src/commons/dsl-types.ts', async () => {
+      expect(await problemsOf({ ...ok, queries: '  q:\n    $type: get\n    url: /api/modules/tiny/stats\n    response: Stats\n' })).toEqual([])
+    });
+
+    it('reports a query without response once, naming it, as not judged', async () => {
+      const found = await problemsOf({ ...ok, queries: '  q:\n    $type: get\n    url: /api/modules/tiny/stats\n' });
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain('"q"');
+      expect(found[0]).toContain('has no response type');
+      expect(found[0]).toContain('response: <TypeName>');
+    });
+
+    it('reports a GET action without response the same way, and says nothing about a POST action', async () => {
+      const found = await problemsOf({ ...ok, actions: '  load:\n    $type: get\n    url: /api/modules/tiny/stats\n  save:\n    $type: http\n    url: POST /api/modules/tiny/stats\n' });
+      expect(found).toHaveLength(1);
+      expect(found[0]).toContain('"load"');
+    });
+
+    it('reports a response type that the types file does not export, naming the query', async () => {
+      const found = await problemsOf({ ...ok, queries: '  q:\n    $type: get\n    url: /api/modules/tiny/stats\n    response: Nope\n' });
+      expect(found.join('\n')).toContain('Nope');
+      expect(found.join('\n')).toContain('src/commons/dsl-types.ts');
+    });
+
+    it('rejects a response that is not a type name', async () => {
+      const found = await problemsOf({ ...ok, queries: "  q:\n    $type: get\n    url: /api/modules/tiny/stats\n    response: 'not an id'\n" });
+      expect(found.join('\n')).toContain('"response"');
     });
   });
 

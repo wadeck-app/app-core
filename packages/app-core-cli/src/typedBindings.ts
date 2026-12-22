@@ -44,7 +44,7 @@ export async function checkTypedBindings(
     const legacyUsed = new Set<string>();
     const result = await buildPageTypesFile(moduleDir, {
       sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports, legacyUsed) } },
-      actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
+      actionTypes: { http: HTTP_ACTION, get: getActionFor(moduleDir, notJudged, responseImports, legacyUsed), navigate: NAVIGATE_ACTION },
       componentTypes: shellComponentTypes(shellComponents, own === undefined ? undefined : { id: own.id, dir: moduleDir }),
       pages: viewFiles,
       outFile,
@@ -99,14 +99,40 @@ function httpSourceTypeOf(moduleDir: string, notJudged: Map<string, string>, res
     if (invalid !== undefined) {
       return { error: invalid.message };
     }
-    const typesFile = resolveDslTypesFile(moduleDir, legacyUsed);
-    if (typesFile === undefined) {
-      return { error: `response: ${String(response)} needs ${DSL_TYPES_FILE} (${path.join(moduleDir, DSL_TYPES_FILE)}), which does not exist: create it and re-export the type the backend route declares (export type { ${String(response)} } from '../backend/...').` };
-    }
-    // `.js` is how every moduleResolution (node16, bundler) reaches the .ts file; the folder of the generated file is not the module's.
-    const importLine = `import type { ${String(response)} } from '${typesFile.replace(/\\/g, '/').replace(/\.ts$/, '.js')}';`;
-    responseImports.set(importLine, [...(responseImports.get(importLine) ?? []), name]);
-    return { typeExpr: String(response), imports: [importLine] };
+    return importResponseType(moduleDir, name, String(response), responseImports, legacyUsed);
+  };
+}
+
+// The import of the response type `response` from the types file of the module, or why it cannot be had.
+function importResponseType(moduleDir: string, name: string, response: string, responseImports: Map<string, string[]>, legacyUsed: Set<string>): { typeExpr: string; imports: string[] } | { error: string } {
+  const typesFile = resolveDslTypesFile(moduleDir, legacyUsed);
+  if (typesFile === undefined) {
+    return { error: `response: ${response} needs ${DSL_TYPES_FILE} (${path.join(moduleDir, DSL_TYPES_FILE)}), which does not exist: create it and re-export the type the backend route declares (export type { ${response} } from '../backend/...').` };
+  }
+  // `.js` is how every moduleResolution (node16, bundler) reaches the .ts file; the folder of the generated file is not the module's.
+  const importLine = `import type { ${response} } from '${typesFile.replace(/\\/g, '/').replace(/\.ts$/, '.js')}';`;
+  responseImports.set(importLine, [...(responseImports.get(importLine) ?? []), name]);
+  return { typeExpr: response, imports: [importLine] };
+}
+
+// The `get` action type of this module (`$queries` and GET `$actions`): the same `response: <Type>` as an http source, same file, same rule. One finding per entry without it.
+function getActionFor(moduleDir: string, notJudged: Map<string, string>, responseImports: Map<string, string[]>, legacyUsed: Set<string>): typeof GET_ACTION {
+  return {
+    ...GET_ACTION,
+    typeOf: (name, spec) => {
+      const response = spec['response'];
+      if (response === undefined) {
+        const url = String(spec['url']);
+        notJudged.set(`get\n${name}\n${url}`, `query or GET action "${name}" (${url}) has no response type: add response: <TypeName> and re-export that type from ${DSL_TYPES_FILE} (the type the backend route declares).`);
+        return { response: { typeExpr: 'unknown' } };
+      }
+      const invalid = GET_ACTION.validate(name, spec, []).find((p) => p.message.includes('"response"'));
+      if (invalid !== undefined) {
+        return { error: invalid.message } as never;
+      }
+      const imported = importResponseType(moduleDir, name, String(response), responseImports, legacyUsed);
+      return ('error' in imported ? imported : { response: imported }) as never;
+    },
   };
 }
 

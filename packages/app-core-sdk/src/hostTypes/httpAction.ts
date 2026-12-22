@@ -85,6 +85,10 @@ function validateGet(name: string, spec: Spec, actionNames: readonly string[] = 
   }
   checkFlag(spec, 'strictParams', error);
   checkThen(name, spec, actionNames, error);
+  const response = spec['response'];
+  if (response !== undefined && (typeof response !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(response))) {
+    error(`"response" must be the name of a type exported by src/commons/dsl-types.ts (a TypeScript identifier such as TaskList), got ${JSON.stringify(response)}.`);
+  }
   return problems;
 }
 
@@ -122,7 +126,7 @@ export function isAppPath(to: string): boolean {
 export const HTTP_ACTION: HttpActionDescriptor = { specKeys: ['url', 'strictParams', 'omitUrlParamsFromBody', 'then'], access: 'write', validate: validateHttp, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' }, response: { typeExpr: 'unknown' } }) };
 
 /** `$type: get`: a read (`$queries`, or an `$actions` entry that only reads). `strictParams` defaults to true here (a read fails before the request). */
-export const GET_ACTION: HttpActionDescriptor = { specKeys: ['url', 'strictParams', 'then'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
+export const GET_ACTION: HttpActionDescriptor = { specKeys: ['url', 'strictParams', 'then', 'response'], access: 'read', validate: validateGet, typeOf: () => ({ response: { typeExpr: 'unknown' } }) };
 
 /** `$type: navigate`: client-side navigation inside the app (`$actions` only); nothing is sent, nothing comes back. */
 export const NAVIGATE_ACTION: HttpActionDescriptor = { specKeys: ['to', 'replace', 'strictParams'], access: 'write', validate: validateNavigate, typeOf: () => ({ body: { typeExpr: 'Record<string, unknown>' } }) };

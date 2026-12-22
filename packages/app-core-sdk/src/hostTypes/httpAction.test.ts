@@ -17,7 +17,7 @@ describe('descriptors', () => {
     expect(HTTP_ACTION.access).toBe('write');
     expect([...HTTP_ACTION.specKeys].sort()).toEqual(['omitUrlParamsFromBody', 'strictParams', 'then', 'url']);
     expect(GET_ACTION.access).toBe('read');
-    expect([...GET_ACTION.specKeys].sort()).toEqual(['strictParams', 'then', 'url']);
+    expect([...GET_ACTION.specKeys].sort()).toEqual(['response', 'strictParams', 'then', 'url']);
     expect(NAVIGATE_ACTION.access).toBe('write');
     expect([...NAVIGATE_ACTION.specKeys].sort()).toEqual(['replace', 'strictParams', 'to']);
   });

@@ -459,6 +459,8 @@ $sources:
 
 An `$actions` entry written with `$type: http` (a write) and a `$queries` entry written with `$type: get` (a read) send through the shell's fetcher and are checked by `check`. An entry without `$type` keeps working unchanged. The lifecycle keys (`confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `resultKey`, `requestKey`, `reloadSources`, `clear`) belong to dsl-renderer and work as before.
 
+A `$type: get` entry (a `$queries` entry, or a GET `$actions` entry) declares `response: <TypeName>` like an http source: the type is exported by `src/commons/dsl-types.ts` (re-exported from the backend route). Without it `check` reports the entry as not judged (a warning until 2027-01-19, then an error).
+
 ```yaml
 $actions:
   save: { $type: http, url: "POST /api/modules/my-module/tasks/{id}", strictParams: true, omitUrlParamsFromBody: true, successMessage: Saved }
