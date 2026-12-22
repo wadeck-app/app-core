@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Fetcher } from './fetcher.js';
-import { createHttpSourceType } from './httpSourceType.js';
+import { createHttpSourceType, forgetRememberedSources } from './httpSourceType.js';
 
 type Call = { kind: 'loading' } | { kind: 'data'; value: unknown } | { kind: 'error'; error: unknown };
 
@@ -39,6 +39,65 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+describe('createHttpSourceType: the last answer is shown again at once when a page is mounted again', () => {
+  // A page mounted again (a module republished, a route change back) shows what it had, refreshes behind, and never goes back to "loading".
+  it('emits the previous answer of the same request at once, requests it again, then emits the fresh one, without loading', async () => {
+    const { fetcher, pending } = controlledFetcher();
+    const first = recorder();
+    const cancel = createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, first.emit);
+    pending[0]!.resolve({ n: 1 });
+    await flush();
+    cancel();
+    const again = recorder();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, again.emit);
+    expect(again.calls).toEqual([{ kind: 'data', value: { n: 1 } }]);
+    expect(pending[1]!.url).toBe('/api/agents');
+    pending[1]!.resolve({ n: 2 });
+    await flush();
+    expect(again.calls).toEqual([{ kind: 'data', value: { n: 1 } }, { kind: 'data', value: { n: 2 } }]);
+  });
+
+  it('keeps showing it and says so when the refresh fails (an error is emitted, never silence)', async () => {
+    const { fetcher, pending } = controlledFetcher();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, recorder().emit);
+    pending[0]!.resolve({ n: 1 });
+    await flush();
+    const again = recorder();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, again.emit);
+    pending[1]!.reject(new Error('down'));
+    await flush();
+    expect(again.calls.map((c) => c.kind)).toEqual(['data', 'error']);
+  });
+
+  it('does not show it to another fetcher (a scenario never reads what the real one stored)', async () => {
+    const real = controlledFetcher();
+    createHttpSourceType(real.fetcher).subscribe({ url: '/api/agents' }, {}, recorder().emit);
+    real.pending[0]!.resolve({ n: 1 });
+    await flush();
+    const scenario = controlledFetcher();
+    const { calls, emit } = recorder();
+    createHttpSourceType(scenario.fetcher).subscribe({ url: '/api/agents' }, {}, emit);
+    expect(calls).toEqual([{ kind: 'loading' }]);
+  });
+
+  it('forgets everything on forgetRememberedSources (lock, logout), and what is older than ten minutes', async () => {
+    const { fetcher, pending } = controlledFetcher();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, recorder().emit);
+    pending[0]!.resolve({ n: 1 });
+    await flush();
+    forgetRememberedSources();
+    const afterLock = recorder();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, afterLock.emit);
+    expect(afterLock.calls).toEqual([{ kind: 'loading' }]);
+    pending[1]!.resolve({ n: 2 });
+    await flush();
+    vi.advanceTimersByTime(10 * 60_000 + 1);
+    const old = recorder();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/agents' }, {}, old.emit);
+    expect(old.calls).toEqual([{ kind: 'loading' }]);
+  });
 });
 
 describe('createHttpSourceType: subscribe', () => {

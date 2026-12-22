@@ -14,9 +14,31 @@ function cacheOf(fetcher: Fetcher): Map<string, { data: unknown; at: number; ttl
   return cache;
 }
 
+// The last answer of each request, per fetcher: a page mounted again (a module republished, a route change back) shows it at once and refreshes behind, instead of going
+// back to "loading" (the user's complaint: agents, then log, reload at every change). Memory only, at most REMEMBER_MAX requests and REMEMBER_MAX_AGE_MS old, emptied on
+// lock and logout (forgetRememberedSources). Another fetcher (a scenario's) never sees it.
+const REMEMBER_MAX = 200;
+const REMEMBER_MAX_AGE_MS = 10 * 60_000;
+let remembered = new WeakMap<Fetcher, Map<string, { data: unknown; at: number }>>();
+
+function rememberedOf(fetcher: Fetcher): Map<string, { data: unknown; at: number }> {
+  let map = remembered.get(fetcher);
+  if (map === undefined) {
+    map = new Map();
+    remembered.set(fetcher, map);
+  }
+  return map;
+}
+
+/** Forgets every remembered answer (the shell calls it when the dashboard is locked or the user logs out). */
+export function forgetRememberedSources(): void {
+  remembered = new WeakMap();
+}
+
 // The `http` source type, reading through the fetcher in effect (auth, PIN and CSRF are the fetcher's). Descriptor: httpSource.ts.
 export function createHttpSourceType(fetcher: Fetcher): SourceType {
   const cache = cacheOf(fetcher);
+  const last = rememberedOf(fetcher);
   // Lenient mode: the skipped source is said once, not at every resolve of the page.
   const warned = new Set<string>();
   return {
@@ -57,7 +79,13 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
             return;
           }
         }
-        emit.loading();
+        // A request already answered shows its last answer at once and is refreshed behind, without going back to loading.
+        const before = polled ? undefined : last.get(url);
+        if (before !== undefined && Date.now() - before.at < REMEMBER_MAX_AGE_MS) {
+          emit.data(before.data);
+        } else {
+          emit.loading();
+        }
         // `async` so that a fetcher that throws before returning a promise is a failure like any other.
         void (async () => fetcher(url, undefined, undefined, undefined))().then(
           (data) => {
@@ -66,6 +94,11 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
             }
             if (!polled && ttl !== undefined) {
               cache.set(url, { data, at: Date.now(), ttl });
+            }
+            last.delete(url);
+            last.set(url, { data, at: Date.now() });
+            if (last.size > REMEMBER_MAX) {
+              last.delete(last.keys().next().value as string);
             }
             emit.data(data);
           },

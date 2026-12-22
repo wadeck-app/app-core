@@ -18,6 +18,7 @@ describe('@wadeck-app/app-core-sdk/host-types (built entry)', () => {
         'buildHttpUrl',
         'createActionTypes',
         'createHttpSourceType',
+        'forgetRememberedSources',
         'httpSourceTypeOf',
         'isAppPath',
         'parseDurationMs',

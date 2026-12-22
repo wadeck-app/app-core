@@ -6,6 +6,7 @@ import { ACCESS_TOKEN_KEY, clearAccessToken, onAccessTokenChange } from './acces
 import { CANCELLED_MESSAGE, CHOOSE_CANCELLED_MESSAGE, choosePin, elevate } from './elevation.js';
 import { PinMenu } from './PinMenu.js';
 import { readPinStatus } from './pinStatus.js';
+import { forgetRememberedSources } from '@wadeck-app/app-core-sdk/host-types';
 import { readJson } from './readJson.js';
 
 async function readElevated(): Promise<boolean> {
@@ -83,6 +84,8 @@ export function LockControl(): React.ReactElement {
       }
       setElevated(false);
       clearAccessToken();
+      // A page mounted again shows the last answers it had (http source type): none of them may outlive the lock.
+      forgetRememberedSources();
       toast?.success('Sensitive actions are locked: the PIN is asked again at the next one.');
     } catch (err) {
       toast?.error(`Could not lock sensitive actions: ${getErrorMessage(err)}`);

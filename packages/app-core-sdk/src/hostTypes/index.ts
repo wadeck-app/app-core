@@ -4,7 +4,7 @@ export { HTTP_SOURCE_KEYS, buildHttpUrl, httpSourceTypeOf, parseDurationMs, vali
 export type { BuiltUrl, Problem, TypeExpr } from './httpSource.js';
 export { GET_ACTION, HTTP_ACTION, NAVIGATE_ACTION, isAppPath, splitMethod } from './httpAction.js';
 export type { HttpActionDescriptor } from './httpAction.js';
-export { createHttpSourceType } from './httpSourceType.js';
+export { createHttpSourceType, forgetRememberedSources } from './httpSourceType.js';
 export { createActionTypes } from './httpActionTypes.js';
 export type { ActionHost } from './httpActionTypes.js';
 export type { Fetcher } from './fetcher.js';
