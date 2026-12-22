@@ -166,6 +166,7 @@ function ColorPickerWithContext({ node, ctx }: RegistryRenderProps) {
 		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'ColorPicker.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js').ColorPickerProps['options']
 		const radio = coerceProp(resolveExpressionValue(node['radio'], ctx), 'ColorPicker.radio', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js').ColorPickerProps['radio']
 		const labels = coerceProp(resolveExpressionValue(node['labels'], ctx), 'ColorPicker.labels', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js').ColorPickerProps['labels']
+		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'ColorPicker.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/ColorPicker.js').ColorPickerProps['hideLabel']
 		const formCtx = useFormContext()
 		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
 		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
@@ -176,7 +177,7 @@ function ColorPickerWithContext({ node, ctx }: RegistryRenderProps) {
 		// Shown before the first edit (development only, once per component type): a field bound to nothing.
 		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('ColorPicker', 'unbound', undefined)
 		return (
-			<ColorPicker label={label} options={options} radio={radio} labels={labels} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('ColorPicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('ColorPicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+			<ColorPicker label={label} options={options} radio={radio} labels={labels} hideLabel={hideLabel} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('ColorPicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('ColorPicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
 		)
 }
 
@@ -2003,6 +2004,7 @@ export const CardEntry: ComponentRegistryEntry = {
 		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Card.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['padding']
 		const shadow = coerceProp(resolveExpressionValue(node['shadow'], ctx), 'Card.shadow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['shadow']
 		const border = coerceProp(resolveExpressionValue(node['border'], ctx), 'Card.border', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['border']
+		const square = coerceProp(resolveExpressionValue(node['square'], ctx), 'Card.square', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['square']
 		const header = node['header'] as unknown[] | undefined
 		const ribbonLabel = coerceProp(resolveExpressionValue(node['ribbonLabel'], ctx), 'Card.ribbonLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonLabel']
 		const ribbonIcon = (resolveExpressionValue(node['ribbonIcon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonIcon']
@@ -2016,7 +2018,7 @@ export const CardEntry: ComponentRegistryEntry = {
 		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'Card.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['sticky']
 		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Card.maxHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['maxHeight']
 		return (
-			<Card padding={padding} shadow={shadow} border={border} header={header ? renderChildren(header, registry, ctx) : null} ribbonLabel={ribbonLabel} ribbonIcon={ribbonIcon} ribbonVariant={ribbonVariant} ribbonTitle={ribbonTitle} ribbonClassName={ribbonClassName} footer={footer ? renderChildren(footer, registry, ctx) : null} onClick={onClick} ariaLabel={ariaLabel} fill={fill} sticky={sticky} maxHeight={maxHeight}>
+			<Card padding={padding} shadow={shadow} border={border} square={square} header={header ? renderChildren(header, registry, ctx) : null} ribbonLabel={ribbonLabel} ribbonIcon={ribbonIcon} ribbonVariant={ribbonVariant} ribbonTitle={ribbonTitle} ribbonClassName={ribbonClassName} footer={footer ? renderChildren(footer, registry, ctx) : null} onClick={onClick} ariaLabel={ariaLabel} fill={fill} sticky={sticky} maxHeight={maxHeight}>
 				{items ? renderChildren(items, registry, ctx) : null}
 			</Card>
 		)
@@ -2965,7 +2967,7 @@ CheckboxEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["checked","de
 CheckboxGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","options","orientation"] : [];
 ChipButtonEntry.allowedChildren = {"items":["atomic"]};
 ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","ariaControls","ariaExpanded","color","count","data","disabled","disabledReason","elementRef","emphasis","fullWidth","icon","items","look","onClick","popup","shape","title","tone","trailingIcon"] : [];
-ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","label","labels","options","radio"] : [];
+ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","hideLabel","label","labels","options","radio"] : [];
 CompactMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","disabled","label","onOpenChange","open","options","placeholder","resetUrlParams","searchLabel","searchable","selectAll","selectAllLabel","showSelectedCount","size","urlParam"] : [];
 CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
 CopyButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copiedLabel","failureLabel","iconOnly","label","resetAfterMs","size","text"] : [];
@@ -3070,7 +3072,7 @@ ActionBarEntry.allowedChildren = {"items":["action-bar-item"]};
 ActionBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 ActionBarEntry.providesContext = ["ButtonContext"];
 CardEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
-CardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","border","fill","footer","header","items","maxHeight","onClick","padding","ribbonClassName","ribbonIcon","ribbonLabel","ribbonTitle","ribbonVariant","shadow","sticky"] : [];
+CardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","border","fill","footer","header","items","maxHeight","onClick","padding","ribbonClassName","ribbonIcon","ribbonLabel","ribbonTitle","ribbonVariant","shadow","square","sticky"] : [];
 CardActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 CardActionsEntry.providesContext = ["ButtonContext"];
 CollapsibleEntry.allowedChildren = {"header":["atomic","composite"],"marker":["atomic"],"wrap":["atomic"],"trailing":["atomic","composite"],"items":["atomic","composite","disposition"]};
