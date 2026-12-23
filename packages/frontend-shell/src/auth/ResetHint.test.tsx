@@ -29,3 +29,11 @@ describe('ResetHint when the server does not answer', () => {
     expect(text).not.toContain('Failed to fetch');
   });
 });
+
+describe('ResetHint with the reset file', () => {
+  it('offers a copy action for the path to delete', () => {
+    const file = 'C:\\config\\dir\\the-pin-file.json';
+    render(<ResetHint status={{ resetHint: { files: [file], instruction: 'Delete this file.' } } as never} error={undefined} />);
+    expect(screen.getByRole('button', { name: 'Copy the path' })).toBeInTheDocument();
+  });
+});

@@ -13,6 +13,7 @@ import { SurfaceDepthApplier } from './theme/SurfaceDepthApplier.js';
 import { Dashboard } from './Dashboard.js';
 import { ModuleIndex } from './ModuleIndex.js';
 import { ModulePage } from './ModulePage.js';
+import { NotFound } from './NotFound.js';
 import { useShellSettings, type ShellSettings } from './useShellSettings.js';
 import { DateSettingsProvider } from './dates/DateFormatContext.js';
 import { OverlayWidgets } from './OverlayWidgets.js';
@@ -201,7 +202,8 @@ export default function App(): React.ReactElement {
                 ))}
                 <Route path="/modules/:moduleId/:index" element={<ModulePage modules={modules} />} />
                 <Route path="/modules/:moduleId" element={<ModuleIndex modules={modules} />} />
-                <Route path="*" element={<p className="p-4 text-muted">Page not found (the module may have been unloaded).</p>} />
+                <Route path="/modules" element={<Navigate to="/modules-overview" replace />} />
+                <Route path="*" element={<NotFound reason="the module may have been unloaded" />} />
               </Routes>
             </AppFrame>
             </UnknownComponentHost>

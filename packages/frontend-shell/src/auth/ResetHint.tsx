@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CopyButton } from '@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js';
 import { getErrorMessage } from '../errors.js';
 import { readPinStatus, type PinStatus } from './pinStatus.js';
 
@@ -63,9 +64,12 @@ export function ResetHint({ status, error }: { status: PinStatus | undefined; er
     <HintBlock>
       <p>{`Forgot the PIN? ${status.resetHint.instruction}`}</p>
       {status.resetHint.files.map((file) => (
-        <code key={file} className="block min-w-0 select-all break-words rounded border border-border bg-bg-secondary px-2 py-1 font-mono text-content">
-          {breakableAtSeparators(file)}
-        </code>
+        <div key={file} className="flex min-w-0 items-start gap-2">
+          <code className="block min-w-0 flex-1 select-all break-words rounded border border-border bg-bg-secondary px-2 py-1 font-mono text-content">
+            {breakableAtSeparators(file)}
+          </code>
+          <CopyButton text={file} iconOnly label="Copy the path" copiedLabel="Path copied" />
+        </div>
       ))}
     </HintBlock>
   );

@@ -35,6 +35,9 @@ sections:
         items:
           - $type: Markdown
             text: $sources.view.dockOffText
+          - $type: CopyButton
+            text: app-core-cli serve --ab-tests
+            label: Copy the serve command
       - $type: Section
         $if: $sources.view.hasUnreadable
         title: Modules that could not be read

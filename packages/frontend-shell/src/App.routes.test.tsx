@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
 
@@ -80,6 +80,19 @@ describe('App: parameterised module pages', () => {
     window.history.pushState({}, '', '/modules/gone-mod/items/1');
     render(<App />);
     expect(await screen.findByText(/Page not found/)).toBeInTheDocument();
+  });
+
+  it('names the address of a missing page and offers the way back to the dashboard', async () => {
+    window.history.pushState({}, '', '/modules/gone-mod/items/1');
+    render(<App />);
+    expect(await screen.findByText(/Page not found.*\/modules\/gone-mod\/items\/1/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the dashboard' })).toHaveAttribute('href', '/');
+  });
+
+  it('sends /modules to the modules overview instead of a dead end', async () => {
+    window.history.pushState({}, '', '/modules');
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe('/modules-overview'));
   });
 
   it('lists only nav pages in the sidebar of their module, not route-only pages', () => {

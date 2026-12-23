@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { PageContent } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
+import { NotFound } from './NotFound.js';
 import { PageErrorBoundary } from './PageErrorBoundary.js';
 import { ModuleLibGate, modulesUsedBy } from './useModuleLibs.js';
 import { ScenarioHost } from './scenarios/ScenarioHost.js';
@@ -30,7 +31,7 @@ export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]
       : mod?.extensionPoints.find((e) => e.kind === 'page' && e.path === target.path);
 
   if (mod === undefined || ep === undefined) {
-    return <p className="p-4 text-muted">Page not found (module may have been unloaded).</p>;
+    return <NotFound reason="the module may have been unloaded" />;
   }
 
   // Every page is mounted as this same element, and the renderer tells pages apart by their route parameters only: two

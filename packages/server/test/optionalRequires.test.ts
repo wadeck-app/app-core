@@ -93,6 +93,7 @@ describe('optionalRequires: contributions to modules a module can do without', (
     expect(tsk).toBeDefined();
     expect(tsk?.extensionPoints[0]?.inactive).toContain('optional module "proj" is not available');
     expect(tsk?.warnings).toEqual([expect.stringContaining('extensionPoints[0] (slot "proj:header") is inactive: optional module "proj" is not available')]);
+    expect(tsk?.warnings?.[0]).toContain("Not an error: install or register the module to turn it on.");
     expect(await slot('proj:header')).toEqual([]);
     // Never silent: the log says it too, once, when the module loads.
     expect(warnings.join('')).toContain('module "tsk" extensionPoints[0] (slot "proj:header") is inactive');

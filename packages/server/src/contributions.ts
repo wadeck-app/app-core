@@ -342,7 +342,9 @@ export function evaluateOptionalContributions(input: ValidateContributionsInput)
   const warnings = [...inactive].map(([index, why]) => {
     const tab = input.tabs?.find((t) => t.index === index);
     const what = tab === undefined ? `slot "${input.contributions.find((c) => c.index === index)?.slot ?? '?'}"` : `tab group "${tab.providerId}:${tab.group}"`;
-    return `extensionPoints[${index}] (${what}) is inactive: ${why.reason}`;
+    // The next step is part of the message: an absent optional module is not an error (install it to turn the contribution on), a violation has its fix.
+    const next = why.kind === 'absent' ? ` Not an error: install or register the module to turn it on.` : why.fix === undefined ? '' : ` Fix: ${why.fix}`;
+    return `extensionPoints[${index}] (${what}) is inactive: ${why.reason}.${next}`;
   });
   return { inactive, warnings };
 }
