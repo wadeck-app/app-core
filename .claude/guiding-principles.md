@@ -12,3 +12,17 @@ Rules the user stated about the host (shell, front, app server, module loading).
 | The shell owns what is global: PIN, floating alerts, theme, density, request shaping options. A module carries no scope class, no `important`, no wrapper to get them. | review only | relayed by peers from the user |
 
 A rule that only says "review only" is a gap: add the test when the rule is touched.
+
+## UX of the shell and of every module
+
+Origin: user, 2026-12-23 (CORE-83). Audit and defects: `specs/2026-12-23_ux-quality-pass.md`. Review only today.
+
+1. No action offered that cannot work: hide it or say why, in place.
+2. Every error shows its cause and the next step in place: no "see details" dead end, no wall of text.
+3. A command named in a text is exact, runnable and exists, with a copy action; no `<placeholder>` in a copied line.
+4. Setup the server can do (check prerequisites, install, build, start a daemon) is a button, not instructions.
+5. Paths are absolute for this machine.
+6. A greyed-out control says why in its tooltip (the missing field, the lock, the stopped daemon), never a generic text.
+7. A copy action is compact, never a dedicated line.
+8. One time zone and format per page, labelled; no raw ISO/UTC strings.
+9. An empty state says why it is empty and what fills it.
