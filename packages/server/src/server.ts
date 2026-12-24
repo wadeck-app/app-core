@@ -157,7 +157,9 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
     ...(opts.reloadWaitMs === undefined ? {} : { reloadWaitMs: opts.reloadWaitMs }),
   });
 
-  const server = Fastify({ logger: false });
+  // forceCloseConnections: close() also ends the connections still open, the event streams (/api/events/modules) of the pages left open in a browser
+  // included. Without it stop() waited for them forever: a restart (update, tray, "Restart now") closed the port and never started the next server.
+  const server = Fastify({ logger: false, forceCloseConnections: true });
   // A random 0-500 ms wait before every backend request, /api only (see requestJitter.ts); registered first, so it covers the guard's answers too. Throws here when its variable is not a number.
   registerRequestJitter(server, { maxMs: jitterMaxFrom() });
   // Before every route, the modules' included (see requestGuard.ts).
