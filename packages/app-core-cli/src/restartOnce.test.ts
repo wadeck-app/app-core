@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRestartOnce, requireRestart } from './restartOnce.js';
+import { createRestartOnce, parseRestartExitCode, requireRestart } from './restartOnce.js';
 
 describe('createRestartOnce', () => {
   it('runs the restart once however many times it is asked, then exits', async () => {
@@ -57,5 +57,19 @@ describe('requireRestart', () => {
       called += 1;
     });
     expect(called).toBe(1);
+  });
+});
+
+describe('parseRestartExitCode', () => {
+  it('is undefined without the flag', () => {
+    expect(parseRestartExitCode(undefined)).toBeUndefined();
+  });
+
+  it('accepts a code from 1 to 255', () => {
+    expect(parseRestartExitCode('75')).toBe(75);
+  });
+
+  it.each(['0', '256', '-1', 'abc', '7.5'])('refuses %s and says why', (value) => {
+    expect(() => parseRestartExitCode(value)).toThrow(/--restart-exit-code needs a whole number between 1 and 255/);
   });
 });

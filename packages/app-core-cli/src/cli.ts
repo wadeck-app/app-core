@@ -18,7 +18,7 @@ import { parseLinkArgs } from './providers.js';
 import { INIT_USAGE, initModule, parseInitArgs } from './init.js';
 import { shellWarningsForModule } from './shellPreflight.js';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
-import { createRestartOnce, requireRestart } from './restartOnce.js';
+import { createRestartOnce, parseRestartExitCode, requireRestart } from './restartOnce.js';
 import { ConfigDir } from '@wadeck-app/shared-cli/ConfigDir';
 import { UpdateManager } from '@wadeck-app/shared-cli/UpdateManager';
 import { cliVersionCommand, cliUpdateCommand, warnUnknownArgs } from '@wadeck-app/shared-cli/CliMetaCommands';
@@ -282,7 +282,7 @@ async function main(): Promise<void> {
 
   if (command === 'serve') {
     const args = [target, ...rest].filter((arg): arg is string => arg !== undefined);
-    warnUnknownArgs(args, ['--no-tray', '--no-update', '--ab-tests', '--scenarios', '--module', '--config-dir', '--port'], 'serve', new Set(['--module', '--config-dir', '--port']));
+    warnUnknownArgs(args, ['--no-tray', '--no-update', '--ab-tests', '--scenarios', '--module', '--config-dir', '--port', '--restart-exit-code'], 'serve', new Set(['--module', '--config-dir', '--port', '--restart-exit-code']));
     try {
       const abTests = args.includes('--ab-tests');
       const scenarios = args.includes('--scenarios');
@@ -304,6 +304,8 @@ async function main(): Promise<void> {
       if (portNumber !== undefined && (!Number.isInteger(portNumber) || portNumber < 0 || portNumber > 65535)) {
         throw new Error(`--port needs a port number between 0 and 65535, got "${portArg}", e.g. --port 4851.`);
       }
+      // A supervised server (an orch job with --retry-on-exit-codes <n>) is restarted by its supervisor: it exits with <n> instead of starting a detached child.
+      const restartExitCode = parseRestartExitCode(valueOf('--restart-exit-code', '--restart-exit-code 75'));
       const serveNoUpdate = args.includes('--no-update') || process.env['APP_CORE_CLI_NO_UPDATE'] === '1';
       // Set once the tray and `stop` exist (below); the shell's "Restart now" (POST /api/app-update/restart) calls it, as the tray's Restart does.
       let restartServer: (() => void) | undefined;
@@ -344,9 +346,12 @@ async function main(): Promise<void> {
       const restart = createRestartOnce({
         run: async () => {
           // So the job log shows that a restart was asked (the tray's Restart, "Restart now" of the shell, the end of an update).
-          console.log('app-core-cli serve: restart requested; stopping this server, the next one logs to logs/restart.log of the CLI config dir');
+          console.log(restartExitCode === undefined ? 'app-core-cli serve: restart requested; stopping this server, the next one logs to logs/restart.log of the CLI config dir' : `app-core-cli serve: restart requested; stopping this server, it exits with code ${restartExitCode} for its supervisor to start the next one`);
           await (tray?.ok ? tray.companion.stop() : Promise.resolve());
           await stop();
+          if (restartExitCode !== undefined) {
+            return;
+          }
           // The new serve writes to <cli config dir>/logs/restart.log: this process exits right after, and a restarted serve that dies
           // (port still bound, exception at start) would otherwise leave no trace.
           const next = startNextServe({ execPath: process.execPath, bundlePath, args, logFile: join(configDir, 'logs', 'restart.log') });
@@ -355,7 +360,7 @@ async function main(): Promise<void> {
           }
         },
         report: (message) => console.error(message),
-        exit: () => process.exit(0),
+        exit: () => process.exit(restartExitCode ?? 0),
         manualCommand: ['app-core-cli', 'serve', ...args].join(' '),
       });
       restartServer = restart;

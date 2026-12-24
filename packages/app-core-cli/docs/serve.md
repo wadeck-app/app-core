@@ -22,6 +22,7 @@ Runs the same server as `packages/server`, with the frontend built into this pac
 | `--no-update` | No background self-update, and no update check or install in the tray (it shows the version only). `APP_CORE_CLI_NO_UPDATE=1` does the same. Also accepted by `dev`. |
 | `--module <dir|manifest.json>` | An application made of one module, see below. |
 | `--config-dir <dir>` | With `--module`: where the application keeps its registry, `data/` and `state/`. Default `<app-core-cli config dir>/standalone/<module id>`. Refused without `--module`. |
+| `--restart-exit-code <n>` | For a server run by a supervisor: a restart (the tray's Restart, "Restart now", the end of an update) makes it exit with `<n>` (1 to 255; 0 is refused, it is the code of a Quit) instead of starting a detached child, so the supervisor starts the next one. Without a supervisor that restarts on `<n>`, the server just stops: the log says so. See "A server run by an Orchestrator job". |
 | `--port <n>` | Port to listen on; wins over `APP_CORE_PORT`. |
 | `--ab-tests` | Shows the A/B test dock (`AbTest` nodes and the shell's own tests) in this production build. Off without it. The server prints a line at start and answers `GET /api/shell-settings` with `{"abTests": true, "scenarios": false}`. A tray Restart or an update restart keeps the flag. |
 | `--scenarios` | Turns on the scenarios of the modules (mock backends that run in the browser, from `src/dsl-scenarios`) in this production build. Off without it. The server prints a line at start and answers `GET /api/shell-settings` with `{"scenarios": true}`. |
@@ -63,6 +64,12 @@ app-core-cli startup status    # the job, and what is outdated in it
 - A job that already starts the server (it uses the server's port file), such as the repository's `app-core-dev` (`npm run dev:all`), is the one used: its command, label and folder are kept, and only the missing settings are completed. Otherwise the job `app-core` (`app-core-cli serve`) is created. `--id <job-id>` picks one explicitly; several candidates without `--id` is an error that lists them.
 - The settings: `--timeout 0` (Orchestrator's default of 300 s would stop the server after five minutes), one run at a time, and the portFile liveness: an automatic start is skipped while the recorded pid is alive. A manual `orch trigger` is not filtered; the port is then simply busy and `serve` exits with the listen error.
 - `disable` never removes a job it did not create (command other than `app-core-cli serve`) unless `--id` names it. `enable --id` next to another job on the same port file prints a warning: two jobs would fight for the port.
+
+## A server run by an Orchestrator job
+
+- A job runs `app-core-cli serve --no-tray --restart-exit-code 75`: no tray icon (a job has no user to click it), and a restart exits with 75. The job restarts on 75 only (`--retry-on-exit-codes 75 --retry-delays 1`, not `--restart-on-exit`, which restarts after any exit and would bring back a server the user quit: Quit exits 0 and stays stopped).
+- Not verified against a live Orchestrator job: only the server side (exit code, refusal of 0) is tested. `startup enable` does not write these flags yet.
+- A server the user quit is never restarted by an agent: no `orch restart-job`, no `serve` started for the user's machine. Verify on your own instance (temp config dir, own port).
 
 ## Updates
 

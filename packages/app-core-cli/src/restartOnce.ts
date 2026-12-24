@@ -34,3 +34,16 @@ export function requireRestart(restart: (() => void) | undefined): void {
   }
   restart();
 }
+
+// `--restart-exit-code <n>`: the exit code a supervisor (an orch job with `--retry-on-exit-codes <n>`) restarts the server on. 0 is refused:
+// it is the code of a Quit, and a quit server must never come back by itself.
+export function parseRestartExitCode(value: string | undefined): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const code = Number(value);
+  if (!Number.isInteger(code) || code < 1 || code > 255) {
+    throw new Error(`--restart-exit-code needs a whole number between 1 and 255 (0 is the code of a Quit, never restarted), got "${value}", e.g. --restart-exit-code 75.`);
+  }
+  return code;
+}
