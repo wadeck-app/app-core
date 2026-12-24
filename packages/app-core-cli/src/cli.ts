@@ -10,6 +10,8 @@ import { runServe } from './serve.js';
 import { parseStartupArgs, runStartup } from './startup.js';
 import { wantsBackgroundUpdate } from './backgroundUpdate.js';
 import { startPeriodicUpdate } from './periodicUpdate.js';
+import { startRestartOnUpdate } from './restartOnUpdate.js';
+import { describeAppUpdate, resolveUpdateOptions } from '@wadeck-app/app-core-server/appUpdate';
 import { checkModule, formatCheckIssues } from './check.js';
 import { DEFAULT_OUT_DIR, packageModule, parsePackageArgs, resolveVersion } from './package.js';
 import { parseLinkArgs } from './providers.js';
@@ -305,6 +307,13 @@ async function main(): Promise<void> {
       const serveNoUpdate = args.includes('--no-update') || process.env['APP_CORE_CLI_NO_UPDATE'] === '1';
       // Set once the tray and `stop` exist (below); the shell's "Restart now" (POST /api/app-update/restart) calls it, as the tray's Restart does.
       let restartServer: (() => void) | undefined;
+      // What the update indicator of the shell reads, and what decides the restart after an update (restartOnUpdate.ts).
+      const updateOptions = {
+        // Only an installed release has a version to compare with its package.json; a bundle built from sources says so (state unknown).
+        ...(isReleaseVersion(VERSION) ? { runningVersion: VERSION, packageDir: join(ownDir, '..') } : {}),
+        updaterDir: configDir,
+        restart: () => requireRestart(restartServer),
+      };
       const { port, stop, configDir: servedConfigDir, moduleId } = await runServe({
         abTests,
         scenarios,
@@ -312,12 +321,7 @@ async function main(): Promise<void> {
         configDir: configDirArg,
         port: portNumber,
         defaultStandaloneConfigDir: (id) => join(configDir, 'standalone', id),
-        update: {
-          // Only an installed release has a version to compare with its package.json; a bundle built from sources says so (state unknown).
-          ...(isReleaseVersion(VERSION) ? { runningVersion: VERSION, packageDir: join(ownDir, '..') } : {}),
-          updaterDir: configDir,
-          restart: () => requireRestart(restartServer),
-        },
+        update: updateOptions,
       });
       if (moduleId !== undefined) {
         console.log(`app-core-cli serve: application "${moduleId}" (--module): no dashboard, data in ${servedConfigDir}`);
@@ -357,6 +361,8 @@ async function main(): Promise<void> {
       restartServer = restart;
       // A server that stays up for days: the updater runs again every 6 hours (not with --no-update).
       startPeriodicUpdate({ enabled: wantsUpdate, schedule: scheduleUpdate });
+      // The updater installs a new version under this running server: when it says it succeeded, this server restarts to use it.
+      startRestartOnUpdate({ enabled: wantsUpdate && isReleaseVersion(VERSION), updaterDir: configDir, describe: () => describeAppUpdate(resolveUpdateOptions(updateOptions)), restart, log: (message) => console.log(message) });
       process.on('SIGINT', shutdown);
       process.on('SIGTERM', shutdown);
       if (args.includes('--no-tray')) {

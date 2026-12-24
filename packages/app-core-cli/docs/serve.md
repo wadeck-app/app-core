@@ -66,7 +66,7 @@ app-core-cli startup status    # the job, and what is outdated in it
 
 ## Updates
 
-Every `app-core-cli` invocation, including `serve`, schedules the background self-update check (`shared-updater`, `without-daemon`) unless `--no-update` or `APP_CORE_CLI_NO_UPDATE=1` is given. The server and frontend are part of the same package, so a new version is used the next time `serve` starts. `app-core-cli update` still updates when you ask for it. A build from the repository (not a CalVer release) never updates.
+Every `app-core-cli` invocation, including `serve`, schedules the background self-update check (`shared-updater`, `without-daemon`) unless `--no-update` or `APP_CORE_CLI_NO_UPDATE=1` is given. The server and frontend are part of the same package. A running `serve` restarts itself once the updater reports a successful install (it watches `update-state.json`, no polling; the console prints `<installed> is installed and this server runs <running>: restarting`), so it never keeps serving the new files over the old code; with `--no-update` it neither updates nor restarts, and a failed update restarts nothing (the shell says so). `app-core-cli update` still updates when you ask for it. A build from the repository (not a CalVer release) never updates.
 
 ### Update indicator and restart
 
