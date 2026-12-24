@@ -16,6 +16,8 @@ export interface ViewCheckContext {
   providedContexts: string[];
   // The dsl-ui version of that shell (`dslUi` of its build-info.json): a module built with a newer one is refused (see dslVersion.ts).
   dslUi?: string;
+  // The build-info.json this context was read from: which copy of app-core-cli ran (a global install and a copy in a project's node_modules differ).
+  buildInfoFile?: string;
   // Every name the dsl-ui of that shell exports (`dslUiExports` of its build-info.json); absent when the shell was built before it was written.
   dslUiExports?: string[];
   // The props type of each dsl-ui component of that shell (`componentTypes` of its build-info.json, see componentTypes.ts); absent when the shell was built before it was written.
@@ -56,7 +58,7 @@ export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(i
     typeof info.componentTypes === 'object' && info.componentTypes !== null && !Array.isArray(info.componentTypes) && Object.values(info.componentTypes).every((value) => typeof value === 'string')
       ? (info.componentTypes as Record<string, string>)
       : undefined;
-  return { providedContexts: info.providedContexts, dslUi: info.dslUi, ...(exports === undefined ? {} : { dslUiExports: exports }), ...(componentTypes === undefined ? {} : { componentTypes }) };
+  return { providedContexts: info.providedContexts, dslUi: info.dslUi, buildInfoFile: file, ...(exports === undefined ? {} : { dslUiExports: exports }), ...(componentTypes === undefined ? {} : { componentTypes }) };
 }
 
 // The components a module brings. With their known keys (`keys`, the file its lib commits, names "<id>:<Name>") they are judged like the ones of

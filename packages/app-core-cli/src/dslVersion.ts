@@ -60,7 +60,7 @@ export interface DslVersionIssue {
 // newer than the one the shell serves. A module without dsl-ui among its dependencies has nothing to compare.
 // A dsl-ui linked from its source (a workspace of the dsl repo, version "0.1.0") has no build number to compare: the comparison is skipped
 // and said in `warnings`, it does not stop the module.
-export function checkDslUiVersion(moduleDir: string, shellDslUi: string | undefined): { issues: DslVersionIssue[]; warnings: string[] } {
+export function checkDslUiVersion(moduleDir: string, shellDslUi: string | undefined, buildInfoFile?: string): { issues: DslVersionIssue[]; warnings: string[] } {
   const none = { issues: [], warnings: [] };
   if (shellDslUi === undefined) {
     return none;
@@ -88,11 +88,14 @@ export function checkDslUiVersion(moduleDir: string, shellDslUi: string | undefi
   if (order <= 0) {
     return none;
   }
+  // Which copy of app-core-cli judged: the one in a node_modules of the project is not the global one `app-core-cli update` updates.
+  const copy = buildInfoFile === undefined ? '' : ` (read from ${buildInfoFile}, the app-core-cli copy that is running this check)`;
+  const copyFix = buildInfoFile === undefined ? '' : ` If that copy is inside a node_modules folder of a project, it is not the global one: run \`npm install @wadeck-app/app-core-cli@latest\` in that project, or start the global one by its full path.`;
   return { warnings: [], issues: [
     {
       file: 'package.json',
-      problem: `@wadeck-app/dsl-ui ${installed.version} is newer than the one the shell serves (${shellDslUi}): the components of your module run on the shell's copy, so a component or hook added after ${shellDslUi} makes the page fail at run time ("... is not a function", "Unknown component type")`,
-      fix: `Update the shell first ("app-core-cli update", the shell follows the dsl-ui releases), or install @wadeck-app/dsl-ui@${shellDslUi} in the module until it does.`,
+      problem: `@wadeck-app/dsl-ui ${installed.version} is newer than the one the shell serves (${shellDslUi})${copy}: the components of your module run on the shell's copy, so a component or hook added after ${shellDslUi} makes the page fail at run time ("... is not a function", "Unknown component type")`,
+      fix: `Update the shell first ("app-core-cli update", the shell follows the dsl-ui releases), or install @wadeck-app/dsl-ui@${shellDslUi} in the module until it does.${copyFix}`,
     },
   ] };
 }

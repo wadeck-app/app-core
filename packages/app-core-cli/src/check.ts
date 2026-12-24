@@ -781,7 +781,7 @@ export async function checkModule(moduleDirArg: string, options: CheckOptions = 
   // Said once, however many views write an icon.
   manifestWarnings.splice(0, manifestWarnings.length, ...new Set(manifestWarnings));
   // The components of the module run on the shell's dsl-ui: a newer one in the module is a crash on the page, found here instead.
-  const dslUi = checkDslUiVersion(moduleDir, viewCheck.dslUi);
+  const dslUi = checkDslUiVersion(moduleDir, viewCheck.dslUi, viewCheck.buildInfoFile);
   issues.push(...dslUi.issues);
   manifestWarnings.push(...dslUi.warnings);
   // ... and so is a name they import that the shell's copy does not export.
