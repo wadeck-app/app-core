@@ -153,7 +153,8 @@ describe('check: expose.types', () => {
 });
 
 describe('check: requires and contributions', () => {
-  it('passes when the provider is resolved from node_modules', async () => {
+  // Packages a real module, copies it and checks: measured 22 s alone on the desktop, over 30 s when the other test files run with it.
+  it('passes when the provider is resolved from node_modules', { timeout: 120_000 }, async () => {
     const provider = await packagedProvider();
     const dir = track(makeModule(contributorFiles()));
     fs.mkdirSync(path.join(dir, 'node_modules', '@x'), { recursive: true });
