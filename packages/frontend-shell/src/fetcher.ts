@@ -74,19 +74,31 @@ export const fetcher: Fetcher = async (
   };
   let attempt = await send();
   // The token of the module is stale: fetch a new one and repeat the call ONCE (csrf-required, no token sent, is the caller's to read).
-  if (sameOrigin && isCsrfInvalid(attempt.res.status, attempt.data)) {
-    dropCsrfToken(path);
-    attempt = await send();
-  }
+  // Checked again after the PIN retries below: a module restarted behind a page left open answers csrf-invalid to the request repeated with
+  // the new session as well (the first answer was the PIN refusal, the CSRF check came after it).
+  const repeatOnStaleCsrf = async (): Promise<void> => {
+    if (sameOrigin && isCsrfInvalid(attempt.res.status, attempt.data)) {
+      dropCsrfToken(path);
+      attempt = await send();
+    }
+  };
+  await repeatOnStaleCsrf();
+  let pinRetried = false;
   // A route a module declared sensitive wants the PIN: get an access token (refresh cookie, else the PIN dialog), then repeat the
   // request ONCE. A second refusal is an error like any other: no loop.
   if (sameOrigin && attempt.res.status === 401 && (attempt.data as { error?: unknown } | undefined)?.error === 'elevation-required') {
     await elevate();
     attempt = await send();
+    pinRetried = true;
   } else if (sameOrigin && attempt.res.status === 403 && (attempt.data as { error?: unknown } | undefined)?.error === 'pin-not-set') {
     // No PIN exists: the "Choose a PIN" dialog, then the request is repeated once with the new session.
     await choosePin();
     attempt = await send();
+    pinRetried = true;
+  }
+  // Only after a PIN retry: without one, the first check above was the only chance and a second csrf-invalid is an error (no loop).
+  if (pinRetried) {
+    await repeatOnStaleCsrf();
   }
   const { res, text, data, parsed } = attempt;
   if (res.status === 204) {

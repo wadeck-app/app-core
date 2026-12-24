@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetcher } from './fetcher.js';
+
+// The PIN dialog is not under test: the elevation is granted at once.
+vi.mock('./auth/elevation.js', () => ({ elevate: vi.fn(async () => undefined), choosePin: vi.fn(async () => undefined) }));
 import { setModuleCsrfRoutes } from './csrf.js';
 
 interface Call {
@@ -60,6 +63,23 @@ describe('fetcher: the CSRF token of a module that declares a csrf route', () =>
     await fetcher('POST /api/modules/plain/things', undefined, {});
     expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual(['GET /api/modules/agent-manager/sessions', 'POST /api/modules/plain/things']);
     expect(calls.every((c) => c.headers['x-csrf'] === undefined)).toBe(true);
+  });
+
+  // A module restarted behind a page left open, on a route that wants the PIN: the 401 comes first, the stale token is only seen on the repeat.
+  it('fetches a new token again when the call repeated after the PIN answers 403 csrf-invalid', async () => {
+    const calls = fakeServer([
+      { status: 401, body: { error: 'elevation-required', message: 'PIN' } },
+      { status: 403, body: { error: 'csrf-invalid', message: 'stale' } },
+      { status: 200, body: { done: true } },
+    ]);
+    expect(await fetcher('POST /api/modules/agent-manager/guardrails/batch/grants', undefined, {})).toEqual({ done: true });
+    expect(calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'GET /api/modules/agent-manager/csrf',
+      'POST /api/modules/agent-manager/guardrails/batch/grants',
+      'POST /api/modules/agent-manager/guardrails/batch/grants',
+      'GET /api/modules/agent-manager/csrf',
+      'POST /api/modules/agent-manager/guardrails/batch/grants',
+    ]);
   });
 
   it('fetches a new token and repeats the call once on 403 csrf-invalid', async () => {
