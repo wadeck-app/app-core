@@ -6,7 +6,7 @@ import { runUpdater, execNpm } from '@wadeck-app/shared-updater';
 import { ConfigDir } from '@wadeck-app/shared-cli/ConfigDir';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { join } from 'node:path';
-import { stagedServerHealthCheck } from './stagedHealth.js';
+import { stagedServerHealthCheck } from './update/stagedHealth.js';
 
 // Injected by esbuild at bundle time via define; falls back to dev placeholder.
 declare const __APP_CORE_CLI_VERSION__: string;

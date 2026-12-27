@@ -50,3 +50,5 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | Command dispatch, version define, updater entry | `src/cli.ts`, `src/cliVersion.ts`, `src/updater-entry.ts` |
 | Helpers shared by commands (output dir, manifest validation, bundled frontend lookup, hidden prompt, data copy) | `src/common/` |
 | `--link` providers and their keys | `src/providers/` |
+| Background and periodic update, staged health check (bundled into the updater) | `src/update/` |
+| Restart of the running server on the new version | `src/update/restart/` |

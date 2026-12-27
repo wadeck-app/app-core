@@ -6,15 +6,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { stagedServerHealthCheck } from './stagedHealth.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const cliEntry = path.join(__dirname, '../dist/cli.js');
-const fixture = path.resolve(__dirname, '../../test-app-modules/app-module-minimal/dist-module/manifest.json');
+const cliEntry = path.join(__dirname, '../../dist/cli.js');
+const fixture = path.resolve(__dirname, '../../../test-app-modules/app-module-minimal/dist-module/manifest.json');
 
 // Real processes: the built CLI starts its real server on a free port (port 0) with a copy of a registry holding one built module.
 describe('stagedServerHealthCheck, real server', () => {
   let work: string;
 
   beforeEach(() => {
-    for (const file of [cliEntry, fixture, path.join(__dirname, '../dist/public/index.html')]) {
+    for (const file of [cliEntry, fixture, path.join(__dirname, '../../dist/public/index.html')]) {
       if (!fs.existsSync(file)) {
         throw new Error(`${file} is missing: run "npm run build" then "node scripts/build-fixtures.mjs" from the repository root (npm run test:cli does the second).`);
       }
@@ -28,7 +28,7 @@ describe('stagedServerHealthCheck, real server', () => {
     fs.rmSync(work, { recursive: true, force: true });
   });
 
-  const input = { pkgName: '@wadeck-app/app-core-cli', version: '0.0.0-dev', packageDir: path.join(__dirname, '..'), entry: cliEntry, configDir: path.join(work ?? '', 'cli'), timeoutMs: 60_000 };
+  const input = { pkgName: '@wadeck-app/app-core-cli', version: '0.0.0-dev', packageDir: path.join(__dirname, '../..'), entry: cliEntry, configDir: path.join(work ?? '', 'cli'), timeoutMs: 60_000 };
 
   it('accepts the built CLI with a registered module and leaves the real registry untouched', async () => {
     const result = await stagedServerHealthCheck({ ...input, configDir: path.join(work, 'cli') }, { realConfigDir: () => work });
