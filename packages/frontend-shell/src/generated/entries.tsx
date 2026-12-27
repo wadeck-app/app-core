@@ -45,25 +45,6 @@ import { VerticalTimeline } from '@wadeck-app/dsl-ui/dist/components/display/Ver
 import { Form } from '@wadeck-app/dsl-ui/dist/components/form/Form.js'
 import { FormMessages } from '@wadeck-app/dsl-ui/dist/components/form/FormMessages.js'
 import { UnsavedBadge } from '@wadeck-app/dsl-ui/dist/components/form/UnsavedBadge.js'
-import { ActionBar } from '@wadeck-app/dsl-ui/dist/components/layout/ActionBar.js'
-import { Card } from '@wadeck-app/dsl-ui/dist/components/layout/Card.js'
-import { CardActions } from '@wadeck-app/dsl-ui/dist/components/layout/CardActions.js'
-import { Collapsible } from '@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js'
-import { DialogFooter } from '@wadeck-app/dsl-ui/dist/components/layout/DialogFooter.js'
-import { Divider } from '@wadeck-app/dsl-ui/dist/components/layout/Divider.js'
-import { HorizontalStack } from '@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js'
-import { NavBar } from '@wadeck-app/dsl-ui/dist/components/layout/NavBar.js'
-import { PageContent } from '@wadeck-app/dsl-ui/dist/components/layout/PageContent.js'
-import { PageSection } from '@wadeck-app/dsl-ui/dist/components/layout/PageSection.js'
-import { ScrollArea } from '@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js'
-import { Section } from '@wadeck-app/dsl-ui/dist/components/layout/Section.js'
-import { SplitLayout } from '@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js'
-import { SplitPane } from '@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js'
-import { StatTile } from '@wadeck-app/dsl-ui/dist/components/layout/StatTile.js'
-import { SurfaceLevel } from '@wadeck-app/dsl-ui/dist/components/layout/SurfaceLevel.js'
-import { TableRowActions } from '@wadeck-app/dsl-ui/dist/components/layout/TableRowActions.js'
-import { ThemeScope } from '@wadeck-app/dsl-ui/dist/components/layout/ThemeScope.js'
-import { VerticalStack } from '@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js'
 import { BackLink } from '@wadeck-app/dsl-ui/dist/components/navigation/BackLink.js'
 import { Breadcrumb } from '@wadeck-app/dsl-ui/dist/components/navigation/Breadcrumb.js'
 import { ButtonLink } from '@wadeck-app/dsl-ui/dist/components/navigation/ButtonLink.js'
@@ -136,6 +117,25 @@ import { FieldText } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldT
 import { FieldTextarea } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js'
 import { FieldTime } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js'
 import { FieldWrapper } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js'
+import { ActionBar } from '@wadeck-app/dsl-ui/dist/components/layout/actions/ActionBar.js'
+import { CardActions } from '@wadeck-app/dsl-ui/dist/components/layout/actions/CardActions.js'
+import { DialogFooter } from '@wadeck-app/dsl-ui/dist/components/layout/actions/DialogFooter.js'
+import { TableRowActions } from '@wadeck-app/dsl-ui/dist/components/layout/actions/TableRowActions.js'
+import { Card } from '@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js'
+import { StatTile } from '@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js'
+import { SurfaceLevel } from '@wadeck-app/dsl-ui/dist/components/layout/scopes/SurfaceLevel.js'
+import { ThemeScope } from '@wadeck-app/dsl-ui/dist/components/layout/scopes/ThemeScope.js'
+import { Collapsible } from '@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js'
+import { PageContent } from '@wadeck-app/dsl-ui/dist/components/layout/sections/PageContent.js'
+import { PageSection } from '@wadeck-app/dsl-ui/dist/components/layout/sections/PageSection.js'
+import { Section } from '@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js'
+import { NavBar } from '@wadeck-app/dsl-ui/dist/components/layout/shell/NavBar.js'
+import { ScrollArea } from '@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js'
+import { SplitLayout } from '@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js'
+import { SplitPane } from '@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js'
+import { Divider } from '@wadeck-app/dsl-ui/dist/components/layout/stacks/Divider.js'
+import { HorizontalStack } from '@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js'
+import { VerticalStack } from '@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js'
 import * as nodeSchemas0 from '@wadeck-app/dsl-ui/dist/schemas/generated-node-schemas.js'
 declare const process: { env: { NODE_ENV?: string } }
 
@@ -1432,389 +1432,6 @@ export const UnsavedBadgeEntry: ComponentRegistryEntry = {
 	},
 }
 
-export const ActionBarEntry: ComponentRegistryEntry = {
-	name: 'ActionBar', category: 'disposition', tags: ["action-bar"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ActionBarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		return (
-			<ActionBar>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</ActionBar>
-		)
-	},
-}
-
-export const CardEntry: ComponentRegistryEntry = {
-	name: 'Card', category: 'disposition', tags: ["card","container","surface"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CardNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Card.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['padding']
-		const shadow = coerceProp(resolveExpressionValue(node['shadow'], ctx), 'Card.shadow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['shadow']
-		const border = coerceProp(resolveExpressionValue(node['border'], ctx), 'Card.border', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['border']
-		const square = coerceProp(resolveExpressionValue(node['square'], ctx), 'Card.square', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['square']
-		const header = node['header'] as unknown[] | undefined
-		const ribbonLabel = coerceProp(resolveExpressionValue(node['ribbonLabel'], ctx), 'Card.ribbonLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonLabel']
-		const ribbonIcon = (resolveExpressionValue(node['ribbonIcon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonIcon']
-		const ribbonVariant = coerceProp(resolveExpressionValue(node['ribbonVariant'], ctx), 'Card.ribbonVariant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonVariant']
-		const ribbonTitle = coerceProp(resolveExpressionValue(node['ribbonTitle'], ctx), 'Card.ribbonTitle', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonTitle']
-		const ribbonClassName = coerceProp(resolveExpressionValue(node['ribbonClassName'], ctx), 'Card.ribbonClassName', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ribbonClassName']
-		const footer = node['footer'] as unknown[] | undefined
-		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'Card.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['onClick']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Card.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['ariaLabel']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Card.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['fill']
-		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'Card.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['sticky']
-		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Card.maxHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Card.js').CardProps['maxHeight']
-		return (
-			<Card padding={padding} shadow={shadow} border={border} square={square} header={header ? renderChildren(header, registry, ctx) : null} ribbonLabel={ribbonLabel} ribbonIcon={ribbonIcon} ribbonVariant={ribbonVariant} ribbonTitle={ribbonTitle} ribbonClassName={ribbonClassName} footer={footer ? renderChildren(footer, registry, ctx) : null} onClick={onClick} ariaLabel={ariaLabel} fill={fill} sticky={sticky} maxHeight={maxHeight}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</Card>
-		)
-	},
-}
-
-export const CardActionsEntry: ComponentRegistryEntry = {
-	name: 'CardActions', category: 'disposition', tags: ["card-actions","card","actions"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CardActionsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		return (
-			<CardActions>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</CardActions>
-		)
-	},
-}
-
-export const CollapsibleEntry: ComponentRegistryEntry = {
-	name: 'Collapsible', category: 'disposition', tags: ["collapsible","accordion","expandable"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CollapsibleNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Collapsible.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['title']
-		const header = node['header'] as unknown[] | undefined
-		const defaultOpen = coerceProp(resolveExpressionValue(node['defaultOpen'], ctx), 'Collapsible.defaultOpen', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['defaultOpen']
-		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'Collapsible.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['open']
-		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'Collapsible.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['onOpenChange']
-		const expandable = coerceProp(resolveExpressionValue(node['expandable'], ctx), 'Collapsible.expandable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['expandable']
-		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'Collapsible.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['id']
-		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Collapsible.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['padding']
-		const bare = coerceProp(resolveExpressionValue(node['bare'], ctx), 'Collapsible.bare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['bare']
-		const marker = node['marker'] as unknown[] | undefined
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'Collapsible.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['wrap']
-		const trailing = node['trailing'] as unknown[] | undefined
-		const tooltip = node['tooltip'] as unknown[] | undefined
-		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'Collapsible.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Collapsible.js').CollapsibleProps['look']
-		return (
-			<Collapsible title={title} header={header ? renderChildren(header, registry, ctx) : null} defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} expandable={expandable} id={id} padding={padding} bare={bare} marker={marker ? renderChildren(marker, registry, ctx) : null} wrap={wrap} trailing={trailing ? renderChildren(trailing, registry, ctx) : null} tooltip={tooltip ? renderChildren(tooltip, registry, ctx) : null} look={look}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</Collapsible>
-		)
-	},
-}
-
-export const DialogFooterEntry: ComponentRegistryEntry = {
-	name: 'DialogFooter', category: 'disposition', tags: ["dialog-footer","dialog","footer"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DialogFooterNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		return (
-			<DialogFooter>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</DialogFooter>
-		)
-	},
-}
-
-export const DividerEntry: ComponentRegistryEntry = {
-	name: 'Divider', category: 'atomic', tags: ["divider","separator","line"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DividerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const orientation = coerceProp(resolveExpressionValue(node['orientation'], ctx), 'Divider.orientation', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Divider.js').DividerProps['orientation']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Divider.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Divider.js').DividerProps['label']
-		return <Divider orientation={orientation} label={label} />
-	},
-}
-
-export const HorizontalStackEntry: ComponentRegistryEntry = {
-	name: 'HorizontalStack', category: 'disposition', tags: ["layout"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['HorizontalStackNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const hiddenBelow = coerceProp(resolveExpressionValue(node['hiddenBelow'], ctx), 'HorizontalStack.hiddenBelow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['hiddenBelow']
-		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'HorizontalStack.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['gap']
-		const breakWords = coerceProp(resolveExpressionValue(node['breakWords'], ctx), 'HorizontalStack.breakWords', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['breakWords']
-		const gapX = coerceProp(resolveExpressionValue(node['gapX'], ctx), 'HorizontalStack.gapX', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['gapX']
-		const gapY = coerceProp(resolveExpressionValue(node['gapY'], ctx), 'HorizontalStack.gapY', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['gapY']
-		const align = coerceProp(resolveExpressionValue(node['align'], ctx), 'HorizontalStack.align', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['align']
-		const justify = coerceProp(resolveExpressionValue(node['justify'], ctx), 'HorizontalStack.justify', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['justify']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'HorizontalStack.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['fill']
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'HorizontalStack.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['wrap']
-		const oneLine = coerceProp(resolveExpressionValue(node['oneLine'], ctx), 'HorizontalStack.oneLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['oneLine']
-		const reserveControlHeight = coerceProp(resolveExpressionValue(node['reserveControlHeight'], ctx), 'HorizontalStack.reserveControlHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['reserveControlHeight']
-		const columns = coerceProp(resolveExpressionValue(node['columns'], ctx), 'HorizontalStack.columns', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['columns']
-		const minColumn = coerceProp(resolveExpressionValue(node['minColumn'], ctx), 'HorizontalStack.minColumn', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['minColumn']
-		const as = (resolveExpressionValue(node['as'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['as']
-		const role = (resolveExpressionValue(node['role'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['role']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'HorizontalStack.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['ariaLabel']
-		const ariaLevel = coerceProp(resolveExpressionValue(node['ariaLevel'], ctx), 'HorizontalStack.ariaLevel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['ariaLevel']
-		const ariaSelected = coerceProp(resolveExpressionValue(node['ariaSelected'], ctx), 'HorizontalStack.ariaSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['ariaSelected']
-		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'HorizontalStack.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['id']
-		const padding = (resolveExpressionValue(node['padding'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['padding']
-		const paddingX = (resolveExpressionValue(node['paddingX'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['paddingX']
-		const paddingY = (resolveExpressionValue(node['paddingY'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['paddingY']
-		const paddingTop = (resolveExpressionValue(node['paddingTop'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['paddingTop']
-		const paddingBottom = (resolveExpressionValue(node['paddingBottom'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['paddingBottom']
-		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['elementRef']
-		const group = coerceProp(resolveExpressionValue(node['group'], ctx), 'HorizontalStack.group', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['group']
-		const reveal = coerceProp(resolveExpressionValue(node['reveal'], ctx), 'HorizontalStack.reveal', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['reveal']
-		const dimmed = coerceProp(resolveExpressionValue(node['dimmed'], ctx), 'HorizontalStack.dimmed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['dimmed']
-		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'HorizontalStack.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['aria-describedby']
-		const itemSizes = coerceProp(resolveExpressionValue(node['itemSizes'], ctx), 'HorizontalStack.itemSizes', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/layout/HorizontalStack.js').HorizontalStackProps['itemSizes']
-		return (
-			<HorizontalStack hiddenBelow={hiddenBelow} gap={gap} breakWords={breakWords} gapX={gapX} gapY={gapY} align={align} justify={justify} fill={fill} wrap={wrap} oneLine={oneLine} reserveControlHeight={reserveControlHeight} columns={columns} minColumn={minColumn} as={as} role={role} ariaLabel={ariaLabel} ariaLevel={ariaLevel} ariaSelected={ariaSelected} id={id} padding={padding} paddingX={paddingX} paddingY={paddingY} paddingTop={paddingTop} paddingBottom={paddingBottom} elementRef={elementRef} group={group} reveal={reveal} dimmed={dimmed} aria-describedby={ariaDescribedby} itemSizes={itemSizes}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</HorizontalStack>
-		)
-	},
-}
-
-export const NavBarEntry: ComponentRegistryEntry = {
-	name: 'NavBar', category: 'disposition', tags: ["nav-bar","navigation"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NavBarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		return (
-			<NavBar>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</NavBar>
-		)
-	},
-}
-
-export const PageContentEntry: ComponentRegistryEntry = {
-	name: 'PageContent', category: 'disposition', tags: ["content"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageContentNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const sections = node['sections'] as unknown[] | undefined
-		const maxWidth = coerceProp(resolveExpressionValue(node['maxWidth'], ctx), 'PageContent.maxWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/PageContent.js').PageContentProps['maxWidth']
-		return <PageContent sections={sections ? renderChildren(sections, registry, ctx) : null} maxWidth={maxWidth} />
-	},
-}
-
-export const PageSectionEntry: ComponentRegistryEntry = {
-	name: 'PageSection', category: 'disposition', tags: ["page-section","page","header","title"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageSectionNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'PageSection.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/PageSection.js').PageSectionProps['title']
-		const actions = node['actions'] as unknown[] | undefined
-		return (
-			<PageSection title={title} actions={actions ? renderChildren(actions, registry, ctx) : null}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</PageSection>
-		)
-	},
-}
-
-export const ScrollAreaEntry: ComponentRegistryEntry = {
-	name: 'ScrollArea', category: 'disposition', tags: ["scroll","overflow","pane","scrollbar"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ScrollAreaNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const scheme = coerceProp(resolveExpressionValue(node['scheme'], ctx), 'ScrollArea.scheme', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['scheme']
-		const axis = coerceProp(resolveExpressionValue(node['axis'], ctx), 'ScrollArea.axis', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['axis']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'ScrollArea.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['fill']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'ScrollArea.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['ariaLabel']
-		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'ScrollArea.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['focusable']
-		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'ScrollArea.maxHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['maxHeight']
-		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'ScrollArea.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ScrollArea.js').ScrollAreaProps['padding']
-		return (
-			<ScrollArea scheme={scheme} axis={axis} fill={fill} ariaLabel={ariaLabel} focusable={focusable} maxHeight={maxHeight} padding={padding}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</ScrollArea>
-		)
-	},
-}
-
-export const SectionEntry: ComponentRegistryEntry = {
-	name: 'Section', category: 'disposition', tags: ["content"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SectionNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'Section.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['id']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Section.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['title']
-		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'Section.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['level']
-		const hint = coerceProp(resolveExpressionValue(node['hint'], ctx), 'Section.hint', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['hint']
-		const icon = (resolveExpressionValue(node['icon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['icon']
-		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'Section.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['count']
-		const actions = node['actions'] as unknown[] | undefined
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Section.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['fill']
-		const boxed = coerceProp(resolveExpressionValue(node['boxed'], ctx), 'Section.boxed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/Section.js').SectionProps['boxed']
-		return (
-			<Section id={id} title={title} level={level} hint={hint} icon={icon} count={count} actions={actions ? renderChildren(actions, registry, ctx) : null} fill={fill} boxed={boxed}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</Section>
-		)
-	},
-}
-
-export const SplitLayoutEntry: ComponentRegistryEntry = {
-	name: 'SplitLayout', category: 'disposition', tags: ["layout","split","sidebar","responsive"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SplitLayoutNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const main = node['main'] as unknown[] | undefined
-		const side = node['side'] as unknown[] | undefined
-		const sidePosition = coerceProp(resolveExpressionValue(node['sidePosition'], ctx), 'SplitLayout.sidePosition', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['sidePosition']
-		const sideWidth = coerceProp(resolveExpressionValue(node['sideWidth'], ctx), 'SplitLayout.sideWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['sideWidth']
-		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'SplitLayout.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['sticky']
-		const stickyTop = coerceProp(resolveExpressionValue(node['stickyTop'], ctx), 'SplitLayout.stickyTop', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['stickyTop']
-		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'SplitLayout.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['gap']
-		const sideFirstWhenStacked = coerceProp(resolveExpressionValue(node['sideFirstWhenStacked'], ctx), 'SplitLayout.sideFirstWhenStacked', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitLayout.js').SplitLayoutProps['sideFirstWhenStacked']
-		return <SplitLayout main={main ? renderChildren(main, registry, ctx) : null} side={side ? renderChildren(side, registry, ctx) : null} sidePosition={sidePosition} sideWidth={sideWidth} sticky={sticky} stickyTop={stickyTop} gap={gap} sideFirstWhenStacked={sideFirstWhenStacked} />
-	},
-}
-
-export const SplitPaneEntry: ComponentRegistryEntry = {
-	name: 'SplitPane', category: 'disposition', tags: ["split","pane","list","detail","master","resizable"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SplitPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const list = node['list'] as unknown[] | undefined
-		const detail = node['detail'] as unknown[] | undefined
-		const detailOpen = coerceProp(resolveExpressionValue(node['detailOpen'], ctx), 'SplitPane.detailOpen', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['detailOpen']
-		const storageKey = coerceProp(resolveExpressionValue(node['storageKey'], ctx), 'SplitPane.storageKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['storageKey']
-		const defaultShare = coerceProp(resolveExpressionValue(node['defaultShare'], ctx), 'SplitPane.defaultShare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['defaultShare']
-		const maxShare = coerceProp(resolveExpressionValue(node['maxShare'], ctx), 'SplitPane.maxShare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['maxShare']
-		const separatorLabel = coerceProp(resolveExpressionValue(node['separatorLabel'], ctx), 'SplitPane.separatorLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['separatorLabel']
-		const listLabel = coerceProp(resolveExpressionValue(node['listLabel'], ctx), 'SplitPane.listLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['listLabel']
-		const detailLabel = coerceProp(resolveExpressionValue(node['detailLabel'], ctx), 'SplitPane.detailLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SplitPane.js').SplitPaneProps['detailLabel']
-		return <SplitPane list={list ? renderChildren(list, registry, ctx) : null} detail={detail ? renderChildren(detail, registry, ctx) : null} detailOpen={detailOpen} storageKey={storageKey} defaultShare={defaultShare} maxShare={maxShare} separatorLabel={separatorLabel} listLabel={listLabel} detailLabel={detailLabel} />
-	},
-}
-
-export const StatTileEntry: ComponentRegistryEntry = {
-	name: 'StatTile', category: 'disposition', tags: ["stat","kpi","metric","dashboard"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['StatTileNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'StatTile.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['label']
-		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'StatTile.value', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['value']
-		const trend = coerceProp(resolveExpressionValue(node['trend'], ctx), 'StatTile.trend', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['trend']
-		const icon = node['icon'] as unknown[] | undefined
-		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx) ?? ctx['$initialLoading'], 'StatTile.loading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['loading']
-		const href = coerceProp(resolveExpressionValue(node['href'], ctx), 'StatTile.href', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['href']
-		const external = coerceProp(resolveExpressionValue(node['external'], ctx), 'StatTile.external', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['external']
-		const nowrap = coerceProp(resolveExpressionValue(node['nowrap'], ctx), 'StatTile.nowrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['nowrap']
-		const compact = coerceProp(resolveExpressionValue(node['compact'], ctx), 'StatTile.compact', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['compact']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'StatTile.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/StatTile.js').StatTileProps['fill']
-		return <StatTile label={label} value={value} trend={trend} icon={icon ? renderChildren(icon, registry, ctx) : null} loading={loading} href={href} external={external} nowrap={nowrap} compact={compact} fill={fill} />
-	},
-}
-
-export const SurfaceLevelEntry: ComponentRegistryEntry = {
-	name: 'SurfaceLevel', category: 'disposition', tags: ["surface","depth","level","container"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SurfaceLevelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'SurfaceLevel.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/SurfaceLevel.js').SurfaceLevelProps['level']
-		return (
-			<SurfaceLevel level={level}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</SurfaceLevel>
-		)
-	},
-}
-
-export const TableRowActionsEntry: ComponentRegistryEntry = {
-	name: 'TableRowActions', category: 'disposition', tags: ["table-row-actions","row","actions"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TableRowActionsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		return (
-			<TableRowActions>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</TableRowActions>
-		)
-	},
-}
-
-export const ThemeScopeEntry: ComponentRegistryEntry = {
-	name: 'ThemeScope', category: 'disposition', tags: ["theme","scope","palette","dark","light","surface"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ThemeScopeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const theme = coerceProp(resolveExpressionValue(node['theme'], ctx), 'ThemeScope.theme', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/ThemeScope.js').ThemeScopeProps['theme']
-		const surface = coerceProp(resolveExpressionValue(node['surface'], ctx), 'ThemeScope.surface', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ThemeScope.js').ThemeScopeProps['surface']
-		const tokens = coerceProp(resolveExpressionValue(node['tokens'], ctx), 'ThemeScope.tokens', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/layout/ThemeScope.js').ThemeScopeProps['tokens']
-		return (
-			<ThemeScope theme={theme} surface={surface} tokens={tokens}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</ThemeScope>
-		)
-	},
-}
-
-export const VerticalStackEntry: ComponentRegistryEntry = {
-	name: 'VerticalStack', category: 'disposition', tags: ["layout"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['VerticalStackNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'VerticalStack.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['gap']
-		const breakWords = coerceProp(resolveExpressionValue(node['breakWords'], ctx), 'VerticalStack.breakWords', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['breakWords']
-		const gapX = coerceProp(resolveExpressionValue(node['gapX'], ctx), 'VerticalStack.gapX', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['gapX']
-		const gapY = coerceProp(resolveExpressionValue(node['gapY'], ctx), 'VerticalStack.gapY', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['gapY']
-		const align = coerceProp(resolveExpressionValue(node['align'], ctx), 'VerticalStack.align', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['align']
-		const divided = coerceProp(resolveExpressionValue(node['divided'], ctx), 'VerticalStack.divided', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['divided']
-		const indent = coerceProp(resolveExpressionValue(node['indent'], ctx), 'VerticalStack.indent', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['indent']
-		const ruleHue = coerceProp(resolveExpressionValue(node['ruleHue'], ctx), 'VerticalStack.ruleHue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['ruleHue']
-		const tint = coerceProp(resolveExpressionValue(node['tint'], ctx), 'VerticalStack.tint', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['tint']
-		const anchor = coerceProp(resolveExpressionValue(node['anchor'], ctx), 'VerticalStack.anchor', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['anchor']
-		const hidden = coerceProp(resolveExpressionValue(node['hidden'], ctx), 'VerticalStack.hidden', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['hidden']
-		const dimmed = coerceProp(resolveExpressionValue(node['dimmed'], ctx), 'VerticalStack.dimmed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['dimmed']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'VerticalStack.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['fill']
-		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'VerticalStack.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['sticky']
-		const as = (resolveExpressionValue(node['as'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['as']
-		const role = (resolveExpressionValue(node['role'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['role']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'VerticalStack.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['ariaLabel']
-		const ariaLevel = coerceProp(resolveExpressionValue(node['ariaLevel'], ctx), 'VerticalStack.ariaLevel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['ariaLevel']
-		const ariaSelected = coerceProp(resolveExpressionValue(node['ariaSelected'], ctx), 'VerticalStack.ariaSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['ariaSelected']
-		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'VerticalStack.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['id']
-		const padding = (resolveExpressionValue(node['padding'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['padding']
-		const paddingX = (resolveExpressionValue(node['paddingX'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['paddingX']
-		const paddingY = (resolveExpressionValue(node['paddingY'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['paddingY']
-		const paddingTop = (resolveExpressionValue(node['paddingTop'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['paddingTop']
-		const paddingBottom = (resolveExpressionValue(node['paddingBottom'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['paddingBottom']
-		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['elementRef']
-		const group = coerceProp(resolveExpressionValue(node['group'], ctx), 'VerticalStack.group', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['group']
-		const reveal = coerceProp(resolveExpressionValue(node['reveal'], ctx), 'VerticalStack.reveal', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['reveal']
-		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'VerticalStack.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/VerticalStack.js').VerticalStackProps['aria-describedby']
-		return (
-			<VerticalStack gap={gap} breakWords={breakWords} gapX={gapX} gapY={gapY} align={align} divided={divided} indent={indent} ruleHue={ruleHue} tint={tint} anchor={anchor} hidden={hidden} dimmed={dimmed} fill={fill} sticky={sticky} as={as} role={role} ariaLabel={ariaLabel} ariaLevel={ariaLevel} ariaSelected={ariaSelected} id={id} padding={padding} paddingX={paddingX} paddingY={paddingY} paddingTop={paddingTop} paddingBottom={paddingBottom} elementRef={elementRef} group={group} reveal={reveal} aria-describedby={ariaDescribedby}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</VerticalStack>
-		)
-	},
-}
-
 export const BackLinkEntry: ComponentRegistryEntry = {
 	name: 'BackLink', category: 'atomic', tags: ["back","navigation","link"],
 	nodeSchema: null as never,
@@ -2839,6 +2456,389 @@ export const FieldWrapperEntry: ComponentRegistryEntry = {
 		)
 	},
 }
+
+export const ActionBarEntry: ComponentRegistryEntry = {
+	name: 'ActionBar', category: 'disposition', tags: ["action-bar"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ActionBarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		return (
+			<ActionBar>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</ActionBar>
+		)
+	},
+}
+
+export const CardActionsEntry: ComponentRegistryEntry = {
+	name: 'CardActions', category: 'disposition', tags: ["card-actions","card","actions"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CardActionsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		return (
+			<CardActions>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</CardActions>
+		)
+	},
+}
+
+export const DialogFooterEntry: ComponentRegistryEntry = {
+	name: 'DialogFooter', category: 'disposition', tags: ["dialog-footer","dialog","footer"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DialogFooterNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		return (
+			<DialogFooter>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</DialogFooter>
+		)
+	},
+}
+
+export const TableRowActionsEntry: ComponentRegistryEntry = {
+	name: 'TableRowActions', category: 'disposition', tags: ["table-row-actions","row","actions"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TableRowActionsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		return (
+			<TableRowActions>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</TableRowActions>
+		)
+	},
+}
+
+export const CardEntry: ComponentRegistryEntry = {
+	name: 'Card', category: 'disposition', tags: ["card","container","surface"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CardNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Card.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['padding']
+		const shadow = coerceProp(resolveExpressionValue(node['shadow'], ctx), 'Card.shadow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['shadow']
+		const border = coerceProp(resolveExpressionValue(node['border'], ctx), 'Card.border', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['border']
+		const square = coerceProp(resolveExpressionValue(node['square'], ctx), 'Card.square', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['square']
+		const header = node['header'] as unknown[] | undefined
+		const ribbonLabel = coerceProp(resolveExpressionValue(node['ribbonLabel'], ctx), 'Card.ribbonLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ribbonLabel']
+		const ribbonIcon = (resolveExpressionValue(node['ribbonIcon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ribbonIcon']
+		const ribbonVariant = coerceProp(resolveExpressionValue(node['ribbonVariant'], ctx), 'Card.ribbonVariant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ribbonVariant']
+		const ribbonTitle = coerceProp(resolveExpressionValue(node['ribbonTitle'], ctx), 'Card.ribbonTitle', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ribbonTitle']
+		const ribbonClassName = coerceProp(resolveExpressionValue(node['ribbonClassName'], ctx), 'Card.ribbonClassName', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ribbonClassName']
+		const footer = node['footer'] as unknown[] | undefined
+		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'Card.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['onClick']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Card.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['ariaLabel']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Card.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['fill']
+		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'Card.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['sticky']
+		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Card.maxHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/Card.js').CardProps['maxHeight']
+		return (
+			<Card padding={padding} shadow={shadow} border={border} square={square} header={header ? renderChildren(header, registry, ctx) : null} ribbonLabel={ribbonLabel} ribbonIcon={ribbonIcon} ribbonVariant={ribbonVariant} ribbonTitle={ribbonTitle} ribbonClassName={ribbonClassName} footer={footer ? renderChildren(footer, registry, ctx) : null} onClick={onClick} ariaLabel={ariaLabel} fill={fill} sticky={sticky} maxHeight={maxHeight}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</Card>
+		)
+	},
+}
+
+export const StatTileEntry: ComponentRegistryEntry = {
+	name: 'StatTile', category: 'disposition', tags: ["stat","kpi","metric","dashboard"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['StatTileNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'StatTile.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['label']
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'StatTile.value', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['value']
+		const trend = coerceProp(resolveExpressionValue(node['trend'], ctx), 'StatTile.trend', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['trend']
+		const icon = node['icon'] as unknown[] | undefined
+		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx) ?? ctx['$initialLoading'], 'StatTile.loading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['loading']
+		const href = coerceProp(resolveExpressionValue(node['href'], ctx), 'StatTile.href', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['href']
+		const external = coerceProp(resolveExpressionValue(node['external'], ctx), 'StatTile.external', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['external']
+		const nowrap = coerceProp(resolveExpressionValue(node['nowrap'], ctx), 'StatTile.nowrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['nowrap']
+		const compact = coerceProp(resolveExpressionValue(node['compact'], ctx), 'StatTile.compact', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['compact']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'StatTile.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/cards/StatTile.js').StatTileProps['fill']
+		return <StatTile label={label} value={value} trend={trend} icon={icon ? renderChildren(icon, registry, ctx) : null} loading={loading} href={href} external={external} nowrap={nowrap} compact={compact} fill={fill} />
+	},
+}
+
+export const SurfaceLevelEntry: ComponentRegistryEntry = {
+	name: 'SurfaceLevel', category: 'disposition', tags: ["surface","depth","level","container"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SurfaceLevelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'SurfaceLevel.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/scopes/SurfaceLevel.js').SurfaceLevelProps['level']
+		return (
+			<SurfaceLevel level={level}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</SurfaceLevel>
+		)
+	},
+}
+
+export const ThemeScopeEntry: ComponentRegistryEntry = {
+	name: 'ThemeScope', category: 'disposition', tags: ["theme","scope","palette","dark","light","surface"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ThemeScopeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const theme = coerceProp(resolveExpressionValue(node['theme'], ctx), 'ThemeScope.theme', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/scopes/ThemeScope.js').ThemeScopeProps['theme']
+		const surface = coerceProp(resolveExpressionValue(node['surface'], ctx), 'ThemeScope.surface', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/scopes/ThemeScope.js').ThemeScopeProps['surface']
+		const tokens = coerceProp(resolveExpressionValue(node['tokens'], ctx), 'ThemeScope.tokens', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/layout/scopes/ThemeScope.js').ThemeScopeProps['tokens']
+		return (
+			<ThemeScope theme={theme} surface={surface} tokens={tokens}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</ThemeScope>
+		)
+	},
+}
+
+export const CollapsibleEntry: ComponentRegistryEntry = {
+	name: 'Collapsible', category: 'disposition', tags: ["collapsible","accordion","expandable"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CollapsibleNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Collapsible.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['title']
+		const header = node['header'] as unknown[] | undefined
+		const defaultOpen = coerceProp(resolveExpressionValue(node['defaultOpen'], ctx), 'Collapsible.defaultOpen', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['defaultOpen']
+		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'Collapsible.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['open']
+		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'Collapsible.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['onOpenChange']
+		const expandable = coerceProp(resolveExpressionValue(node['expandable'], ctx), 'Collapsible.expandable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['expandable']
+		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'Collapsible.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['id']
+		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Collapsible.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['padding']
+		const bare = coerceProp(resolveExpressionValue(node['bare'], ctx), 'Collapsible.bare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['bare']
+		const marker = node['marker'] as unknown[] | undefined
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'Collapsible.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['wrap']
+		const trailing = node['trailing'] as unknown[] | undefined
+		const tooltip = node['tooltip'] as unknown[] | undefined
+		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'Collapsible.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Collapsible.js').CollapsibleProps['look']
+		return (
+			<Collapsible title={title} header={header ? renderChildren(header, registry, ctx) : null} defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} expandable={expandable} id={id} padding={padding} bare={bare} marker={marker ? renderChildren(marker, registry, ctx) : null} wrap={wrap} trailing={trailing ? renderChildren(trailing, registry, ctx) : null} tooltip={tooltip ? renderChildren(tooltip, registry, ctx) : null} look={look}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</Collapsible>
+		)
+	},
+}
+
+export const PageContentEntry: ComponentRegistryEntry = {
+	name: 'PageContent', category: 'disposition', tags: ["content"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageContentNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const sections = node['sections'] as unknown[] | undefined
+		const maxWidth = coerceProp(resolveExpressionValue(node['maxWidth'], ctx), 'PageContent.maxWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/PageContent.js').PageContentProps['maxWidth']
+		return <PageContent sections={sections ? renderChildren(sections, registry, ctx) : null} maxWidth={maxWidth} />
+	},
+}
+
+export const PageSectionEntry: ComponentRegistryEntry = {
+	name: 'PageSection', category: 'disposition', tags: ["page-section","page","header","title"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageSectionNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'PageSection.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/PageSection.js').PageSectionProps['title']
+		const actions = node['actions'] as unknown[] | undefined
+		return (
+			<PageSection title={title} actions={actions ? renderChildren(actions, registry, ctx) : null}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</PageSection>
+		)
+	},
+}
+
+export const SectionEntry: ComponentRegistryEntry = {
+	name: 'Section', category: 'disposition', tags: ["content"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SectionNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'Section.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['id']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Section.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['title']
+		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'Section.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['level']
+		const hint = coerceProp(resolveExpressionValue(node['hint'], ctx), 'Section.hint', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['hint']
+		const icon = (resolveExpressionValue(node['icon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['icon']
+		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'Section.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['count']
+		const actions = node['actions'] as unknown[] | undefined
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Section.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['fill']
+		const boxed = coerceProp(resolveExpressionValue(node['boxed'], ctx), 'Section.boxed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/sections/Section.js').SectionProps['boxed']
+		return (
+			<Section id={id} title={title} level={level} hint={hint} icon={icon} count={count} actions={actions ? renderChildren(actions, registry, ctx) : null} fill={fill} boxed={boxed}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</Section>
+		)
+	},
+}
+
+export const NavBarEntry: ComponentRegistryEntry = {
+	name: 'NavBar', category: 'disposition', tags: ["nav-bar","navigation"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NavBarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		return (
+			<NavBar>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</NavBar>
+		)
+	},
+}
+
+export const ScrollAreaEntry: ComponentRegistryEntry = {
+	name: 'ScrollArea', category: 'disposition', tags: ["scroll","overflow","pane","scrollbar"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ScrollAreaNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const scheme = coerceProp(resolveExpressionValue(node['scheme'], ctx), 'ScrollArea.scheme', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['scheme']
+		const axis = coerceProp(resolveExpressionValue(node['axis'], ctx), 'ScrollArea.axis', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['axis']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'ScrollArea.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['fill']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'ScrollArea.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['ariaLabel']
+		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'ScrollArea.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['focusable']
+		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'ScrollArea.maxHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['maxHeight']
+		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'ScrollArea.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/ScrollArea.js').ScrollAreaProps['padding']
+		return (
+			<ScrollArea scheme={scheme} axis={axis} fill={fill} ariaLabel={ariaLabel} focusable={focusable} maxHeight={maxHeight} padding={padding}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</ScrollArea>
+		)
+	},
+}
+
+export const SplitLayoutEntry: ComponentRegistryEntry = {
+	name: 'SplitLayout', category: 'disposition', tags: ["layout","split","sidebar","responsive"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SplitLayoutNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const main = node['main'] as unknown[] | undefined
+		const side = node['side'] as unknown[] | undefined
+		const sidePosition = coerceProp(resolveExpressionValue(node['sidePosition'], ctx), 'SplitLayout.sidePosition', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['sidePosition']
+		const sideWidth = coerceProp(resolveExpressionValue(node['sideWidth'], ctx), 'SplitLayout.sideWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['sideWidth']
+		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'SplitLayout.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['sticky']
+		const stickyTop = coerceProp(resolveExpressionValue(node['stickyTop'], ctx), 'SplitLayout.stickyTop', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['stickyTop']
+		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'SplitLayout.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['gap']
+		const sideFirstWhenStacked = coerceProp(resolveExpressionValue(node['sideFirstWhenStacked'], ctx), 'SplitLayout.sideFirstWhenStacked', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitLayout.js').SplitLayoutProps['sideFirstWhenStacked']
+		return <SplitLayout main={main ? renderChildren(main, registry, ctx) : null} side={side ? renderChildren(side, registry, ctx) : null} sidePosition={sidePosition} sideWidth={sideWidth} sticky={sticky} stickyTop={stickyTop} gap={gap} sideFirstWhenStacked={sideFirstWhenStacked} />
+	},
+}
+
+export const SplitPaneEntry: ComponentRegistryEntry = {
+	name: 'SplitPane', category: 'disposition', tags: ["split","pane","list","detail","master","resizable"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SplitPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const list = node['list'] as unknown[] | undefined
+		const detail = node['detail'] as unknown[] | undefined
+		const detailOpen = coerceProp(resolveExpressionValue(node['detailOpen'], ctx), 'SplitPane.detailOpen', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['detailOpen']
+		const storageKey = coerceProp(resolveExpressionValue(node['storageKey'], ctx), 'SplitPane.storageKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['storageKey']
+		const defaultShare = coerceProp(resolveExpressionValue(node['defaultShare'], ctx), 'SplitPane.defaultShare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['defaultShare']
+		const maxShare = coerceProp(resolveExpressionValue(node['maxShare'], ctx), 'SplitPane.maxShare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['maxShare']
+		const separatorLabel = coerceProp(resolveExpressionValue(node['separatorLabel'], ctx), 'SplitPane.separatorLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['separatorLabel']
+		const listLabel = coerceProp(resolveExpressionValue(node['listLabel'], ctx), 'SplitPane.listLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['listLabel']
+		const detailLabel = coerceProp(resolveExpressionValue(node['detailLabel'], ctx), 'SplitPane.detailLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/split/SplitPane.js').SplitPaneProps['detailLabel']
+		return <SplitPane list={list ? renderChildren(list, registry, ctx) : null} detail={detail ? renderChildren(detail, registry, ctx) : null} detailOpen={detailOpen} storageKey={storageKey} defaultShare={defaultShare} maxShare={maxShare} separatorLabel={separatorLabel} listLabel={listLabel} detailLabel={detailLabel} />
+	},
+}
+
+export const DividerEntry: ComponentRegistryEntry = {
+	name: 'Divider', category: 'atomic', tags: ["divider","separator","line"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DividerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const orientation = coerceProp(resolveExpressionValue(node['orientation'], ctx), 'Divider.orientation', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/Divider.js').DividerProps['orientation']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Divider.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/Divider.js').DividerProps['label']
+		return <Divider orientation={orientation} label={label} />
+	},
+}
+
+export const HorizontalStackEntry: ComponentRegistryEntry = {
+	name: 'HorizontalStack', category: 'disposition', tags: ["layout"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['HorizontalStackNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const hiddenBelow = coerceProp(resolveExpressionValue(node['hiddenBelow'], ctx), 'HorizontalStack.hiddenBelow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['hiddenBelow']
+		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'HorizontalStack.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['gap']
+		const breakWords = coerceProp(resolveExpressionValue(node['breakWords'], ctx), 'HorizontalStack.breakWords', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['breakWords']
+		const gapX = coerceProp(resolveExpressionValue(node['gapX'], ctx), 'HorizontalStack.gapX', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['gapX']
+		const gapY = coerceProp(resolveExpressionValue(node['gapY'], ctx), 'HorizontalStack.gapY', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['gapY']
+		const align = coerceProp(resolveExpressionValue(node['align'], ctx), 'HorizontalStack.align', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['align']
+		const justify = coerceProp(resolveExpressionValue(node['justify'], ctx), 'HorizontalStack.justify', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['justify']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'HorizontalStack.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['fill']
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'HorizontalStack.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['wrap']
+		const oneLine = coerceProp(resolveExpressionValue(node['oneLine'], ctx), 'HorizontalStack.oneLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['oneLine']
+		const reserveControlHeight = coerceProp(resolveExpressionValue(node['reserveControlHeight'], ctx), 'HorizontalStack.reserveControlHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['reserveControlHeight']
+		const columns = coerceProp(resolveExpressionValue(node['columns'], ctx), 'HorizontalStack.columns', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['columns']
+		const minColumn = coerceProp(resolveExpressionValue(node['minColumn'], ctx), 'HorizontalStack.minColumn', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['minColumn']
+		const as = (resolveExpressionValue(node['as'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['as']
+		const role = (resolveExpressionValue(node['role'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['role']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'HorizontalStack.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['ariaLabel']
+		const ariaLevel = coerceProp(resolveExpressionValue(node['ariaLevel'], ctx), 'HorizontalStack.ariaLevel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['ariaLevel']
+		const ariaSelected = coerceProp(resolveExpressionValue(node['ariaSelected'], ctx), 'HorizontalStack.ariaSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['ariaSelected']
+		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'HorizontalStack.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['id']
+		const padding = (resolveExpressionValue(node['padding'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['padding']
+		const paddingX = (resolveExpressionValue(node['paddingX'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['paddingX']
+		const paddingY = (resolveExpressionValue(node['paddingY'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['paddingY']
+		const paddingTop = (resolveExpressionValue(node['paddingTop'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['paddingTop']
+		const paddingBottom = (resolveExpressionValue(node['paddingBottom'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['paddingBottom']
+		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['elementRef']
+		const group = coerceProp(resolveExpressionValue(node['group'], ctx), 'HorizontalStack.group', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['group']
+		const reveal = coerceProp(resolveExpressionValue(node['reveal'], ctx), 'HorizontalStack.reveal', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['reveal']
+		const dimmed = coerceProp(resolveExpressionValue(node['dimmed'], ctx), 'HorizontalStack.dimmed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['dimmed']
+		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'HorizontalStack.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['aria-describedby']
+		const itemSizes = coerceProp(resolveExpressionValue(node['itemSizes'], ctx), 'HorizontalStack.itemSizes', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/HorizontalStack.js').HorizontalStackProps['itemSizes']
+		return (
+			<HorizontalStack hiddenBelow={hiddenBelow} gap={gap} breakWords={breakWords} gapX={gapX} gapY={gapY} align={align} justify={justify} fill={fill} wrap={wrap} oneLine={oneLine} reserveControlHeight={reserveControlHeight} columns={columns} minColumn={minColumn} as={as} role={role} ariaLabel={ariaLabel} ariaLevel={ariaLevel} ariaSelected={ariaSelected} id={id} padding={padding} paddingX={paddingX} paddingY={paddingY} paddingTop={paddingTop} paddingBottom={paddingBottom} elementRef={elementRef} group={group} reveal={reveal} dimmed={dimmed} aria-describedby={ariaDescribedby} itemSizes={itemSizes}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</HorizontalStack>
+		)
+	},
+}
+
+export const VerticalStackEntry: ComponentRegistryEntry = {
+	name: 'VerticalStack', category: 'disposition', tags: ["layout"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['VerticalStackNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const gap = coerceProp(resolveExpressionValue(node['gap'], ctx), 'VerticalStack.gap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['gap']
+		const breakWords = coerceProp(resolveExpressionValue(node['breakWords'], ctx), 'VerticalStack.breakWords', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['breakWords']
+		const gapX = coerceProp(resolveExpressionValue(node['gapX'], ctx), 'VerticalStack.gapX', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['gapX']
+		const gapY = coerceProp(resolveExpressionValue(node['gapY'], ctx), 'VerticalStack.gapY', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['gapY']
+		const align = coerceProp(resolveExpressionValue(node['align'], ctx), 'VerticalStack.align', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['align']
+		const divided = coerceProp(resolveExpressionValue(node['divided'], ctx), 'VerticalStack.divided', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['divided']
+		const indent = coerceProp(resolveExpressionValue(node['indent'], ctx), 'VerticalStack.indent', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['indent']
+		const ruleHue = coerceProp(resolveExpressionValue(node['ruleHue'], ctx), 'VerticalStack.ruleHue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['ruleHue']
+		const tint = coerceProp(resolveExpressionValue(node['tint'], ctx), 'VerticalStack.tint', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['tint']
+		const anchor = coerceProp(resolveExpressionValue(node['anchor'], ctx), 'VerticalStack.anchor', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['anchor']
+		const hidden = coerceProp(resolveExpressionValue(node['hidden'], ctx), 'VerticalStack.hidden', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['hidden']
+		const dimmed = coerceProp(resolveExpressionValue(node['dimmed'], ctx), 'VerticalStack.dimmed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['dimmed']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'VerticalStack.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['fill']
+		const sticky = coerceProp(resolveExpressionValue(node['sticky'], ctx), 'VerticalStack.sticky', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['sticky']
+		const as = (resolveExpressionValue(node['as'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['as']
+		const role = (resolveExpressionValue(node['role'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['role']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'VerticalStack.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['ariaLabel']
+		const ariaLevel = coerceProp(resolveExpressionValue(node['ariaLevel'], ctx), 'VerticalStack.ariaLevel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['ariaLevel']
+		const ariaSelected = coerceProp(resolveExpressionValue(node['ariaSelected'], ctx), 'VerticalStack.ariaSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['ariaSelected']
+		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'VerticalStack.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['id']
+		const padding = (resolveExpressionValue(node['padding'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['padding']
+		const paddingX = (resolveExpressionValue(node['paddingX'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['paddingX']
+		const paddingY = (resolveExpressionValue(node['paddingY'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['paddingY']
+		const paddingTop = (resolveExpressionValue(node['paddingTop'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['paddingTop']
+		const paddingBottom = (resolveExpressionValue(node['paddingBottom'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['paddingBottom']
+		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['elementRef']
+		const group = coerceProp(resolveExpressionValue(node['group'], ctx), 'VerticalStack.group', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['group']
+		const reveal = coerceProp(resolveExpressionValue(node['reveal'], ctx), 'VerticalStack.reveal', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['reveal']
+		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'VerticalStack.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/layout/stacks/VerticalStack.js').VerticalStackProps['aria-describedby']
+		return (
+			<VerticalStack gap={gap} breakWords={breakWords} gapX={gapX} gapY={gapY} align={align} divided={divided} indent={indent} ruleHue={ruleHue} tint={tint} anchor={anchor} hidden={hidden} dimmed={dimmed} fill={fill} sticky={sticky} as={as} role={role} ariaLabel={ariaLabel} ariaLevel={ariaLevel} ariaSelected={ariaSelected} id={id} padding={padding} paddingX={paddingX} paddingY={paddingY} paddingTop={paddingTop} paddingBottom={paddingBottom} elementRef={elementRef} group={group} reveal={reveal} aria-describedby={ariaDescribedby}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</VerticalStack>
+		)
+	},
+}
 // ─── All entries ──────────────────────────────────────────────────────────────
 
 export const allEntries: ComponentRegistryEntry[] = [
@@ -2878,25 +2878,6 @@ export const allEntries: ComponentRegistryEntry[] = [
 	FormEntry,
 	FormMessagesEntry,
 	UnsavedBadgeEntry,
-	ActionBarEntry,
-	CardEntry,
-	CardActionsEntry,
-	CollapsibleEntry,
-	DialogFooterEntry,
-	DividerEntry,
-	HorizontalStackEntry,
-	NavBarEntry,
-	PageContentEntry,
-	PageSectionEntry,
-	ScrollAreaEntry,
-	SectionEntry,
-	SplitLayoutEntry,
-	SplitPaneEntry,
-	StatTileEntry,
-	SurfaceLevelEntry,
-	TableRowActionsEntry,
-	ThemeScopeEntry,
-	VerticalStackEntry,
 	BackLinkEntry,
 	BreadcrumbEntry,
 	ButtonLinkEntry,
@@ -2969,6 +2950,25 @@ export const allEntries: ComponentRegistryEntry[] = [
 	FieldTextareaEntry,
 	FieldTimeEntry,
 	FieldWrapperEntry,
+	ActionBarEntry,
+	CardActionsEntry,
+	DialogFooterEntry,
+	TableRowActionsEntry,
+	CardEntry,
+	StatTileEntry,
+	SurfaceLevelEntry,
+	ThemeScopeEntry,
+	CollapsibleEntry,
+	PageContentEntry,
+	PageSectionEntry,
+	SectionEntry,
+	NavBarEntry,
+	ScrollAreaEntry,
+	SplitLayoutEntry,
+	SplitPaneEntry,
+	DividerEntry,
+	HorizontalStackEntry,
+	VerticalStackEntry,
 ]
 
 // ─── Auto-detected metadata (allowedChildren, providesContext, requiresContext) ─
@@ -3024,38 +3024,6 @@ FormMessagesEntry.knownKeys = [];
 FormMessagesEntry.requiresContext = ["FormContext"];
 UnsavedBadgeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["hasChanges"] : [];
 UnsavedBadgeEntry.requiresContext = ["FormContext"];
-ActionBarEntry.allowedChildren = {"items":["action-bar-item"]};
-ActionBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-ActionBarEntry.providesContext = ["ButtonContext"];
-CardEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
-CardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","border","fill","footer","header","items","maxHeight","onClick","padding","ribbonClassName","ribbonIcon","ribbonLabel","ribbonTitle","ribbonVariant","shadow","square","sticky"] : [];
-CardActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-CardActionsEntry.providesContext = ["ButtonContext"];
-CollapsibleEntry.allowedChildren = {"header":["atomic","composite"],"marker":["atomic"],"wrap":["atomic"],"trailing":["atomic","composite"],"items":["atomic","composite","disposition"]};
-CollapsibleEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bare","defaultOpen","expandable","header","id","items","look","marker","onOpenChange","open","padding","title","tooltip","trailing","wrap"] : [];
-DialogFooterEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-DialogFooterEntry.providesContext = ["ButtonContext"];
-DividerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","orientation"] : [];
-HorizontalStackEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
-HorizontalStackEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","aria-describedby","ariaLabel","ariaLevel","ariaSelected","as","breakWords","columns","dimmed","elementRef","fill","gap","gapX","gapY","group","hiddenBelow","id","itemSizes","items","justify","minColumn","oneLine","padding","paddingBottom","paddingTop","paddingX","paddingY","reserveControlHeight","reveal","role","wrap"] : [];
-NavBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-NavBarEntry.providesContext = ["ButtonContext"];
-PageContentEntry.allowedChildren = {"sections":["atomic","composite","disposition"]};
-PageContentEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["maxWidth","sections"] : [];
-PageSectionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","items","title"] : [];
-ScrollAreaEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","axis","fill","focusable","items","maxHeight","padding","scheme"] : [];
-SectionEntry.allowedChildren = {"actions":["button","action"],"items":["atomic","composite","disposition"]};
-SectionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","boxed","count","fill","hint","icon","id","items","level","title"] : [];
-SplitLayoutEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["gap","main","side","sideFirstWhenStacked","sidePosition","sideWidth","sticky","stickyTop"] : [];
-SplitPaneEntry.allowedChildren = {"list":["atomic","composite","disposition"],"detail":["atomic","composite","disposition"]};
-SplitPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["defaultShare","detail","detailLabel","detailOpen","list","listLabel","maxShare","separatorLabel","storageKey"] : [];
-StatTileEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["compact","external","fill","href","icon","label","loading","nowrap","trend","value"] : [];
-SurfaceLevelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","level"] : [];
-TableRowActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-TableRowActionsEntry.providesContext = ["ButtonContext"];
-ThemeScopeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","surface","theme","tokens"] : [];
-VerticalStackEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
-VerticalStackEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","anchor","aria-describedby","ariaLabel","ariaLevel","ariaSelected","as","breakWords","dimmed","divided","elementRef","fill","gap","gapX","gapY","group","hidden","id","indent","items","padding","paddingBottom","paddingTop","paddingX","paddingY","reveal","role","ruleHue","sticky","tint"] : [];
 BackLinkEntry.allowedChildren = {"items":["atomic","composite"]};
 BackLinkEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["inline","items","label","maxWidth","to"] : [];
 BreadcrumbEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["currentPath","onNavigate"] : [];
@@ -3158,3 +3126,35 @@ FieldTimeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","desc
 FieldWrapperEntry.allowedChildren = {"items":["atomic"]};
 FieldWrapperEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["description","empty","error","helpText","hideLabel","id","items","label","required"] : [];
 FieldWrapperEntry.requiresContext = ["FormContext"];
+ActionBarEntry.allowedChildren = {"items":["action-bar-item"]};
+ActionBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+ActionBarEntry.providesContext = ["ButtonContext"];
+CardActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+CardActionsEntry.providesContext = ["ButtonContext"];
+DialogFooterEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+DialogFooterEntry.providesContext = ["ButtonContext"];
+TableRowActionsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+TableRowActionsEntry.providesContext = ["ButtonContext"];
+CardEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
+CardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","border","fill","footer","header","items","maxHeight","onClick","padding","ribbonClassName","ribbonIcon","ribbonLabel","ribbonTitle","ribbonVariant","shadow","square","sticky"] : [];
+StatTileEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["compact","external","fill","href","icon","label","loading","nowrap","trend","value"] : [];
+SurfaceLevelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","level"] : [];
+ThemeScopeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","surface","theme","tokens"] : [];
+CollapsibleEntry.allowedChildren = {"header":["atomic","composite"],"marker":["atomic"],"wrap":["atomic"],"trailing":["atomic","composite"],"items":["atomic","composite","disposition"]};
+CollapsibleEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bare","defaultOpen","expandable","header","id","items","look","marker","onOpenChange","open","padding","title","tooltip","trailing","wrap"] : [];
+PageContentEntry.allowedChildren = {"sections":["atomic","composite","disposition"]};
+PageContentEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["maxWidth","sections"] : [];
+PageSectionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","items","title"] : [];
+SectionEntry.allowedChildren = {"actions":["button","action"],"items":["atomic","composite","disposition"]};
+SectionEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","boxed","count","fill","hint","icon","id","items","level","title"] : [];
+NavBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+NavBarEntry.providesContext = ["ButtonContext"];
+ScrollAreaEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","axis","fill","focusable","items","maxHeight","padding","scheme"] : [];
+SplitLayoutEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["gap","main","side","sideFirstWhenStacked","sidePosition","sideWidth","sticky","stickyTop"] : [];
+SplitPaneEntry.allowedChildren = {"list":["atomic","composite","disposition"],"detail":["atomic","composite","disposition"]};
+SplitPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["defaultShare","detail","detailLabel","detailOpen","list","listLabel","maxShare","separatorLabel","storageKey"] : [];
+DividerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","orientation"] : [];
+HorizontalStackEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
+HorizontalStackEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","aria-describedby","ariaLabel","ariaLevel","ariaSelected","as","breakWords","columns","dimmed","elementRef","fill","gap","gapX","gapY","group","hiddenBelow","id","itemSizes","items","justify","minColumn","oneLine","padding","paddingBottom","paddingTop","paddingX","paddingY","reserveControlHeight","reveal","role","wrap"] : [];
+VerticalStackEntry.allowedChildren = {"items":["atomic","composite","disposition"]};
+VerticalStackEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["align","anchor","aria-describedby","ariaLabel","ariaLevel","ariaSelected","as","breakWords","dimmed","divided","elementRef","fill","gap","gapX","gapY","group","hidden","id","indent","items","padding","paddingBottom","paddingTop","paddingX","paddingY","reveal","role","ruleHue","sticky","tint"] : [];
