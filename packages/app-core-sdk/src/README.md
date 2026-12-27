@@ -7,7 +7,7 @@ Sources of the published SDK. One entry per `exports` key of `package.json`; `sc
 - `register/`: `register` subpath, registers a module with app-core.
 - `violations/`: `violations` subpath, manifest rule for the violations runner.
 - `indicators/`: `indicators` subpath, indicators set by a page.
-- `alerts.ts`, `alertSpec.ts` and tests: `alerts` subpath, floating alerts.
+- `alerts/`: `alerts` subpath, floating alerts.
 - `shell.ts`, `shell.test.ts`: `shell` subpath, PIN-aware fetcher and elevate.
 - `scenarios.ts`, `scenarios.test.ts`: `scenarios` subpath, mock backends.
 - `host-types.ts`: `host-types` subpath, re-exports `hostTypes/`.

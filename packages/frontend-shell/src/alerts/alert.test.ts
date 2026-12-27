@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALERT_EVENT, ALERT_STORE, ALERT_TONES, parseAlert } from './alert.js';
 
-// The shell keeps its own copy of packages/app-core-sdk/src/alertSpec.ts (a module's bundle and the shell share no app-core code, only the window).
+// The shell keeps its own copy of packages/app-core-sdk/src/alerts/alertSpec.ts (a module's bundle and the shell share no app-core code, only the window).
 describe('alert: the words of the shell are the words of the SDK', () => {
   const body = (file: string): string => {
     const source = fs.readFileSync(file, 'utf8');

@@ -12,7 +12,7 @@ Published `@wadeck-app/app-core-sdk`: what a module author imports. One `exports
 | Register a module with app-core (node only, `/register`) | `src/register/register.ts` |
 | Manifest rule for the violations runner (node only, `/violations`) | `src/violations/violations.ts` |
 | Indicators of a menu entry or tab, set by a page (`/indicators`) | `src/indicators/indicators.ts` |
-| Floating alerts (`/alerts`) | `src/alerts.ts`, `src/alertSpec.ts` |
+| Floating alerts (`/alerts`) | `src/alerts/alerts.ts`, `src/alerts/alertSpec.ts` |
 | PIN-aware fetcher and elevate (`/shell`) | `src/shell.ts` |
 | Mock backends for pages (`/scenarios`) | `src/scenarios.ts` |
 | Typed http source and actions (`/host-types`) | `src/host-types.ts`, `src/hostTypes/` |

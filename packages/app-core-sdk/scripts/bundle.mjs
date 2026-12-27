@@ -33,7 +33,7 @@ const entrySource = {
   register: 'register/register',
   violations: 'violations/violations',
   indicators: 'indicators/indicators',
-  alerts: 'alerts',
+  alerts: 'alerts/alerts',
   shell: 'shell',
   scenarios: 'scenarios',
   'host-types': 'host-types',
