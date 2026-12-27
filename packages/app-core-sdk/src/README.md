@@ -10,5 +10,4 @@ Sources of the published SDK. One entry per `exports` key of `package.json`; `sc
 - `alerts/`: `alerts` subpath, floating alerts.
 - `shell/`: `shell` subpath, PIN-aware fetcher and elevate.
 - `scenarios/`: `scenarios` subpath, mock backends.
-- `host-types.ts`: `host-types` subpath, re-exports `hostTypes/`.
-- `hostTypes/`: typed http source and action types.
+- `hostTypes/`: `host-types` subpath, typed http source and action types (entry `host-types.ts`).

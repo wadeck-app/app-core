@@ -36,7 +36,7 @@ const entrySource = {
   alerts: 'alerts/alerts',
   shell: 'shell/shell',
   scenarios: 'scenarios/scenarios',
-  'host-types': 'host-types',
+  'host-types': 'hostTypes/host-types',
 };
 for (const entry of Object.keys(entrySource)) {
   await build({
