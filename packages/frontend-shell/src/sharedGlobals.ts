@@ -8,7 +8,7 @@ declare global {
 }
 
 // Where the shell gives `{ elevate, fetcher }` to the dsl-lib components of the modules: the SDK entry `@wadeck-app/app-core-sdk/shell`
-// (packages/app-core-sdk/src/shell.ts) reads this key. A test keeps the two literals equal.
+// (packages/app-core-sdk/src/shell/shell.ts) reads this key. A test keeps the two literals equal.
 export const APP_CORE_SHELL_GLOBAL = '__APP_CORE_SHELL__';
 
 // Gives the shell's own `elevate` and `fetcher` to the dsl-lib components; ensureSharedGlobals() does it before any bundle is imported.

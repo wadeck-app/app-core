@@ -34,7 +34,7 @@ const entrySource = {
   violations: 'violations/violations',
   indicators: 'indicators/indicators',
   alerts: 'alerts/alerts',
-  shell: 'shell',
+  shell: 'shell/shell',
   scenarios: 'scenarios',
   'host-types': 'host-types',
 };
