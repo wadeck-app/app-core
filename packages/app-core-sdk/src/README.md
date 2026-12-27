@@ -5,7 +5,7 @@ Sources of the published SDK. One entry per `exports` key of `package.json`; `sc
 - `index.ts`: main entry, re-exports types and schemas of app-core-server.
 - `sdk.test.ts`: tests of the main entry (also reads `dist/index.bundle.js`).
 - `register/`: `register` subpath, registers a module with app-core.
-- `violations.ts`: `violations` subpath, manifest rule for the violations runner.
+- `violations/`: `violations` subpath, manifest rule for the violations runner.
 - `indicators.ts`, `indicators.test.ts`: `indicators` subpath, indicators set by a page.
 - `alerts.ts`, `alertSpec.ts` and tests: `alerts` subpath, floating alerts.
 - `shell.ts`, `shell.test.ts`: `shell` subpath, PIN-aware fetcher and elevate.

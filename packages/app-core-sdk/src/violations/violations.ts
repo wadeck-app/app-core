@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
-import { ManifestSchema, SourceManifestSchema } from './index.js';
+import { ManifestSchema, SourceManifestSchema } from '../index.js';
 
 // A rule for the `violations` code-quality runner that checks the manifest.json of an app-module with the very schemas app-core
 // applies. It ships with the SDK because every project that has an app-module depends on the SDK: the rule is always the

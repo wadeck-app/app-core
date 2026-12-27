@@ -31,7 +31,7 @@ const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios', 'host-type
 const entrySource = {
   index: 'index',
   register: 'register/register',
-  violations: 'violations',
+  violations: 'violations/violations',
   indicators: 'indicators',
   alerts: 'alerts',
   shell: 'shell',
