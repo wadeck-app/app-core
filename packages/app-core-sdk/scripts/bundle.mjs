@@ -30,7 +30,7 @@ const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios', 'host-type
 // Entry name -> path of its tsc output under dist, without extension (a folder per subpath once sources move).
 const entrySource = {
   index: 'index',
-  register: 'register',
+  register: 'register/register',
   violations: 'violations',
   indicators: 'indicators',
   alerts: 'alerts',
