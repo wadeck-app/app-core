@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { writeRegistryEntry } from '@wadeck-app/app-core-server/registry';
 import { resolveModulesDir } from '@wadeck-app/app-core-server/configDir';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
-import { resolveDevDependencies } from '../devDependencies.js';
+import { resolveDevDependencies } from '#dev/devDependencies.js';
 import { OUTPUT_DIR } from '#common/outputDir.js';
 import { validateManifestFile } from '#common/validate.js';
 

@@ -1,4 +1,4 @@
-import { LINK_USAGE, locateProvider, type Links } from './providers/providers.js';
+import { LINK_USAGE, locateProvider, type Links } from '#providers/providers.js';
 
 export interface DevDependency {
   id: string;

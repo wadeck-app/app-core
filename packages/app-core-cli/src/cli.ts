@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import * as os from 'node:os';
 import { CLI_VERSION } from './cliVersion.js';
 import { validateManifestFile } from './common/validate.js';
-import { DEV_USAGE, parseDevArgs, runDev } from './dev.js';
+import { DEV_USAGE, parseDevArgs, runDev } from './dev/dev.js';
 import { runServe } from './serve/serve.js';
 import { parseStartupArgs, runStartup } from './install/startup.js';
 import { wantsBackgroundUpdate } from './update/backgroundUpdate.js';

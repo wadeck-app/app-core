@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import * as url from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { validateManifestFile } from './common/validate.js';
-import { parseDevArgs, runDev } from './dev.js';
+import { parseDevArgs, runDev } from './dev/dev.js';
 import { BASE_MANIFEST, makeModule, removeModule } from './test-helpers/makeModule.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));

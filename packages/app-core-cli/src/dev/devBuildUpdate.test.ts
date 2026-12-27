@@ -6,8 +6,8 @@ import * as url from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const cliEntry = path.join(__dirname, '../dist/cli.js');
-const updaterEntry = path.join(__dirname, '../dist/app-core-cli-updater.cjs');
+const cliEntry = path.join(__dirname, '../../dist/cli.js');
+const updaterEntry = path.join(__dirname, '../../dist/app-core-cli-updater.cjs');
 
 const scratchDirs: string[] = [];
 

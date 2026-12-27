@@ -54,3 +54,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | Restart of the running server on the new version | `src/update/restart/` |
 | `install-local`, `init`, `pin`, login startup | `src/install/` |
 | `serve`, standalone application (`--module`), shell version preflight | `src/serve/` |
+| `dev` (serve a module, rebuild on change), its required modules, source watcher | `src/dev/` |

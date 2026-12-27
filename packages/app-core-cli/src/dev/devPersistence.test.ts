@@ -3,16 +3,16 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
-import { checkModule } from './check.js';
-import { packageModule } from './package.js';
+import { checkModule } from '../check.js';
+import { packageModule } from '../package.js';
 import { DEV_VERSION, parseDevArgs, runDev, type DevHandle, type DevOptions } from './dev.js';
-import { BASE_MANIFEST, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 // Decision 98: `dev` keeps its config dir (<module-dir>/.app-core-dev) between runs, so ctx.dataDir and the
 // persisted previous version survive; --reset wipes it, --previous-version exercises migrate.
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const fixturesDir = path.resolve(__dirname, '../../test-app-modules');
+const fixturesDir = path.resolve(__dirname, '../../../test-app-modules');
 const PROVIDER_PACKAGE = '@wadeck-app/app-module-slot-provider';
 
 const handles: DevHandle[] = [];

@@ -4,10 +4,10 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
 import { runDev, type DevHandle, type DevOptions, type RebuildResult } from './dev.js';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const fixturesDir = path.resolve(__dirname, '../../test-app-modules');
+const fixturesDir = path.resolve(__dirname, '../../../test-app-modules');
 const PROVIDER_PACKAGE = '@wadeck-app/app-module-slot-provider';
 
 const handles: DevHandle[] = [];

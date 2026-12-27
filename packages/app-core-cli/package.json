@@ -8,6 +8,7 @@
   "imports": {
     "#common/*.js": { "source": "./src/common/*.ts", "default": "./dist/common/*.js" },
     "#providers/*.js": { "source": "./src/providers/*.ts", "default": "./dist/providers/*.js" },
+    "#dev/*.js": { "source": "./src/dev/*.ts", "default": "./dist/dev/*.js" },
     "#test-helpers/*.js": { "source": "./src/test-helpers/*.ts" }
   },
   "files": [

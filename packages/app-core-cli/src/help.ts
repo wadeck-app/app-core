@@ -1,5 +1,5 @@
 import { MAX_PIN_LENGTH, MIN_PIN_LENGTH } from '@wadeck-app/app-core-server/auth/pin';
-import { DEV_USAGE } from './dev.js';
+import { DEV_USAGE } from './dev/dev.js';
 import { INIT_USAGE } from './install/init.js';
 import { INSTALL_LOCAL_USAGE } from './install/installLocal.js';
 import { STANDALONE_HELP, STANDALONE_SUMMARY } from './helpStandalone.js';
