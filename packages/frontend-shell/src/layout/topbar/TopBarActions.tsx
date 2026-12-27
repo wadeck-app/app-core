@@ -1,14 +1,14 @@
 import React from 'react';
 import { Ellipsis } from 'lucide-react';
-import { ModuleWidget, widgetsFor } from '../modules/ModuleWidgets.js';
-import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
-import { VersionsMenu } from '../update/VersionsMenu.js';
-import { DateSettingsButton } from '../dates/DateSettingsDialog.js';
-import { LockControl } from '../auth/LockControl.js';
-import { UpdateControl } from '../update/UpdateControl.js';
-import { ScenarioControl } from '../scenarios/ScenarioControls.js';
-import { ThemeControls } from '../theme/ThemeControls.js';
-import { InstanceControl } from '../instance/InstanceControl.js';
+import { ModuleWidget, widgetsFor } from '#src/modules/ModuleWidgets.js';
+import type { FailedModuleSummary, LoadedModuleSummary } from '#src/modules/types.js';
+import { VersionsMenu } from '#src/update/VersionsMenu.js';
+import { DateSettingsButton } from '#src/dates/DateSettingsDialog.js';
+import { LockControl } from '#src/auth/LockControl.js';
+import { UpdateControl } from '#src/update/UpdateControl.js';
+import { ScenarioControl } from '#src/scenarios/ScenarioControls.js';
+import { ThemeControls } from '#src/theme/ThemeControls.js';
+import { InstanceControl } from '#src/instance/InstanceControl.js';
 import { TopBarPopover } from './TopBarPopover.js';
 import { useNarrowBar } from './useNarrowBar.js';
 

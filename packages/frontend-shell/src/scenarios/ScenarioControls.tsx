@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScenarioChoices } from './ScenarioChoices.js';
 import { ScenarioIcon } from './ScenarioIcon.js';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { useScenariosEnabled } from './ScenariosEnabled.js';
 import { useScenarioPanel, type ScenarioPanel } from './scenarioPanel.js';
 

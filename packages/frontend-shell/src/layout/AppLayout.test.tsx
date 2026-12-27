@@ -3,8 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AppLayout } from './AppLayout.js';
-import { moduleColor } from './Logo.js';
-import { navModulesFor } from './navModel.js';
+import { moduleColor } from './menu/Logo.js';
+import { navModulesFor } from './menu/navModel.js';
 import { FIXTURE_MODULES, FIXTURE_NAV } from './testFixtures.js';
 
 const billing = FIXTURE_NAV[0];

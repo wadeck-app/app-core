@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { DateSettingsProvider } from '../dates/DateFormatContext.js';
+import { DateSettingsProvider } from '#src/dates/DateFormatContext.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TopBarActions } from './TopBarActions.js';
 

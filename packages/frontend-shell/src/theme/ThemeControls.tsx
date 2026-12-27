@@ -1,7 +1,7 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { RadioGroup, Slider, useTheme } from '@wadeck-app/dsl-ui';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { PaletteList } from './PaletteList.js';
 import { DENSITY_LEVELS, useDensity, type Density } from './density.js';
 import { CONTRAST_SAFE_DEPTH, MAX_SURFACE_DEPTH, SURFACE_DEPTH_INCREMENT, useSurfaceDepth } from './surfaceDepth.js';

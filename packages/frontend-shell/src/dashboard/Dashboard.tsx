@@ -4,7 +4,7 @@ import { DashboardBar } from './DashboardBar.js';
 import { DragGuides } from './DragGuides.js';
 import { WidgetCell, type DashboardWidget } from './WidgetCell.js';
 import { readingOrder, resolveLayout, rowsUsed, snapToCell, type LayoutItem, type Pin } from './dashboardLayout.js';
-import { navModulesFor, titleFromId } from '../layout/navModel.js';
+import { navModulesFor, titleFromId } from '../layout/menu/navModel.js';
 import { useHiddenWidgets, useRefreshTick, useWidgetLayout, type RefreshInterval } from './useDashboardState.js';
 import { useGridColumns } from './useGridColumns.js';
 import { useWidgetDrag, type WidgetDrag } from './useWidgetDrag.js';

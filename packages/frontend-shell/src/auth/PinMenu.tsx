@@ -1,6 +1,6 @@
 import React from 'react';
 import { KeyRound } from 'lucide-react';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { PinMenuContent } from './PinMenuContent.js';
 
 // Top-bar entry for the PIN, reachable locked, unlocked, and while no PIN exists: choose the first PIN, or change it with the

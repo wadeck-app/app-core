@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { navModulesFor } from '../layout/navModel.js';
+import { navModulesFor } from '../layout/menu/navModel.js';
 import type { LoadedModuleSummary } from '../modules/types.js';
 
 // "/" of a standalone application: the first page the module adds to the menu. Said clearly when there is none.

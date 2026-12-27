@@ -2,10 +2,10 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DateSettingsProvider } from '../dates/DateFormatContext.js';
-import type { LoadedModuleSummary } from '../modules/types.js';
-import { AppLayout } from './AppLayout.js';
-import { navModulesFor } from './navModel.js';
+import { DateSettingsProvider } from '#src/dates/DateFormatContext.js';
+import type { LoadedModuleSummary } from '#src/modules/types.js';
+import { AppLayout } from '../AppLayout.js';
+import { navModulesFor } from '../menu/navModel.js';
 import { tertiaryFor, type TertiaryNav } from './tertiaryModel.js';
 import { TertiaryTabs } from './TertiaryTabs.js';
 

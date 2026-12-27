@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
 import type { LoadedModuleSummary } from '../modules/types.js';
 import { AppLayout } from './AppLayout.js';
-import { navModulesFor } from './navModel.js';
-import { SUBBAR_HEIGHT_VARIABLE } from './usePublishedHeight.js';
+import { navModulesFor } from './menu/navModel.js';
+import { SUBBAR_HEIGHT_VARIABLE } from './trail/usePublishedHeight.js';
 
 const page = (slot: string, label: string | undefined, path?: string) => ({ kind: 'page', slot, label, path, view: {}, rawYaml: '' });
 const modules: LoadedModuleSummary[] = [{ id: 'flow', version: '1.0.0', extensionPoints: [page('nav', 'Flow Logs', '/logs')] }];

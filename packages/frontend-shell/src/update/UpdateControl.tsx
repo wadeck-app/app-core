@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleArrowUp, Download, LoaderCircle, RefreshCwOff, TriangleAlert } from 'lucide-react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { readJson } from '../auth/readJson.js';
 import { getErrorMessage } from '../http/errors.js';
 import { fetcher } from '../http/fetcher.js';

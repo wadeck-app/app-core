@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { navModulesFor } from '../layout/navModel.js';
+import { navModulesFor } from '../layout/menu/navModel.js';
 import type { LoadedModuleSummary } from './types.js';
 
 // /modules/<id> alone (a typed or bookmarked address, a breadcrumb) opens the first page of the module instead of a dead end.

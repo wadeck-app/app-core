@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
-import type { NavModule } from './navModel.js';
+import type { NavModule } from './menu/navModel.js';
 
 export interface LayoutProps {
   // Full module list: the top bar still renders their navbar widgets and the versions menu.

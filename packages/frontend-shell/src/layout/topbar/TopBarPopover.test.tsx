@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DateSettingsProvider } from '../dates/DateFormatContext.js';
-import { settle } from '../testing/testSettle.js';
+import { DateSettingsProvider } from '#src/dates/DateFormatContext.js';
+import { settle } from '#src/testing/testSettle.js';
 import { TopBarActions } from './TopBarActions.js';
 
 const json = (body: unknown): Response => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });

@@ -1,8 +1,8 @@
 import { generatePath, matchPath, useLocation } from 'react-router-dom';
-import { modulePagePath } from '../modules/modulePaths.js';
-import type { LoadedModuleSummary, ResolvedExtensionPoint } from '../modules/types.js';
-import type { Indicator } from './indicator.js';
-import { indicatorRequest, type IndicatorRequest } from './useIndicators.js';
+import { modulePagePath } from '#src/modules/modulePaths.js';
+import type { LoadedModuleSummary, ResolvedExtensionPoint } from '#src/modules/types.js';
+import type { Indicator } from '../indicators/indicator.js';
+import { indicatorRequest, type IndicatorRequest } from '../indicators/useIndicators.js';
 
 export interface TertiaryItem {
   id: string;

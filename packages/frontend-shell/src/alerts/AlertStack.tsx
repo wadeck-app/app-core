@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { usePublishedHeight } from '../layout/usePublishedHeight.js';
+import { usePublishedHeight } from '../layout/trail/usePublishedHeight.js';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { AlertNotice } from './AlertNotice.js';
 import { closeAlert, useAlerts } from './alertBus.js';

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
 import type { LoadedModuleSummary } from '../modules/types.js';
 import { AppLayout } from './AppLayout.js';
-import { navModulesFor } from './navModel.js';
+import { navModulesFor } from './menu/navModel.js';
 
 const page = (label: string, path: string) => ({ kind: 'page', slot: 'nav', label, path, view: {}, rawYaml: '' });
 const modules: LoadedModuleSummary[] = [{ id: 'agents', version: '1.0.0', extensionPoints: [page('Agents Sessions', '/sessions'), page('Agents Home', '/')] }];

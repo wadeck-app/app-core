@@ -1,7 +1,7 @@
 import React from 'react';
 import { CalendarClock, Undo2 } from 'lucide-react';
 import { ButtonAction, AUTO_LOCALE, DEFAULT_DATE_SETTINGS, LOCAL_TIME_ZONE } from '@wadeck-app/dsl-ui';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { Choice } from './DateChoice.js';
 import { useDateSettingsControl } from './DateFormatContext.js';
 import { Preview } from './DatePreview.js';

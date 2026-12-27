@@ -1,5 +1,5 @@
-import { modulePagePath } from '../modules/modulePaths.js';
-import type { CountSource, LoadedModuleSummary } from '../modules/types.js';
+import { modulePagePath } from '#src/modules/modulePaths.js';
+import type { CountSource, LoadedModuleSummary } from '#src/modules/types.js';
 
 export interface NavPage {
   moduleId: string;

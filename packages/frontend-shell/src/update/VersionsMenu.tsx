@@ -2,11 +2,11 @@ import React from 'react';
 import { Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAbExperiments } from '@wadeck-app/dsl-ui';
-import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
 import { AbTestsSection } from '../abtests/AbTestsSection.js';
 import { AppCoreVersionRow } from './AppCoreVersionRow.js';
 import { VersionRow } from './VersionRow.js';
-import { MODULES_PATH } from '../layout/navModel.js';
+import { MODULES_PATH } from '../layout/menu/navModel.js';
 import { useBuildInfo } from './useBuildInfo.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
 

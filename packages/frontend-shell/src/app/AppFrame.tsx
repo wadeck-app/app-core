@@ -1,7 +1,7 @@
 import React from 'react';
 import { OverlayWidgets } from '../dashboard/OverlayWidgets.js';
 import { AppLayout } from '../layout/AppLayout.js';
-import { navModulesFor } from '../layout/navModel.js';
+import { navModulesFor } from '../layout/menu/navModel.js';
 import type { ShellSettings } from './useShellSettings.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
 

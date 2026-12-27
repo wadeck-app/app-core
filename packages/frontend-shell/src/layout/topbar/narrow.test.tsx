@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { DateSettingsProvider } from '../dates/DateFormatContext.js';
+import { DateSettingsProvider } from '#src/dates/DateFormatContext.js';
 import { TopBarActions } from './TopBarActions.js';
 
 const realMatchMedia = window.matchMedia;

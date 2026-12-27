@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { LoadedModuleSummary } from '../modules/types.js';
+import type { LoadedModuleSummary } from '#src/modules/types.js';
 import { breadcrumbFor, trimModulePrefix } from './navHelpers.js';
-import { navModulesFor } from './navModel.js';
+import { navModulesFor } from '../menu/navModel.js';
 
 const page = (slot: string, label: string | undefined, path?: string) => ({ kind: 'page', slot, label, path, view: {}, rawYaml: '' });
 

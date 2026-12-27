@@ -1,7 +1,7 @@
 import { matchPath } from 'react-router-dom';
-import { modulePagePath } from '../modules/modulePaths.js';
-import type { LoadedModuleSummary } from '../modules/types.js';
-import { activeNavModule, activeNavPage, type NavModule } from './navModel.js';
+import { modulePagePath } from '#src/modules/modulePaths.js';
+import type { LoadedModuleSummary } from '#src/modules/types.js';
+import { activeNavModule, activeNavPage, type NavModule } from '../menu/navModel.js';
 
 // "Flow Executions" under the Flow tab says "Flow" twice: the label without the module name in front ("Executions").
 // A label that is only the module name, or that does not start with it, is left alone.

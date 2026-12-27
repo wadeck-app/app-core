@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getErrorMessage } from '../http/errors.js';
-import type { CountSource } from '../modules/types.js';
+import { getErrorMessage } from '#src/http/errors.js';
+import type { CountSource } from '#src/modules/types.js';
 import { readIndicator, type Indicator } from './indicator.js';
 
 // An indicator to read: GET `url` (a route of the module that declared it), JSON, `field` where the number or the object is in the

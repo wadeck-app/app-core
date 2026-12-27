@@ -11,7 +11,7 @@ describe('indicator: the words of the shell are the words of the server', () => 
   const serverSource = fs.readFileSync(path.join(process.cwd(), '..', 'server', 'src', 'manifest', 'indicator.ts'), 'utf8');
   const listIn = (source: string, name: string): string[] => [...(new RegExp(`${name} = \\[([^\\]]*)\\]`).exec(source)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1] ?? '');
   const constIn = (source: string, name: string): string | undefined => new RegExp(`${name} = '([^']+)'`).exec(source)?.[1];
-  const shellSource = fs.readFileSync(path.join(process.cwd(), 'src', 'layout', 'indicator.ts'), 'utf8');
+  const shellSource = fs.readFileSync(path.join(process.cwd(), 'src', 'layout', 'indicators', 'indicator.ts'), 'utf8');
 
   it('has the same tones, icons, event and store', () => {
     expect(listIn(shellSource, 'INDICATOR_TONES')).toEqual(listIn(serverSource, 'INDICATOR_TONES'));
