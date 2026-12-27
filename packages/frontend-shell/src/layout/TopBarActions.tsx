@@ -2,7 +2,7 @@ import React from 'react';
 import { Ellipsis } from 'lucide-react';
 import { ModuleWidget, widgetsFor } from '../ModuleWidgets.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from '../types.js';
-import { VersionsMenu } from '../VersionsMenu.js';
+import { VersionsMenu } from '../update/VersionsMenu.js';
 import { DateSettingsButton } from '../dates/DateSettingsDialog.js';
 import { LockControl } from '../auth/LockControl.js';
 import { UpdateControl } from '../update/UpdateControl.js';

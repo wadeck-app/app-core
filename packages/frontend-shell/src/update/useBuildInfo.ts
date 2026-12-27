@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getErrorMessage } from './http/errors.js';
+import { getErrorMessage } from '../http/errors.js';
 
 // Mirrors scripts/build-info.mjs: what the served frontend was built with.
 export interface BuildInfo {

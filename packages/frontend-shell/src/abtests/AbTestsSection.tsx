@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { VersionRow } from '../VersionRow.js';
+import { VersionRow } from '../update/VersionRow.js';
 import { AB_TESTS_PATH } from '../layout/navModel.js';
 import { useAbTestInventory } from './useAbTestInventory.js';
 
