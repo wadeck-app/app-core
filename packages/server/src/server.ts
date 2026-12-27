@@ -22,7 +22,7 @@ import { registerCsp, resolveCspMode, type CspMode } from './http/csp.js';
 import { inventoryAbTests } from './abTestScan.js';
 import { authRoutes } from './auth/routes.js';
 import { refuseUnlessElevated } from './auth/guard.js';
-import { appUpdateRoutes, resolveUpdateOptions, type AppUpdateOptions } from './appUpdate.js';
+import { appUpdateRoutes, resolveUpdateOptions, type AppUpdateOptions } from './update/appUpdate.js';
 import { clientLogRoutes } from './http/clientLog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

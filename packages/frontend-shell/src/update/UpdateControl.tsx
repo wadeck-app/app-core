@@ -11,7 +11,7 @@ export const UPDATE_POLL_MS = 5 * 60 * 1000;
 // How long "Restart now" waits for the server to answer with the new version before saying it did not come back.
 const RESTART_WAIT_MS = 90_000;
 
-// The answer of GET /api/app-update (server/src/appUpdate.ts).
+// The answer of GET /api/app-update (server/src/update/appUpdate.ts).
 interface AppUpdate {
   // 'untracked': a run from sources with no installed app-core-cli to look at. Like 'up-to-date', nothing is shown.
   state: 'up-to-date' | 'restart-needed' | 'update-failed' | 'update-available' | 'applying' | 'unknown' | 'untracked';

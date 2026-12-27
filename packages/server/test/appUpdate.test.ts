@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { buildServer, type AppCoreServer, type BuildServerOptions } from '../src/server.js';
 import { setPin } from '../src/auth/pin.js';
 import { signAccessToken } from '../src/auth/tokens.js';
-import { resolveUpdateOptions } from '../src/appUpdate.js';
+import { resolveUpdateOptions } from '../src/update/appUpdate.js';
 import { resolveUpdaterDir } from '../src/config/configDir.js';
 
 const RUNNING = '2026.11.14-193-c7bfd3f7';
