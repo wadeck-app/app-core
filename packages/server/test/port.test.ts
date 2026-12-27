@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_PORT, parsePortEnv, resolvePort } from '../src/port.js';
+import { DEFAULT_PORT, parsePortEnv, resolvePort } from '../src/config/port.js';
 
 describe('APP_CORE_PORT', () => {
   it('defaults to the port of the dev profile (4860) when nothing is set; 4850 is the prod profile', () => {

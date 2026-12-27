@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Instance } from './useInstance.js';
 
 // What the user chose in this browser (localStorage), over the defaults of <configDir>/instance.json. Dev (5173) and prod (4850) are
-// different origins, so their choices are separate. Limits are the server's (server/src/instance.ts).
+// different origins, so their choices are separate. Limits are the server's (server/src/config/instance.ts).
 export const SETTINGS_KEY = 'app-core.instance';
 export const LIMITS = { label: 24, titlePrefix: 16 } as const;
 

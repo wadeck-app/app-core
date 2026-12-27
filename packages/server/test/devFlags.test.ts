@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { devFlagsFromEnv } from '../src/devFlags.js';
+import { devFlagsFromEnv } from '../src/config/devFlags.js';
 
 describe('devFlagsFromEnv', () => {
   it('is off without the variables', () => {

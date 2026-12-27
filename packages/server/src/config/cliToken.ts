@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { writeFileAtomic } from './auth/atomicWrite.js';
-import { getErrorMessage } from './util/errors.js';
+import { writeFileAtomic } from '../auth/atomicWrite.js';
+import { getErrorMessage } from '../util/errors.js';
 
 // The machine token: a secret file next to the registry that the server creates and that the SDK's registerModule and the CLI read
 // to prove "I run on this machine as this user" to POST /api/modules/register|update|unregister (see auth/registerGuard.ts).

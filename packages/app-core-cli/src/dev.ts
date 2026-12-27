@@ -352,7 +352,7 @@ export async function runDev(appModuleDir: string, opts: DevOptions = {}): Promi
 
   try {
     // Port is hardcoded but overridable via env, same as the main server
-    // (packages/server/src/port.ts), so `dev` doesn't collide with an
+    // (packages/server/src/config/port.ts), so `dev` doesn't collide with an
     // already-running instance.
     const requestedPort = opts.port ?? devDefaultPort(process.env);
     await server.listen({ port: requestedPort, host: '127.0.0.1' });

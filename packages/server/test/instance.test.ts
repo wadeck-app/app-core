@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer, type AppCoreServer } from '../src/server.js';
-import { readInstance } from '../src/instance.js';
+import { readInstance } from '../src/config/instance.js';
 
 let root: string | undefined;
 let app: AppCoreServer | undefined;

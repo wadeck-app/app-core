@@ -1,7 +1,7 @@
 import { buildServer, type BuildServerOptions } from './server.js';
 import { MIN_CHECKER_CLI } from './checkerGate.js';
-import { resolvePort } from './port.js';
-import { removePortFile, writePortFile } from './portFile.js';
+import { resolvePort } from './config/port.js';
+import { removePortFile, writePortFile } from './config/portFile.js';
 
 export interface RunningServer {
   port: number;

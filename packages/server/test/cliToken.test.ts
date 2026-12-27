@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer, type AppCoreServer } from '../src/server.js';
-import { cliTokenPath, readCliToken } from '../src/cliToken.js';
+import { cliTokenPath, readCliToken } from '../src/config/cliToken.js';
 import { fixtureManifest } from './fixtureManifests.js';
 
 const PIN = '246810';

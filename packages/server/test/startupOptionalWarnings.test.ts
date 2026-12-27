@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { resolveModulesDir } from '../src/configDir.js';
+import { resolveModulesDir } from '../src/config/configDir.js';
 import { writeRegistryEntry } from '../src/registry.js';
 import { buildServer } from '../src/server.js';
 

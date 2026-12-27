@@ -6,7 +6,7 @@ import { buildServer, type AppCoreServer, type BuildServerOptions } from '../src
 import { setPin } from '../src/auth/pin.js';
 import { signAccessToken } from '../src/auth/tokens.js';
 import { resolveUpdateOptions } from '../src/appUpdate.js';
-import { resolveUpdaterDir } from '../src/configDir.js';
+import { resolveUpdaterDir } from '../src/config/configDir.js';
 
 const RUNNING = '2026.11.14-193-c7bfd3f7';
 const NEWER = '2026.11.20-209-2f19765e';

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { resolveProfile, PROFILE_DEFAULTS } from '../src/profile.js';
-import { resolveConfigDir } from '../src/configDir.js';
-import { resolvePort, DEFAULT_PORT } from '../src/port.js';
+import { resolveProfile, PROFILE_DEFAULTS } from '../src/config/profile.js';
+import { resolveConfigDir } from '../src/config/configDir.js';
+import { resolvePort, DEFAULT_PORT } from '../src/config/port.js';
 
 describe('profile (prod | dev: two app-cores that share nothing)', () => {
   it('is dev unless APP_CORE_PROFILE says prod (the user runs only dev on this desktop)', () => {

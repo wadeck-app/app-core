@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { getErrorMessage } from './util/errors.js';
-import { isRecord } from './util/isRecord.js';
+import { getErrorMessage } from '../util/errors.js';
+import { isRecord } from '../util/isRecord.js';
 
 // What tells this app-core from another one (dev from prod): `<configDir>/instance.json`, read on every request.
 export interface Instance {

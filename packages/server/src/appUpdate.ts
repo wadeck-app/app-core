@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import type { FastifyPluginAsync } from 'fastify';
 import { getErrorMessage } from './util/errors.js';
 import { refuseUnlessElevated } from './auth/guard.js';
-import { resolveUpdaterDir } from './configDir.js';
+import { resolveUpdaterDir } from './config/configDir.js';
 
 // What the server knows about itself as an installed program; given by `app-core-cli serve`, absent from a run from sources (dev:all).
 export interface AppUpdateOptions {

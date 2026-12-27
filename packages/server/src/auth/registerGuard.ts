@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { cliTokenPath, CLI_TOKEN_HEADER } from '../cliToken.js';
+import { cliTokenPath, CLI_TOKEN_HEADER } from '../config/cliToken.js';
 import { refuseUnlessElevated } from './guard.js';
 
 // 'warn': a request without credentials is accepted and logged once per module id; 'enforce': it is refused.

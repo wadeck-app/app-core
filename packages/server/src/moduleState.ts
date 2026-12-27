@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { getErrorMessage } from './util/errors.js';
 import { MODULE_ID_PATTERN, MODULE_ID_RULE } from './moduleId.js';
-import { PROFILE_DEFAULTS } from './profile.js';
+import { PROFILE_DEFAULTS } from './config/profile.js';
 
 // Per-module state under the config dir. The module id is validated (MODULE_ID_PATTERN) before it gets
 // here, so it never contains a path separator. The folder of the instance itself, links ignored.
