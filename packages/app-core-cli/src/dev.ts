@@ -8,6 +8,7 @@ import { resolvePort } from '@wadeck-app/app-core-server/port';
 import { CLI_TOKEN_HEADER, readCliToken } from '@wadeck-app/app-core-server/cliToken';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { writeLoadedVersion } from '@wadeck-app/app-core-server/moduleState';
+import { bundledPublicDir } from './bundledPublic.js';
 import { OUTPUT_DIR } from './outputDir.js';
 import { packageModule } from './package.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
@@ -325,7 +326,7 @@ export async function runDev(appModuleDir: string, opts: DevOptions = {}): Promi
   // copied here by scripts/bundle.mjs at build time) -- the server's own default
   // publicDir resolution assumes app-core's monorepo layout, which does not exist
   // once this package is installed standalone. See server.ts's `publicDir` option.
-  const publicDir = path.join(__dirname, 'public');
+  const publicDir = bundledPublicDir(__dirname);
   let watcher: SourceWatcher | undefined;
   let closing: Promise<void> | undefined;
   let rebuilding: Promise<void> = Promise.resolve();

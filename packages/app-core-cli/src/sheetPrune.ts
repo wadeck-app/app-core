@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss, { type AtRule, type ChildNode, type Container, type Rule } from 'postcss';
+import { findInPublic } from './bundledPublic.js';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 
 export interface PruneResult {
@@ -94,8 +95,7 @@ export function pruneModuleSheet(moduleCss: string, shellCss: string, options: {
 // The sheet of the bundled shell, next to the bundle (`dist/public/assets/index.css`) or, when this runs from the sources (tests), in the `dist/public` of the
 // package. Not found is an error that says what to build: shipping the sheet unpruned would be the silent fallback.
 export function loadShellSheet(from: string = path.dirname(fileURLToPath(import.meta.url))): string {
-  const candidates = [path.join(from, 'public', 'assets', 'index.css'), path.join(from, '..', 'dist', 'public', 'assets', 'index.css')];
-  const file = candidates.find((candidate) => fs.existsSync(candidate));
+  const { file, candidates } = findInPublic(from, path.join('assets', 'index.css'));
   if (file === undefined) {
     throw new Error(`The stylesheet of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the stylesheet of the module cannot be reduced to what the shell lacks. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }

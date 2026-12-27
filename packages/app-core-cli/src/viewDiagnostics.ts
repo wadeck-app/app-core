@@ -5,6 +5,7 @@ import { findUnknownKeys, type DslKeysManifest } from '@wadeck-app/dsl-renderer/
 import { findUnknownIcons } from '@wadeck-app/dsl-renderer/build/unknownIcons';
 import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' };
 import type { IconCheck } from './iconNames.js';
+import { findInPublic } from './bundledPublic.js';
 import { OUTPUT_DIR } from './outputDir.js';
 import { typesByModule, type DependencyKeys } from './providerKeys.js';
 // The same descriptors the shell runs (one source: the SDK's host-types subpath).
@@ -41,8 +42,7 @@ const BLOCKING_WARNINGS: ReadonlySet<string> = new Set(['missing-host-context', 
 // Where the build-info.json of the bundled shell is: next to the bundle (`dist/public`), or, when this runs from the sources (tests), in the
 // `dist/public` of the package. Neither found is an error that says what to build, never a silent "nothing provided" or "everything provided".
 export function loadViewCheckContext(from: string = path.dirname(fileURLToPath(import.meta.url))): ViewCheckContext {
-  const candidates = [path.join(from, 'public', 'build-info.json'), path.join(from, '..', 'dist', 'public', 'build-info.json')];
-  const file = candidates.find((candidate) => fs.existsSync(candidate));
+  const { file, candidates } = findInPublic(from, 'build-info.json');
   if (file === undefined) {
     throw new Error(`The build-info.json of the bundled shell was not found (looked in ${candidates.join(' and ')}), so the views cannot be checked against the host contexts it provides. Build the CLI ("npm run build:full" in app-core) or reinstall it.`);
   }

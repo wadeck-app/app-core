@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer, type RunningServer } from '@wadeck-app/app-core-server/start';
 import type { AppUpdateOptions } from '@wadeck-app/app-core-server/appUpdate';
+import { bundledPublicDir } from './bundledPublic.js';
 import { prepareStandalone, writeStandaloneRegistry } from './standalone.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,7 @@ export interface ServedApp extends RunningServer {
 // (dist/public, copied by scripts/bundle.mjs). Port, config dir and the server.port.json file
 // follow the server's own rules (APP_CORE_PORT, APP_CORE_CONFIG_DIR).
 export async function runServe(opts: ServeOptions = {}): Promise<ServedApp> {
-  const publicDir = opts.publicDir ?? path.join(__dirname, 'public');
+  const publicDir = opts.publicDir ?? bundledPublicDir(__dirname);
   if (!fs.existsSync(path.join(publicDir, 'index.html'))) {
     throw new Error(
       `Bundled frontend not found at ${publicDir} (no index.html). ` +
