@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { buildPageTypesFile } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
-import { shellComponentTypes } from './componentTypes.js';
+import { shellComponentTypes } from './check/views/componentTypes.js';
 
 // Until this day the findings of the typed binding check are warnings; from it they fail `check` (decision D-binding-check).
 export const BINDING_CHECK_ERRORS_FROM = '2027-01-19';

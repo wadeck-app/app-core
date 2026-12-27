@@ -5,9 +5,9 @@ import { findUnknownKeys, type DslKeysManifest } from '@wadeck-app/dsl-renderer/
 import { findUnknownIcons } from '@wadeck-app/dsl-renderer/build/unknownIcons';
 import knownKeys from '@wadeck-app/dsl-ui/known-keys.json' with { type: 'json' };
 import type { IconCheck } from './iconNames.js';
-import { findInPublic } from './common/bundledPublic.js';
-import { OUTPUT_DIR } from './common/outputDir.js';
-import { typesByModule, type DependencyKeys } from './providers/providerKeys.js';
+import { findInPublic } from '#common/bundledPublic.js';
+import { OUTPUT_DIR } from '#common/outputDir.js';
+import { typesByModule, type DependencyKeys } from '#providers/providerKeys.js';
 // The same descriptors the shell runs (one source: the SDK's host-types subpath).
 import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, httpSourceTypeOf, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
 

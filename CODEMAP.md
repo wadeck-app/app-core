@@ -56,3 +56,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `serve`, standalone application (`--module`), shell version preflight | `src/serve/` |
 | `dev` (serve a module, rebuild on change), its required modules, source watcher | `src/dev/` |
 | `package` (`dist-module/`), shared-package plugin, stylesheet pruning | `src/package/` |
+| `check`: what is said about the views (known components and keys, icons, props types, unused stylesheet) | `src/check/views/` |

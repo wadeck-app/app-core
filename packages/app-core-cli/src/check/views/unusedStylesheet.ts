@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { findComponentLibRoots } from './libKnownKeys.js';
+import { findComponentLibRoots } from '../../libKnownKeys.js';
 
 const SHEET = path.join('src', 'dsl-components', 'style.css');
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/;

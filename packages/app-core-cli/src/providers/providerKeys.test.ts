@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkModule } from '../check.js';
 import { loadProviderKeys, typesByModule } from './providerKeys.js';
-import { loadViewCheckContext, viewProblems } from '../viewDiagnostics.js';
+import { loadViewCheckContext, viewProblems } from '#check/views/viewDiagnostics.js';
 import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const SHELL = ['AbExperimentsContext', 'HeaderActionsContext', 'RouterContext', 'ToastContext', 'UrlParamContext'];

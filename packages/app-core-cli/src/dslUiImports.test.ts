@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkModule } from './check.js';
 import { checkDslUiImports } from './dslUiImports.js';
-import { loadViewCheckContext } from './viewDiagnostics.js';
+import { loadViewCheckContext } from './check/views/viewDiagnostics.js';
 
 const example = path.resolve(import.meta.dirname, '../../test-app-modules/app-module-example');
 
