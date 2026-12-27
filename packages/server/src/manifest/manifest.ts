@@ -233,7 +233,7 @@ const RequiresSchema = z
   .superRefine(checkedKeys((id) => (MODULE_ID_PATTERN.test(id) ? undefined : `module id must ${MODULE_ID_RULE}`)));
 
 // What a module offers to others (decision 82). `types` is a path to its types-only file (a source path in
-// the source manifest, `./types/index.d.ts` in the packaged one); each slot lists the `$type`s it accepts.
+// the source manifest, `../types/index.ts` in the packaged one); each slot lists the `$type`s it accepts.
 const ExposeSchema = z
   .object({
     types: z.string().min(1).optional(),
@@ -254,7 +254,7 @@ const ExposeSchema = z
   .strict();
 
 // Optional hooks, each a path to a file whose default export is the function: a source path
-// under src/backend in the source manifest, `./api-backend/<hook>.cjs` in the packaged one (decision 84).
+// under src/backend in the source manifest, `../api-backend/<hook>.cjs` in the packaged one (decision 84).
 const LifecycleSchema = z
   .object({
     teardown: z.string().min(1).optional(),
@@ -280,7 +280,7 @@ const DslLibFileSchema = z
   .string()
   .min(1)
   .refine((p) => !p.includes('\\') && !p.split('/').includes('..') && new RegExp(`^(?:\\./)?${DSL_LIB_DIR}/.+`).test(p), {
-    message: `must be a path inside ${DSL_LIB_DIR}/ (e.g. "./${DSL_LIB_DIR}/entries.mjs")`,
+    message: `must be a path inside ${DSL_LIB_DIR}/ (e.g. "../${DSL_LIB_DIR}/entries.mjs")`,
   });
 
 // The mock backends of the module's pages (src/dsl-scenarios, built by `package`): a browser file the shell loads only in development or with

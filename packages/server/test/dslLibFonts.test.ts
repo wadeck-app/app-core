@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { resolveFonts } from '../src/dslLib.js';
-import { parseManifest } from '../src/manifest.js';
+import { parseManifest } from '../src/manifest/manifest.js';
 
 const widget = { kind: 'widget', slot: 'dashboard', view: { type: 'inline', value: { $type: 'Badge', label: 'x' } } };
 const manifestWith = (file: string) =>

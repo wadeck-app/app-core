@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { ZodError } from 'zod';
 import { buildServer } from '../src/server.js';
-import { parseManifest, parseSourceManifest } from '../src/manifest.js';
+import { parseManifest, parseSourceManifest } from '../src/manifest/manifest.js';
 
 type Built = Awaited<ReturnType<typeof buildServer>>;
 

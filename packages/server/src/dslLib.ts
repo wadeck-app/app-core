@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import semver from 'semver';
-import { DSL_LIB_DIR, type Manifest } from './manifest.js';
+import { DSL_LIB_DIR, type Manifest } from './manifest/manifest.js';
 
 export interface DslLibUrls {
   entryUrl: string;

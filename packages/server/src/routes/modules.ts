@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { checkerProblem } from '../checkerGate.js';
 import { getErrorMessage } from '../util/errors.js';
 import { SharedVersionError } from '../dslLib.js';
-import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest.js';
+import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest/manifest.js';
 import { hasRegistryEntry, removeRegistryEntry, writeRegistryEntry, type RegistryEntry } from '../registry.js';
 import { ManifestFileError, ModuleRequirementError, newChangeReport, type ChangeReport, type ModuleManager } from '../loader.js';
 import { ZodError } from 'zod';

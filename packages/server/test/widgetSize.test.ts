@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { ZodError } from 'zod';
 import { buildServer } from '../src/server.js';
 import { writeRegistryEntry } from '../src/registry.js';
-import { parseManifest, parseSourceManifest } from '../src/manifest.js';
+import { parseManifest, parseSourceManifest } from '../src/manifest/manifest.js';
 import { fixtureManifest } from './fixtureManifests.js';
 
 const widget = (extra: Record<string, unknown> = {}) => ({

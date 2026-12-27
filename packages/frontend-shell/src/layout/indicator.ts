@@ -1,5 +1,5 @@
 // What sits next to a menu entry or a tab: a number, an icon in place of it, a tone (color) for either. The lists and the checks are the
-// ones of packages/server/src/indicator.ts (the manifest schema and the SDK use that file); a test keeps the two in step.
+// ones of packages/server/src/manifest/indicator.ts (the manifest schema and the SDK use that file); a test keeps the two in step.
 
 export const INDICATOR_TONES = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
 export const INDICATOR_ICONS = ['info', 'success', 'warning', 'error'] as const;

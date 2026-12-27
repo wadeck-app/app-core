@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseIndicator } from '../src/indicator.js';
+import { parseIndicator } from '../src/manifest/indicator.js';
 
 describe('parseIndicator', () => {
   it('accepts a number with a tone, an icon with a label, and both', () => {

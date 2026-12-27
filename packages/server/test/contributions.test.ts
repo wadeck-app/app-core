@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { ZodError } from 'zod';
-import { rootTypeOf, validateContributions, type ProviderLookup } from '../src/contributions.js';
-import { orderByRequires } from '../src/loadOrder.js';
-import { menuSlotProvider, slotIdProblem, splitCustomSlot } from '../src/slotIds.js';
-import { parseManifest, parseSourceManifest } from '../src/manifest.js';
+import { rootTypeOf, validateContributions, type ProviderLookup } from '../src/manifest/contributions.js';
+import { orderByRequires } from '../src/manifest/loadOrder.js';
+import { menuSlotProvider, slotIdProblem, splitCustomSlot } from '../src/manifest/slotIds.js';
+import { parseManifest, parseSourceManifest } from '../src/manifest/manifest.js';
 
 const widget = (slot: string) => ({ kind: 'widget', slot, view: { type: 'inline', value: { $type: 'Badge', label: 'x' } } });
 

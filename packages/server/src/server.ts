@@ -16,7 +16,7 @@ import { resolveConfigDir, resolveModulesDir } from './config/configDir.js';
 import { readInstance } from './config/instance.js';
 import { readRegistryEntries } from './registry.js';
 import { getErrorMessage } from './util/errors.js';
-import { orderByRequires, readRequiredIds } from './loadOrder.js';
+import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
 import { etagHook } from './conditionalGet.js';
 import { registerCsp, resolveCspMode, type CspMode } from './csp.js';
 import { inventoryAbTests } from './abTestScan.js';

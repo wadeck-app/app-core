@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseManifest, parseSourceManifest } from '../src/manifest.js';
+import { parseManifest, parseSourceManifest } from '../src/manifest/manifest.js';
 import { libContentType } from '../src/dslLib.js';
 
 const widget = { kind: 'widget', slot: 'dashboard', view: { type: 'inline', value: { $type: 'Badge', label: 'x' } } };

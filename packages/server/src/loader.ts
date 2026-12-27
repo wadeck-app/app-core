@@ -15,13 +15,13 @@ import {
 } from './moduleContext.js';
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
 import { resolveHookTimeoutMs, runWithTimeout } from './util/hookTimeout.js';
-import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest.js';
+import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest/manifest.js';
 import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from './dslLib.js';
 import { resolveView, resolveRawYaml } from './viewResolver.js';
 import type { RegistryEntry } from './registry.js';
 import { ModuleRouteRegistry } from './moduleRoutes.js';
-import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, validateContributions, type ContributionProblem, type OptionalOutcome, type ProviderLookup } from './contributions.js';
-import { orderByRequires, readRequiredIds } from './loadOrder.js';
+import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, validateContributions, type ContributionProblem, type OptionalOutcome, type ProviderLookup } from './manifest/contributions.js';
+import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
 import { isUnloadable, loadCommonJs } from './commonJsBackend.js';
 import { fileVersion } from './conditionalGet.js';
 import { cachedManifestPath, removeModuleCopy, storeModuleCopy } from './moduleCache.js';

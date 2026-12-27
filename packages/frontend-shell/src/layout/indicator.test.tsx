@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as shell from './indicator.js';
 import { useHiddenEntries, usePushedIndicators } from './indicatorBus.js';
 
-// The shell keeps its own copy of the words of packages/server/src/indicator.ts (the manifest schema and the SDK use that one): the
+// The shell keeps its own copy of the words of packages/server/src/manifest/indicator.ts (the manifest schema and the SDK use that one): the
 // lists and the names must stay equal, and each side tests the same cases with explicit expectations.
 describe('indicator: the words of the shell are the words of the server', () => {
-  const serverSource = fs.readFileSync(path.join(process.cwd(), '..', 'server', 'src', 'indicator.ts'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(process.cwd(), '..', 'server', 'src', 'manifest', 'indicator.ts'), 'utf8');
   const listIn = (source: string, name: string): string[] => [...(new RegExp(`${name} = \\[([^\\]]*)\\]`).exec(source)?.[1] ?? '').matchAll(/'([a-z]+)'/g)].map((m) => m[1] ?? '');
   const constIn = (source: string, name: string): string | undefined => new RegExp(`${name} = '([^']+)'`).exec(source)?.[1];
   const shellSource = fs.readFileSync(path.join(process.cwd(), 'src', 'layout', 'indicator.ts'), 'utf8');

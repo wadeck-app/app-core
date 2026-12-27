@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ZodError } from 'zod';
-import { parseManifest, parseRegistrationPayload, UnsupportedSourceTypeError, unknownKeyWarnings } from '../src/manifest.js';
+import { parseManifest, parseRegistrationPayload, UnsupportedSourceTypeError, unknownKeyWarnings } from '../src/manifest/manifest.js';
 
 describe('parseManifest', () => {
   it('accepts a well-formed manifest with one extension point', () => {
