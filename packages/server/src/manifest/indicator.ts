@@ -1,3 +1,4 @@
+// violations-suppress: shared/no-duplicate-code intentional copy kept in step with frontend-shell layout/indicator.ts by a test: the manifest schema and the shell share no app-core code
 // What sits next to a menu entry or a tab: a number, an icon in place of it, a tone (color) for either. Pure: the manifest schema, the
 // SDK (a page component that sets an indicator) and the shell (which reads and draws it, with its own copy of these lists, kept in
 // step by a test) share the words.

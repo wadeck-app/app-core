@@ -1,3 +1,4 @@
+// violations-suppress: shared/no-duplicate-code intentional copy of app-core-sdk alerts/alertSpec.ts: a module bundle and the shell share no app-core code; a test keeps the two equal
 // The words of the shell's floating alerts. Pure: the SDK (a module pushing an alert) uses this file, the shell keeps its own copy
 // (frontend-shell/src/alerts/alert.ts, kept in step by a test) because a module's bundle and the shell share no app-core code, only the window.
 
