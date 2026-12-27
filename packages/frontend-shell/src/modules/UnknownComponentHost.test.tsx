@@ -1,7 +1,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ModuleLibsProvider, type ModuleLibStatuses } from './host/useModuleLibs.js';
+import { ModuleLibsProvider, type ModuleLibStatuses } from '../host/useModuleLibs.js';
 import { describeMissingComponent, MissingModuleComponent } from './MissingModuleComponent.js';
 
 const show = (statuses: ModuleLibStatuses, listed: string[], type: string): void => {

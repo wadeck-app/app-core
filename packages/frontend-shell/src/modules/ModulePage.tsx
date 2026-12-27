@@ -2,11 +2,11 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { PageContent } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
-import { NotFound } from './NotFound.js';
-import { PageErrorBoundary } from './PageErrorBoundary.js';
-import { ModuleLibGate, modulesUsedBy } from './host/useModuleLibs.js';
-import { ScenarioHost } from './scenarios/ScenarioHost.js';
-import { useScenariosEnabled } from './scenarios/ScenariosEnabled.js';
+import { NotFound } from '../NotFound.js';
+import { PageErrorBoundary } from '../PageErrorBoundary.js';
+import { ModuleLibGate, modulesUsedBy } from '../host/useModuleLibs.js';
+import { ScenarioHost } from '../scenarios/ScenarioHost.js';
+import { useScenariosEnabled } from '../scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
 export interface PageTarget {

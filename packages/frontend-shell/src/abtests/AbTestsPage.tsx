@@ -4,7 +4,7 @@ import { ShellPage } from '../ShellPage.js';
 import { AB_TESTS_YAML, abTestsViewData } from './abTestsView.js';
 import { useSeenTests } from './abTestsSeen.js';
 import { useAbTestInventory } from './useAbTestInventory.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 
 // The A/B tests the installed modules declare and where to find them. Written like the module pages (see ShellPage).
 export function AbTestsPage({ modules }: { modules: LoadedModuleSummary[] }): React.ReactElement {

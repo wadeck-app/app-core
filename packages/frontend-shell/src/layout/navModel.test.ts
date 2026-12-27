@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { activeNavModule, activeNavPage, homeNavModule, listedNavModules, navModulesFor, navPagesFor, titleFromId } from './navModel.js';
 
 const page = (slot: string, label: string, path?: string) => ({ kind: 'page', slot, label, path, view: {}, rawYaml: '' });

@@ -1,8 +1,8 @@
 import React from 'react';
-import { getErrorMessage } from './http/errors.js';
-import { reportClientError, stackStart } from './http/clientReport.js';
+import { getErrorMessage } from '../http/errors.js';
+import { reportClientError, stackStart } from '../http/clientReport.js';
 import { ModuleView } from './ModuleView.js';
-import { ModuleLibGate } from './host/useModuleLibs.js';
+import { ModuleLibGate } from '../host/useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
 
 export type ShellWidgetSlot = 'navbar' | 'overlay';

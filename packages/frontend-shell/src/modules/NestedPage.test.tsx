@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
 import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { FetcherContext } from './http/fetcherContext.js';
-import { createHttpSourceType } from './sources/httpSourceType.js';
-import { appRegistry } from './host/registry.js';
+import { FetcherContext } from '../http/fetcherContext.js';
+import { createHttpSourceType } from '../sources/httpSourceType.js';
+import { appRegistry } from '../host/registry.js';
 import './NestedPage.js';
 
 // A view contributed to a slot that declares its own `$sources` is served by GET /api/slots/:id wrapped in a NestedPage node (server/src/routes/slots.ts).

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { Dashboard } from './Dashboard.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 
 // Widgets render through GenericPageRunner (same as pages), so
 // even a plain static widget now goes through dsl-renderer's source-loading

@@ -4,7 +4,7 @@ import { appRegistry, moduleComponentCount, registerModuleEntries, unregisterMod
 import { getErrorMessage } from '../http/errors.js';
 import { reportClientError } from '../http/clientReport.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 
 export type ModuleLibStatus =
   | { state: 'loading' }

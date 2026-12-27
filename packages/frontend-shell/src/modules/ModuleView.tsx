@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
 import { GenericPageRunner, type LoadFailure } from '@wadeck-app/dsl-renderer';
-import { useRegistrySnapshot } from './host/useModuleLibs.js';
-import { useFetcher } from './http/fetcherContext.js';
-import { createHttpSourceType } from './sources/httpSourceType.js';
-import { useActionTypes } from './actions/useActionTypes.js';
+import { useRegistrySnapshot } from '../host/useModuleLibs.js';
+import { useFetcher } from '../http/fetcherContext.js';
+import { createHttpSourceType } from '../sources/httpSourceType.js';
+import { useActionTypes } from '../actions/useActionTypes.js';
 
 // A page that reads the error of a source itself (`$ctx.$sourceErrors.<source>`, to show its own inline notice) gets no second, generic
 // "Could not load the data" toast for that source; so does a page that hands the whole `$ctx.$sourceErrors` to a component (that component

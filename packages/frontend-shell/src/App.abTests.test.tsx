@@ -16,7 +16,7 @@ const abTestView = [
   '',
 ].join('\n');
 
-vi.mock('./useModules.js', () => ({
+vi.mock('./modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: { modules: [{ id: 'module-ab', version: '1.0.0', extensionPoints: [{ kind: 'page', slot: 'nav', label: 'AB', view: {}, rawYaml: abTestView }] }] },

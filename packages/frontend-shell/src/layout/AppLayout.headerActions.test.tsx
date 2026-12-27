@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HeaderActions } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { AppLayout } from './AppLayout.js';
 import { navModulesFor } from './navModel.js';
 

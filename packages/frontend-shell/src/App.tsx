@@ -5,14 +5,14 @@ import { AbExperiments, NativeControlGuard, RouterProvider, ToastProvider, useCo
 import { ConfirmProvider } from '@wadeck-app/dsl-renderer';
 import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
 import { AbTestsPage } from './abtests/AbTestsPage.js';
-import { ModulesPage } from './ModulesPage.js';
+import { ModulesPage } from './modules/ModulesPage.js';
 import { AbTestsSeenRecorder } from './abtests/abTestsSeen.js';
 import { PaletteApplier } from './theme/PaletteApplier.js';
 import { DensityApplier } from './theme/DensityApplier.js';
 import { SurfaceDepthApplier } from './theme/SurfaceDepthApplier.js';
 import { Dashboard } from './dashboard/Dashboard.js';
-import { ModuleIndex } from './ModuleIndex.js';
-import { ModulePage } from './ModulePage.js';
+import { ModuleIndex } from './modules/ModuleIndex.js';
+import { ModulePage } from './modules/ModulePage.js';
 import { NotFound } from './NotFound.js';
 import { useShellSettings } from './useShellSettings.js';
 import { DateSettingsProvider } from './dates/DateFormatContext.js';
@@ -22,17 +22,17 @@ import { ShellNotifier } from './ShellNotifier.js';
 import { ShellFreshness } from './update/useShellFreshness.js';
 import { ServerLinkNotice } from './http/ServerLinkNotice.js';
 import { AlertStack } from './alerts/AlertStack.js';
-import { modulePagePath } from './modulePaths.js';
-import { useModules } from './useModules.js';
+import { modulePagePath } from './modules/modulePaths.js';
+import { useModules } from './modules/useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './host/useModuleLibs.js';
-import { UnknownComponentHost } from './UnknownComponentHost.js';
+import { UnknownComponentHost } from './modules/UnknownComponentHost.js';
 import { useModuleFonts } from './host/moduleFonts.js';
 import { InstanceNotice } from './instance/InstanceNotice.js';
 import { InstanceProvider } from './instance/useInstance.js';
 import { InstanceTitle } from './instance/InstanceTitle.js';
-import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
+import type { FailedModuleSummary, LoadedModuleSummary } from './modules/types.js';
 // Registers the NestedPage node served for a contribution that runs its own sources (NestedPage.tsx).
-import './NestedPage.js';
+import './modules/NestedPage.js';
 
 const NO_MODULES: LoadedModuleSummary[] = [];
 

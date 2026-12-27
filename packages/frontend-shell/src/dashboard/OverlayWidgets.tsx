@@ -1,6 +1,6 @@
 import React from 'react';
-import { ModuleWidget, widgetsFor } from '../ModuleWidgets.js';
-import type { LoadedModuleSummary } from '../types.js';
+import { ModuleWidget, widgetsFor } from '../modules/ModuleWidgets.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 
 // Shell slot widget/overlay: each widget is mounted once at the app root; it positions itself (e.g. fixed).
 export function OverlayWidgets({ modules }: { modules: LoadedModuleSummary[] }): React.ReactElement {

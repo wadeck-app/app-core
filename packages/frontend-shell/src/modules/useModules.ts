@@ -1,6 +1,6 @@
-import { usePolling } from './http/usePolling.js';
-import { setModuleCsrfRoutes } from './http/csrf.js';
-import { fetchWithRetry } from './http/fetchRetry.js';
+import { usePolling } from '../http/usePolling.js';
+import { setModuleCsrfRoutes } from '../http/csrf.js';
+import { fetchWithRetry } from '../http/fetchRetry.js';
 import type { ModulesResponse } from './types.js';
 
 async function fetchModules(): Promise<ModulesResponse> {

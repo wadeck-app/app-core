@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { AppLayout } from './AppLayout.js';
 import { navModulesFor } from './navModel.js';
 import { SUBBAR_HEIGHT_VARIABLE } from './usePublishedHeight.js';

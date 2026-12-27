@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ToastProvider } from '@wadeck-app/dsl-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModuleView } from './ModuleView.js';
-import { ShellNotifier } from './ShellNotifier.js';
+import { ShellNotifier } from '../ShellNotifier.js';
 
 // A row action the module declares. The renderer fires it from a click handler nobody awaits, so its outcome has to
 // reach the user through the notifier.

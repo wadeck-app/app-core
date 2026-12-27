@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AbExperiments } from '@wadeck-app/dsl-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VersionsMenu } from './VersionsMenu.js';
-import type { FailedModuleSummary, LoadedModuleSummary } from '../types.js';
+import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
 
 const buildInfo = {
   builtAt: '2026-10-18T09:00:00.000Z',

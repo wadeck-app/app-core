@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DateSettingsProvider } from '../dates/DateFormatContext.js';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { AppLayout } from './AppLayout.js';
 import { navModulesFor } from './navModel.js';
 

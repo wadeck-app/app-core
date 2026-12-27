@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { FailedModuleSummary, LoadedModuleSummary } from '../types.js';
+import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
 import type { NavModule } from './navModel.js';
 
 export interface LayoutProps {

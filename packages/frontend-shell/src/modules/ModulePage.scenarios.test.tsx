@@ -4,10 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ModulePage } from './ModulePage.js';
-import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
+import { ScenariosEnabledContext } from '../scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
-import { useFetcher as useFetcherInEffect } from './http/fetcherContext.js';
+import { useFetcher as useFetcherInEffect } from '../http/fetcherContext.js';
 
 // The page runner of the test asks the fetcher it was given what the list is: the real one or the one of a scenario.
 vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => ({
@@ -26,7 +26,7 @@ vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => ({
 const importer = vi.fn(async () => ({
   default: defineScenarios([{ id: 'two-items', label: 'Two items', pages: ['/items'], create: () => ({ routes: { 'GET /api/modules/m/items': () => ({ body: ['a', 'b'] }) } }) }]),
 }));
-vi.mock('./scenarios/loadScenarios.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('./scenarios/loadScenarios.js')>()), importScenarioEntry: (url: string) => importer(url) }));
+vi.mock('../scenarios/loadScenarios.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../scenarios/loadScenarios.js')>()), importScenarioEntry: (url: string) => importer(url) }));
 
 const page = { kind: 'page', slot: 'nav', label: 'Items', path: '/items', view: {}, rawYaml: 'x' };
 const withScenarios: LoadedModuleSummary[] = [{ id: 'm', version: '1.0.0', extensionPoints: [page], scenariosUrl: '/api/modules/m/_lib/scenarios.mjs?v=1' }];

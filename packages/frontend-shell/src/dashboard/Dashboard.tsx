@@ -8,7 +8,7 @@ import { navModulesFor, titleFromId } from '../layout/navModel.js';
 import { useHiddenWidgets, useRefreshTick, useWidgetLayout, type RefreshInterval } from './useDashboardState.js';
 import { useGridColumns } from './useGridColumns.js';
 import { useWidgetDrag, type WidgetDrag } from './useWidgetDrag.js';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 
 export interface DashboardProps {
   modules: LoadedModuleSummary[];

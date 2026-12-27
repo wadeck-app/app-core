@@ -12,7 +12,7 @@ import { SHELL_HOST_CONTEXTS, providedHostContexts } from './host/hostContexts.j
 
 // The page of the test is a probe: it reports what the contexts around it hold. It stands for the view runner.
 const found: Record<string, boolean> = {};
-vi.mock('./ModuleView.js', () => ({
+vi.mock('./modules/ModuleView.js', () => ({
   ModuleView: () => {
     found['RouterContext'] = React.useContext(RouterContext) !== null;
     found['UrlParamContext'] = React.useContext(UrlParamContext) !== null;
@@ -30,7 +30,7 @@ vi.mock('./ModuleView.js', () => ({
   },
 }));
 
-vi.mock('./useModules.js', () => ({
+vi.mock('./modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: { modules: [{ id: 'probe-mod', version: '1.0.0', extensionPoints: [{ kind: 'page', slot: 'nav', path: '/', label: 'Probe', view: {}, rawYaml: 'x' }] }] },

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
 import { moduleColor } from './layout/Logo.js';
 
-vi.mock('./useModules.js', () => ({
+vi.mock('./modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: {

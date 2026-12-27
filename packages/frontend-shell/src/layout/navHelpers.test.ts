@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { breadcrumbFor, trimModulePrefix } from './navHelpers.js';
 import { navModulesFor } from './navModel.js';
 

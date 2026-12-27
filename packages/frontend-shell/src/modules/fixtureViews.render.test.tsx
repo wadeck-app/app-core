@@ -7,10 +7,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { appRegistry, registerModuleEntries, unregisterModuleEntries } from './host/registry.js';
-import { createHttpSourceType } from './sources/httpSourceType.js';
-import { createActionTypes } from './actions/httpActionTypes.js';
-import { ensureSharedGlobals } from './host/sharedGlobals.js';
+import { appRegistry, registerModuleEntries, unregisterModuleEntries } from '../host/registry.js';
+import { createHttpSourceType } from '../sources/httpSourceType.js';
+import { createActionTypes } from '../actions/httpActionTypes.js';
+import { ensureSharedGlobals } from '../host/sharedGlobals.js';
 
 // Regression guard for "blank page, no error anywhere": a view whose container uses the wrong child key
 // (`children:` instead of `items:`) parses, validates, packages and renders an empty page without any
@@ -22,7 +22,7 @@ import { ensureSharedGlobals } from './host/sharedGlobals.js';
 // unmatched expectation all throw. The dsl-lib components of a fixture are loaded for real from
 // dist-module/dsl-lib/entries.mjs (the shell publishes its shared singletons first, as in production).
 
-const fixturesDir = path.resolve(import.meta.dirname, '../../test-app-modules');
+const fixturesDir = path.resolve(import.meta.dirname, '../../../test-app-modules');
 
 interface ManifestExtensionPoint {
   kind: string;

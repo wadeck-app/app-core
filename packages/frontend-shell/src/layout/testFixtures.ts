@@ -1,4 +1,4 @@
-import type { LoadedModuleSummary } from '../types.js';
+import type { LoadedModuleSummary } from '../modules/types.js';
 import { navModulesFor } from './navModel.js';
 
 // Five modules with a realistic number of pages (one has a single page on purpose) to judge the navigation at scale.

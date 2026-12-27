@@ -1,6 +1,6 @@
 import { generatePath, matchPath, useLocation } from 'react-router-dom';
-import { modulePagePath } from '../modulePaths.js';
-import type { LoadedModuleSummary, ResolvedExtensionPoint } from '../types.js';
+import { modulePagePath } from '../modules/modulePaths.js';
+import type { LoadedModuleSummary, ResolvedExtensionPoint } from '../modules/types.js';
 import type { Indicator } from './indicator.js';
 import { indicatorRequest, type IndicatorRequest } from './useIndicators.js';
 

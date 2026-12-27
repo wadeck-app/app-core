@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRegistry, type ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { ModuleView } from './ModuleView.js';
-import { appRegistry } from './host/registry.js';
+import { appRegistry } from '../host/registry.js';
 
 // `GET /api/slots/:id` serves a contribution that declares its own `$sources`, `$actions`, `$queries` or `$vars` wrapped as
 // `{ $type: 'NestedPage', moduleId, document }` (server/src/routes/slots.ts). It runs as a page of its own (decision D-nested-runner of dsl-owner): its entries

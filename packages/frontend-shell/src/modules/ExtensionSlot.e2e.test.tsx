@@ -6,9 +6,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { appRegistry } from './host/registry.js';
-import { fetcher } from './http/fetcher.js';
-import { createHttpSourceType } from './sources/httpSourceType.js';
+import { appRegistry } from '../host/registry.js';
+import { fetcher } from '../http/fetcher.js';
+import { createHttpSourceType } from '../sources/httpSourceType.js';
 
 // Real end-to-end test, not mocked: a real app-core server process (the actual
 // built dist/index.js, not an in-process stub), the real published
@@ -21,9 +21,9 @@ const PORT = 48700;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const serverEntry = path.resolve(
   import.meta.dirname,
-  '../../server/dist/index.js',
+  '../../../server/dist/index.js',
 );
-const fixturesDir = path.resolve(import.meta.dirname, '../../test-app-modules');
+const fixturesDir = path.resolve(import.meta.dirname, '../../../test-app-modules');
 
 let serverProcess: ChildProcess;
 
