@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ToastProvider } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dashboard } from './Dashboard.js';
-import type { LoadedModuleSummary } from './types.js';
+import type { LoadedModuleSummary } from '../types.js';
 
 const widget = (label: string, extra: Record<string, unknown> = {}) => ({
   kind: 'widget',

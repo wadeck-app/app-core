@@ -10,7 +10,7 @@ import { AbTestsSeenRecorder } from './abTestsSeen.js';
 import { PaletteApplier } from './theme/PaletteApplier.js';
 import { DensityApplier } from './theme/DensityApplier.js';
 import { SurfaceDepthApplier } from './theme/SurfaceDepthApplier.js';
-import { Dashboard } from './Dashboard.js';
+import { Dashboard } from './dashboard/Dashboard.js';
 import { ModuleIndex } from './ModuleIndex.js';
 import { ModulePage } from './ModulePage.js';
 import { NotFound } from './NotFound.js';
