@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PIN_NOT_SET_MESSAGE, setPin } from '@wadeck-app/app-core-server/auth/pin';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const cliEntry = path.join(__dirname, '../dist/cli.js');
-const fixture = path.resolve(__dirname, '../../test-app-modules/app-module-sensitive/dist-module/manifest.json');
+const cliEntry = path.join(__dirname, '../../dist/cli.js');
+const fixture = path.resolve(__dirname, '../../../test-app-modules/app-module-sensitive/dist-module/manifest.json');
 const PIN = '482915';
 
 interface Running {
