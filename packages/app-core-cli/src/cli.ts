@@ -26,7 +26,7 @@ import { readChannelFromConfig } from '@wadeck-app/shared-cli/ChannelConfig';
 import { runSelfCheck } from '@wadeck-app/shared-cli';
 import { startTray } from './tray/trayCommand.js';
 import { readTrayBuildInfo } from './tray/buildInfo.js';
-import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help.js';
+import { helpText, isHelpRequest, isVersionFlag, updatePlan } from './help/help.js';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { startNextServe } from './update/restart/restartSpawn.js';
 import { runPin } from './install/pin.js';

@@ -60,3 +60,6 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `check`: dsl-ui version and imports of a module, typed bindings | `src/check/dsl/` |
 | `check`: layer rules and ratchet, component rules (violations), own and lib known keys | `src/check/rules/` |
 | `check` command (`checkModule`, issues) | `src/check/check.ts` |
+| `help` and `help standalone` texts | `src/help/` |
+| Tray icon, menu, binary lookup | `src/tray/` |
+| Test helper (temp app-module) | `src/test-helpers/` |

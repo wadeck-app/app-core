@@ -11,6 +11,7 @@
     "#dev/*.js": { "source": "./src/dev/*.ts", "default": "./dist/dev/*.js" },
     "#package/*.js": { "source": "./src/package/*.ts", "default": "./dist/package/*.js" },
     "#check/*.js": { "source": "./src/check/*.ts", "default": "./dist/check/*.js" },
+    "#install/*.js": { "source": "./src/install/*.ts", "default": "./dist/install/*.js" },
     "#test-helpers/*.js": { "source": "./src/test-helpers/*.ts" }
   },
   "files": [
