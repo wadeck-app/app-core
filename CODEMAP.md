@@ -80,3 +80,4 @@ Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders un
 | A/B test dock (`useDockTests`) and the `/ab-tests` page (inventory, places, seen) | `src/abtests/` |
 | Update control, versions menu, `build-info.json` reader, stale-tab check (`shellFreshness.ts`) | `src/update/` |
 | Module list (`useModules`, `types.ts` = `/api/modules` shape), module pages, views and widgets, the Modules page, unknown components | `src/modules/` |
+| Not regrouped yet (over the cap): menu, trail, tabs, top bar, indicators; PIN and access; instance label and colour; scenarios; plus `actions/`, `alerts/`, `dates/`, `sources/` | `src/layout/`, `src/auth/`, `src/instance/`, `src/scenarios/`, `src/actions/`, `src/alerts/`, `src/dates/`, `src/sources/` |
