@@ -17,5 +17,7 @@ export default {
   rules: {
     // The app-module/* rules come from @wadeck-app/violations-rules (always active); only this one is local.
     './.violations/rules/app-core-sdk-no-internal-dependencies.ts': true,
+    // Test fixtures: their `/items/:id` route is hard-coded in tests of four packages, and a fixture does not model a menu.
+    'app-module/route-page-under-menu-page': { $exclude: ['packages/test-app-modules/**'] },
   },
 } satisfies ViolationsConfig
