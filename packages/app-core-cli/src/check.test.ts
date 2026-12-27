@@ -138,8 +138,8 @@ describe('checkModule: layout', () => {
   });
 
   it('allows only yaml, yml and json in dsl-views', async () => {
-    const issues = await issuesOf({ 'src/dsl-views/notes.md': 'x', 'src/dsl-views/extra.yml': '$type: Badge\n', 'src/dsl-views/sub/more.json': '{}' });
-    expect(issues.map((i) => i.file)).toEqual(['src/dsl-views/notes.md']);
+    const issues = await issuesOf({ 'src/dsl-views/notes.txt': 'x', 'src/dsl-views/extra.yml': '$type: Badge\n', 'src/dsl-views/sub/more.json': '{}' });
+    expect(issues.map((i) => i.file)).toEqual(['src/dsl-views/notes.txt']);
   });
 
   it('rejects .tsx and .jsx outside dsl-components, and allows them inside', async () => {
@@ -494,13 +494,15 @@ describe('checkModule: src/dsl-forks', () => {
   });
 });
 
-describe('checkModule: README.md files', () => {
-  it('accepts a README.md in src and in every source folder, and still refuses another .md', async () => {
+describe('checkModule: markdown files', () => {
+  it('accepts any .md file in src and in every source folder, and still refuses other loose files', async () => {
     const readmes = ['src/README.md', 'src/backend/README.md', 'src/dsl-views/README.md', 'src/dsl-components/README.md', 'src/dsl-scenarios/README.md', 'src/commons/README.md', 'src/dsl-views/sub/README.md'];
     const issues = await issuesOf(Object.fromEntries(readmes.map((file) => [file, '# Folder\n'])));
     expect(issues.filter((i) => i.file.endsWith('README.md'))).toEqual([]);
-    const other = await issuesOf({ 'src/NOTES.md': '# x\n', 'src/dsl-views/NOTES.md': '# x\n' });
-    expect(other.some((i) => i.file === 'src/NOTES.md' && /not allowed directly under src/.test(i.problem))).toBe(true);
-    expect(other.some((i) => i.file === 'src/dsl-views/NOTES.md' && /only .yaml/.test(i.problem))).toBe(true);
+    const notes = await issuesOf({ 'src/NOTES.md': '# x\n', 'src/dsl-views/NOTES.md': '# x\n', 'src/backend/design/decisions.md': '# x\n' });
+    expect(notes.filter((i) => i.file.endsWith('.md'))).toEqual([]);
+    const other = await issuesOf({ 'src/notes.txt': 'x\n', 'src/dsl-views/notes.txt': 'x\n' });
+    expect(other.some((i) => i.file === 'src/notes.txt' && /not allowed directly under src/.test(i.problem))).toBe(true);
+    expect(other.some((i) => i.file === 'src/dsl-views/notes.txt' && /only .yaml/.test(i.problem))).toBe(true);
   });
 });

@@ -1020,7 +1020,7 @@ A lib that fails to load (`[client] lib-load module=<id>: ...`, tried again afte
 | Message | Cause and fix |
 |---|---|
 | `folder "api-backend" is not allowed at the module root` | Old layout. Move sources into `src/{backend,dsl-views,dsl-components,dsl-scenarios,commons}`. |
-| `files are not allowed directly under src` / `"<x>" is not a known source folder` | Only the four folders exist under `src`. |
+| `files are not allowed directly under src` / `"<x>" is not a known source folder` | Only the source folders exist under `src`; the one exception is documentation: any `.md` file is allowed in `src` and in every folder under it (not packaged). |
 | `imports React ("react"), which is not allowed in src/backend` | React only in `src/dsl-components`. Same for `commons`. |
 | `imports the Node builtin "<x>", which is not allowed in src/commons` | `commons` is shared with the browser; move that code to `src/backend`. |
 | `src/backend must not import from src/dsl-components` (or the reverse) | Move the shared code to `src/commons`. |
