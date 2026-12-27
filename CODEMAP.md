@@ -52,3 +52,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `--link` providers and their keys | `src/providers/` |
 | Background and periodic update, staged health check (bundled into the updater) | `src/update/` |
 | Restart of the running server on the new version | `src/update/restart/` |
+| `install-local`, `init`, `pin`, login startup | `src/install/` |

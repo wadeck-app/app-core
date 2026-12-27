@@ -5,8 +5,8 @@ import { resolveProfile, type Profile } from '@wadeck-app/app-core-server/profil
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { MODULE_ID_PATTERN } from '@wadeck-app/app-core-server/moduleId';
-import { DEFAULT_OUT_DIR, packageModule } from './package.js';
-import { LINK_USAGE, parseLinkValue, type Links } from './providers/providers.js';
+import { DEFAULT_OUT_DIR, packageModule } from '../package.js';
+import { LINK_USAGE, parseLinkValue, type Links } from '#providers/providers.js';
 
 export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--profile dev|prod] [--version <v>] [--revert] [${LINK_USAGE}]...`;
 

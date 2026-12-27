@@ -6,7 +6,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import semver from 'semver';
 import { foldRuleHints, localVersion, runInstallLocal } from './installLocal.js';
-import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 type Mode = 'ok' | 'refuse' | 'reset';
 
