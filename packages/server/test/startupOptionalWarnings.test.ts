@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { resolveModulesDir } from '../src/config/configDir.js';
-import { writeRegistryEntry } from '../src/registry.js';
+import { writeRegistryEntry } from '../src/modules/registry.js';
 import { buildServer } from '../src/server.js';
 
 // At startup the registry loads in `requires` order, which says nothing about optional providers. A module that loaded before its

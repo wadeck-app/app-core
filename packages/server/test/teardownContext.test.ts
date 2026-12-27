@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ModuleManager } from '../src/loader.js';
+import { ModuleManager } from '../src/modules/loader.js';
 import { readModuleLog, resetModuleLog, writeTestModule } from './moduleFactory.js';
 
 // Decision 95: the teardown hook knows why it runs (`reason`) and receives what setup returned (`instance`);

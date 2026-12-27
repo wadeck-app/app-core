@@ -1,5 +1,5 @@
 import type { ModuleRouteHandler, ModuleRouteRegistry, RouteOptions } from './moduleRoutes.js';
-import { unchanged } from './http/etagCore.js';
+import { unchanged } from '../http/etagCore.js';
 
 declare const timerHandleBrand: unique symbol;
 

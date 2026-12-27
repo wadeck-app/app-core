@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { ModuleManager } from '../loader.js';
+import type { ModuleManager } from '../modules/loader.js';
 
 // The shell used to poll GET /api/modules with a backoff of 2 s up to 60 s, so an updated module (hot reload) showed up seconds, at worst a
 // minute, late. This stream says "the list changed" the moment it does; the shell then asks for the list at once. It carries no data: the list

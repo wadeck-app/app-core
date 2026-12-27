@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer, type AppCoreServer } from '../src/server.js';
-import { ReloadGate } from '../src/reloadGate.js';
+import { ReloadGate } from '../src/modules/reloadGate.js';
 import { writeTestModule } from './moduleFactory.js';
 
 // A backend whose setup takes `delayMs`, then registers GET /who answering `version`; `fail` makes it throw after the delay.

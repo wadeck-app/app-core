@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { resolveDataDir, resolveOwnDataDir } from '../src/moduleState.js';
+import { resolveDataDir, resolveOwnDataDir } from '../src/modules/moduleState.js';
 
 // The dev app-core can use the data folder of a module of the prod one (`<config dir>/data-links.json`: {"agent-manager": "prod"}), so the two
 // instances show the same groups of agents. Without the file nothing is shared.

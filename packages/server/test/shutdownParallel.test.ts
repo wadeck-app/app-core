@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ModuleManager } from '../src/loader.js';
+import { ModuleManager } from '../src/modules/loader.js';
 import { readModuleLog, resetModuleLog, writeTestModule, type TestModuleSpec } from './moduleFactory.js';
 
 // Decision 96: shutdown tears down level by level (nobody-requires-it first), the modules of one level at the

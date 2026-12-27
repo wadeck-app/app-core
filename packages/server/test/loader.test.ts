@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ModuleManager } from '../src/loader.js';
+import { ModuleManager } from '../src/modules/loader.js';
 import { readFixtureBTicks, resetFixtureBTicks } from './fixtureTicks.js';
 import { fixtureManifest, scratchConfigDir } from './fixtureManifests.js';
 

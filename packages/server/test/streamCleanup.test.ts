@@ -4,7 +4,7 @@ import { Socket } from 'node:net';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ModuleRouteRegistry } from '../src/moduleRoutes.js';
+import { ModuleRouteRegistry } from '../src/modules/moduleRoutes.js';
 import { buildServer, type AppCoreServer } from '../src/server.js';
 
 function newResponse(): ServerResponse {

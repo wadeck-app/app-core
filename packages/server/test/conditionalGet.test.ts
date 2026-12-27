@@ -207,8 +207,8 @@ describe('the pure part, usable without Node (the SDK exports createModuleContex
   });
 
   it('a context built without the file service of the server says what to do for ctx.fileVersion, and ctx.unchanged still works', async () => {
-    const { createModuleContext } = await import('../src/moduleContext.js');
-    const { ModuleRouteRegistry } = await import('../src/moduleRoutes.js');
+    const { createModuleContext } = await import('../src/modules/moduleContext.js');
+    const { ModuleRouteRegistry } = await import('../src/modules/moduleRoutes.js');
     const ctx = createModuleContext('t', new ModuleRouteRegistry(), '/tmp/t');
     await expect(ctx.fileVersion('/tmp/x')).rejects.toThrow('pass { fileVersion } as the fourth argument');
 

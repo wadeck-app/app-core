@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { ModuleManager } from '../src/loader.js';
+import { ModuleManager } from '../src/modules/loader.js';
 import { fixturesDir, scratchConfigDir } from './fixtureManifests.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));

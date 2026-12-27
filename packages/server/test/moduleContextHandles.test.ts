@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createModuleContext, type ModuleContext } from '../src/moduleContext.js';
-import { ModuleRouteRegistry } from '../src/moduleRoutes.js';
+import { createModuleContext, type ModuleContext } from '../src/modules/moduleContext.js';
+import { ModuleRouteRegistry } from '../src/modules/moduleRoutes.js';
 
 // Decision 97: ctx timers return an opaque handle that can be cleared one by one; ctx.on has an off.
 

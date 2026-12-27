@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ModuleManager } from '../src/loader.js';
+import { ModuleManager } from '../src/modules/loader.js';
 import { buildServer } from '../src/server.js';
 import { startServer } from '../src/start.js';
 import { fixtureManifest } from './fixtureManifests.js';

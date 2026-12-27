@@ -11,10 +11,10 @@ import { jitterMaxFrom, registerRequestJitter } from './http/requestJitter.js';
 import { ensureCliToken } from './config/cliToken.js';
 import { createRegisterGuard, resolveRegisterProtection } from './auth/registerGuard.js';
 import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dsl/dslLib.js';
-import { ModuleManager } from './loader.js';
+import { ModuleManager } from './modules/loader.js';
 import { resolveConfigDir, resolveModulesDir } from './config/configDir.js';
 import { readInstance } from './config/instance.js';
-import { readRegistryEntries } from './registry.js';
+import { readRegistryEntries } from './modules/registry.js';
 import { getErrorMessage } from './util/errors.js';
 import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
 import { etagHook } from './http/conditionalGet.js';
@@ -27,7 +27,7 @@ import { clientLogRoutes } from './http/clientLog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-import { reloadRefusal } from './reloadGate.js';
+import { reloadRefusal } from './modules/reloadGate.js';
 
 export interface BuildServerOptions {
   // How long a request to a module that is reloading waits for the reload to end (ms); default RELOAD_WAIT_MS (reloadGate.ts).

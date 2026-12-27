@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { getErrorMessage } from './util/errors.js';
+import { getErrorMessage } from '../util/errors.js';
 
 // A copy of the folder of the last manifest that loaded, kept under <configDir>/module-cache/<id>/: the owner of a module replaces its
 // versioned folders within minutes, and a registered path that is gone must not take the module down (see ModuleManager.load).

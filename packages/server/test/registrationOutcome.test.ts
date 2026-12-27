@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer, type AppCoreServer } from '../src/server.js';
-import { readRegistryEntries } from '../src/registry.js';
+import { readRegistryEntries } from '../src/modules/registry.js';
 import { resetModuleLog, writeTestModule, type TestModuleSpec } from './moduleFactory.js';
 
 // Decision 94: what a register/update that does not succeed leaves behind, and what the answer says about it.

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { writeRegistryEntry, readRegistryEntries } from '../src/registry.js';
+import { writeRegistryEntry, readRegistryEntries } from '../src/modules/registry.js';
 
 describe('registry read/write round-trip', () => {
   let modulesDir: string;

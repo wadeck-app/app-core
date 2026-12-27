@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 // What keeps a copy is Node itself (its CommonJS cache, the `children` of the module that required the file, its ES module
 // map), none of which exists inside vitest's own module graph. This test therefore runs the COMPILED loader
 // (packages/server/dist, `npm run build`) in a child `node` process, like production, with garbage collection exposed.
-const loaderDist = path.join(import.meta.dirname, '..', 'dist', 'loader.js');
+const loaderDist = path.join(import.meta.dirname, '..', 'dist', 'modules', 'loader.js');
 
 const UPDATES = 12;
 // What the backend holds, in megabytes: a stand-in for a bundle and the caches it fills.

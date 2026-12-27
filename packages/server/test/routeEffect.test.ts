@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ModuleRouteRegistry, type ModuleRouteHandler } from '../src/moduleRoutes.js';
+import { ModuleRouteRegistry, type ModuleRouteHandler } from '../src/modules/moduleRoutes.js';
 
 const handler: ModuleRouteHandler = () => 'ok';
 

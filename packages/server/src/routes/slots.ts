@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { ModuleManager } from '../loader.js';
+import type { ModuleManager } from '../modules/loader.js';
 import { etagHook } from '../http/conditionalGet.js';
 
 // What only a page runs. A contribution that declares one of these keys carries its own sources, actions, queries or vars: the shell mounts it as its own

@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { collectGarbage } from './collectGarbage.js';
-import { getErrorMessage } from './util/errors.js';
+import { getErrorMessage } from '../util/errors.js';
 import {
   createModuleContext,
   type ModuleContext,
@@ -14,16 +14,16 @@ import {
   type ModuleTeardownReason,
 } from './moduleContext.js';
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
-import { resolveHookTimeoutMs, runWithTimeout } from './util/hookTimeout.js';
-import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest/manifest.js';
-import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from './dsl/dslLib.js';
-import { resolveView, resolveRawYaml } from './dsl/viewResolver.js';
+import { resolveHookTimeoutMs, runWithTimeout } from '../util/hookTimeout.js';
+import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from '../manifest/manifest.js';
+import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from '../dsl/dslLib.js';
+import { resolveView, resolveRawYaml } from '../dsl/viewResolver.js';
 import type { RegistryEntry } from './registry.js';
 import { ModuleRouteRegistry } from './moduleRoutes.js';
-import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, validateContributions, type ContributionProblem, type OptionalOutcome, type ProviderLookup } from './manifest/contributions.js';
-import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
+import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, validateContributions, type ContributionProblem, type OptionalOutcome, type ProviderLookup } from '../manifest/contributions.js';
+import { orderByRequires, readRequiredIds } from '../manifest/loadOrder.js';
 import { isUnloadable, loadCommonJs } from './commonJsBackend.js';
-import { fileVersion } from './http/conditionalGet.js';
+import { fileVersion } from '../http/conditionalGet.js';
 import { cachedManifestPath, removeModuleCopy, storeModuleCopy } from './moduleCache.js';
 
 const nodeRequire = createRequire(import.meta.url);

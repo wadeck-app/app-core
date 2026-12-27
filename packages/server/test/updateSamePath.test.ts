@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 // the require-cache entry before importing. Vitest has its own module graph that bypasses that cache, so an
 // in-process test passes with or without the fix. This one therefore runs the COMPILED loader
 // (packages/server/dist, `npm run build`) in a child `node` process, like production.
-const loaderDist = path.join(import.meta.dirname, '..', 'dist', 'loader.js');
+const loaderDist = path.join(import.meta.dirname, '..', 'dist', 'modules', 'loader.js');
 
 // Runs in the child: loads a module, rewrites its backend.cjs at the same path, loads it again, and prints
 // what the route answered after each load.

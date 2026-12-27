@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { buildServer, type AppCoreServer } from '../src/server.js';
 import { setPin, authFilePath, PIN_NOT_SET_MESSAGE } from '../src/auth/pin.js';
 import { REFRESH_WINDOW_MS, secretFilePath } from '../src/auth/tokens.js';
-import { createModuleContext } from '../src/moduleContext.js';
+import { createModuleContext } from '../src/modules/moduleContext.js';
 
 const PIN = '482915';
 const COOKIE_FLAGS = 'HttpOnly; SameSite=Strict; Path=/api/auth';
