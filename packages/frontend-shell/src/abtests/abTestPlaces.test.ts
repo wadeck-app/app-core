@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { placeOf } from './abTestPlaces.js';
-import type { LoadedModuleSummary } from './types.js';
+import type { LoadedModuleSummary } from '../types.js';
 
 const ep = (extra: Record<string, unknown>) => ({ kind: 'page', slot: 'nav', view: {}, rawYaml: '', ...extra });
 const modules: LoadedModuleSummary[] = [

@@ -4,7 +4,7 @@ import { AbExperiments } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AbTestsPage } from './AbTestsPage.js';
 import { SEEN_KEY } from './abTestsSeen.js';
-import type { LoadedModuleSummary } from './types.js';
+import type { LoadedModuleSummary } from '../types.js';
 
 const modules: LoadedModuleSummary[] = [
   {

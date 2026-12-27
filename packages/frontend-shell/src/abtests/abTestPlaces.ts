@@ -1,5 +1,5 @@
-import { modulePagePath } from './modulePaths.js';
-import type { LoadedModuleSummary } from './types.js';
+import { modulePagePath } from '../modulePaths.js';
+import type { LoadedModuleSummary } from '../types.js';
 import type { PointRef } from './useAbTestInventory.js';
 
 // Where to go to see something that lives in an extension point of a module.

@@ -1,6 +1,6 @@
 import { placeOf } from './abTestPlaces.js';
 import type { SeenTests } from './abTestsSeen.js';
-import type { LoadedModuleSummary } from './types.js';
+import type { LoadedModuleSummary } from '../types.js';
 import type { AbTestInventory } from './useAbTestInventory.js';
 
 // The A/B tests page, written like the pages of the modules (see ShellPage): same components, data from the shell.

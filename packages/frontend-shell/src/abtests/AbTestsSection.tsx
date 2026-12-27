@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { VersionRow } from './VersionRow.js';
-import { AB_TESTS_PATH } from './layout/navModel.js';
+import { VersionRow } from '../VersionRow.js';
+import { AB_TESTS_PATH } from '../layout/navModel.js';
 import { useAbTestInventory } from './useAbTestInventory.js';
 
 // The number of A/B tests of all the installed modules, over all their pages; the list and where to find each is on its own page.

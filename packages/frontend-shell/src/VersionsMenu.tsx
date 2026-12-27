@@ -3,7 +3,7 @@ import { Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAbExperiments } from '@wadeck-app/dsl-ui';
 import { TopBarPopover } from './layout/TopBarPopover.js';
-import { AbTestsSection } from './AbTestsSection.js';
+import { AbTestsSection } from './abtests/AbTestsSection.js';
 import { AppCoreVersionRow } from './AppCoreVersionRow.js';
 import { VersionRow } from './VersionRow.js';
 import { MODULES_PATH } from './layout/navModel.js';

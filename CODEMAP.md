@@ -75,3 +75,4 @@ Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders un
 | What modules see: component registry, shared globals, host contexts, module libs and fonts | `src/host/` |
 | Client-side HTTP: fetcher (PIN, CSRF), retry, server-link state and notice, error messages, client log report, polling | `src/http/` |
 | Dashboard: grid, widget cell/frame/toolbar, drag, layout maths (`dashboardLayout.ts`), hidden widgets and layout state | `src/dashboard/` |
+| A/B test dock (`useDockTests`) and the `/ab-tests` page (inventory, places, seen) | `src/abtests/` |
