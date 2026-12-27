@@ -17,11 +17,11 @@ import { checkDslUiImports } from './check/dsl/dslUiImports.js';
 import { unusedStylesheetWarning } from './check/views/unusedStylesheet.js';
 import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings, DSL_TYPES_FILE, LEGACY_DSL_TYPES_FILE, LEGACY_DSL_TYPES_UNTIL } from './check/dsl/typedBindings.js';
 import { isRecord, loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './check/views/viewDiagnostics.js';
-import { loadOwnKeys } from './libKnownKeys.js';
+import { loadOwnKeys } from './check/rules/libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providers/providerKeys.js';
-import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './ownKeys.js';
-import { applyRatchet } from './ratchetCheck.js';
-import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
+import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './check/rules/ownKeys.js';
+import { applyRatchet } from './check/rules/ratchetCheck.js';
+import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './check/rules/moduleViolations.js';
 
 export { OUTPUT_DIR };
 

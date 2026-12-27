@@ -9,8 +9,8 @@ import { appCoreShared } from './appCoreShared.js';
 import { CLI_VERSION } from '../cliVersion.js';
 import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, isMarkdownDoc, OUTPUT_DIR, TYPES_OUTPUT } from '../check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from '#providers/providers.js';
-import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from '../libKnownKeys.js';
-import { generateOwnKeys } from '../ownKeys.js';
+import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from '#check/rules/libKnownKeys.js';
+import { generateOwnKeys } from '#check/rules/ownKeys.js';
 // violations-suppress: ts/no-deep-relative the shell's cssTiers.mjs is a sibling package file bundled by esbuild; no path alias exists in this package
 import { layerByTier } from '../../../frontend-shell/cssTiers.mjs';
 import { loadShellSheet, pruneModuleSheet } from './sheetPrune.js';

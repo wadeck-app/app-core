@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkModule } from './check.js';
-import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { checkModule } from '../../check.js';
+import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 afterEach(() => {

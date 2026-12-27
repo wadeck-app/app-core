@@ -58,3 +58,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `package` (`dist-module/`), shared-package plugin, stylesheet pruning | `src/package/` |
 | `check`: what is said about the views (known components and keys, icons, props types, unused stylesheet) | `src/check/views/` |
 | `check`: dsl-ui version and imports of a module, typed bindings | `src/check/dsl/` |
+| `check`: layer rules and ratchet, component rules (violations), own and lib known keys | `src/check/rules/` |

@@ -1,10 +1,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkModule } from './check.js';
-import { loadViewCheckContext } from './check/views/viewDiagnostics.js';
+import { checkModule } from '../../check.js';
+import { loadViewCheckContext } from '../views/viewDiagnostics.js';
 import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
-import { DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -18,7 +18,7 @@ const config = (rules: string): string => `export default { rules: { ${rules} } 
 const STYLED = { 'src/dsl-components/Styled.tsx': 'export function Styled() {\n  return <div className="p-2 text-red-500">hi</div>;\n}\n' };
 
 // The dsl-renderer of this repo, as the module's own install of it (the rules are the ones of the dsl-renderer installed in the module).
-const installed = (name: string): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app', name));
+const installed = (name: string): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../../../node_modules/@wadeck-app', name));
 
 function moduleWith(files: Record<string, string | null>, installRules = true): string {
   const dir = makeModule({ ...DSL_COMPONENT_FILES, ...STYLED, ...files }, { withRenderer: false });
