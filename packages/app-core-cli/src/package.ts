@@ -26,7 +26,7 @@ export interface PackageOptions {
   cliVersion?: string;
   // The stylesheet of the shell the module will run in; the one bundled with this CLI when absent (tests give one).
   shellCss?: string;
-  // The clock of the ratchet (server/src/ratchet.ts), for tests.
+  // The clock of the ratchet (server/src/checker/ratchet.ts), for tests.
   today?: Date;
   // A lib for the dev app-core (install-local): built with NODE_ENV=development so the generated known keys of its entries are kept (production strips
   // them to [] and the shell then cannot check the keys of a view). Never for a published build.
@@ -410,7 +410,7 @@ export async function packageModule(options: PackageOptions): Promise<PackageRes
     version: options.version,
     backendEntryPath: `./${BACKEND_OUTPUT}`,
     ...(lifecycle === undefined ? {} : { lifecycle }),
-    // Who checked this module: the shell refuses a bundle checked by a CLI older than the one that locked the layer rules (server/src/checkerGate.ts).
+    // Who checked this module: the shell refuses a bundle checked by a CLI older than the one that locked the layer rules (server/src/checker/checkerGate.ts).
     // `package` stops on any finding of those rules (check above): layerFindings is 0 because the ratcheted rule is counted apart (`ratcheted`, only for a module and a date the table of ratchet.ts allows).
     checked: { cli: options.cliVersion ?? CLI_VERSION, layerFindings: 0, ...(ratcheted === undefined ? {} : { ratcheted }) },
     ...(manifest.csrf === undefined ? {} : { csrf: manifest.csrf }),

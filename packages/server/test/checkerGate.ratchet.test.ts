@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkerProblem } from '../src/checkerGate.js';
+import { checkerProblem } from '../src/checker/checkerGate.js';
 
 const MIN = '2026.12.11-331';
 const CLI = '2026.12.20-400-d9211728';

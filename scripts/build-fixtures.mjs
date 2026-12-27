@@ -111,9 +111,9 @@ async function main() {
     throw new Error(`${packageEntry} not found: build app-core-cli first with "npm run build" (from the repository root).`);
   }
   const { packageModule } = await import(pathToFileURL(packageEntry).href);
-  // A run from sources has no published CLI version, and the shell refuses a bundle checked by one it cannot read (server/src/checkerGate.ts): the fixtures
+  // A run from sources has no published CLI version, and the shell refuses a bundle checked by one it cannot read (server/src/checker/checkerGate.ts): the fixtures
   // are checked by this checkout, which by definition is not older than the minimum the server requires.
-  const { MIN_CHECKER_CLI } = await import(pathToFileURL(path.join(repoRoot, 'packages', 'server', 'dist', 'checkerGate.js')).href);
+  const { MIN_CHECKER_CLI } = await import(pathToFileURL(path.join(repoRoot, 'packages', 'server', 'dist', 'checker', 'checkerGate.js')).href);
 
   const { ordered, byPackage } = packageOrder(discoverFixtures());
   // The fixtures are not npm workspaces, so a fixture dependency is never linked in node_modules: `check` is

@@ -540,7 +540,7 @@ describe('packageModule: lifecycle hooks', () => {
 });
 
 // The shell refuses a bundle whose manifest does not say which app-core-cli checked it and that no finding of the layer rules remains
-// (server/src/checkerGate.ts): `package` writes that record, as the last thing, from the CLI that ran the check.
+// (server/src/checker/checkerGate.ts): `package` writes that record, as the last thing, from the CLI that ran the check.
 describe('packageModule writes the checker record', () => {
   it('records the version of the CLI that checked the module and no finding of the layer rules', async () => {
     const out = outDir();

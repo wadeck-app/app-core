@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { checkerProblem, compareCheckerVersions, MIN_CHECKER_CLI } from '../src/checkerGate.js';
+import { checkerProblem, compareCheckerVersions, MIN_CHECKER_CLI } from '../src/checker/checkerGate.js';
 import { buildServer } from '../src/server.js';
 import { fixtureManifest, scratchConfigDir } from './fixtureManifests.js';
 

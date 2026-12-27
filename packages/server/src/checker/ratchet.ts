@@ -50,7 +50,7 @@ export function ratchetVerdict(input: { moduleId: string; rule: string; count: n
   const { moduleId, count, previousCount, today } = input;
   const ratchet = ratchetOf(input.rule);
   if (ratchet === undefined) {
-    return { ok: false, message: `the "ratcheted" record of the manifest names the rule "${input.rule}": only ${RATCHETS.map((r) => `"${r.rule}"`).join(', ')} have a ratchet (server/src/ratchet.ts), every other layer rule stays at 0. Fix the findings of "${input.rule}", then run \`app-core-cli package\` again.` };
+    return { ok: false, message: `the "ratcheted" record of the manifest names the rule "${input.rule}": only ${RATCHETS.map((r) => `"${r.rule}"`).join(', ')} have a ratchet (server/src/checker/ratchet.ts), every other layer rule stays at 0. Fix the findings of "${input.rule}", then run \`app-core-cli package\` again.` };
   }
   const baseline = ratchetBaseline(moduleId, today, input.rule);
   const rule = `dsl-renderer/${ratchet.rule}`;

@@ -12,7 +12,7 @@ export interface RatchetOutcome {
   ratcheted?: Record<string, number>;
 }
 
-// The only softening of the layer rules: findings of a ratcheted rule (server/src/ratchet.ts) of a module with a baseline, before the end date, are let
+// The only softening of the layer rules: findings of a ratcheted rule (server/src/checker/ratchet.ts) of a module with a baseline, before the end date, are let
 // through while their count is at or under the baseline. Anything else stays blocking.
 export function applyRatchet(violations: ModuleViolation[], moduleId: string | undefined, today: Date): RatchetOutcome {
   let blocking = violations;

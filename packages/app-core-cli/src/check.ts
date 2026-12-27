@@ -30,7 +30,7 @@ export interface CheckOptions {
   links?: Links;
   // What the views are compiled against; absent: read from the bundled shell (viewDiagnostics.ts), which fails when it cannot be found.
   viewCheck?: ViewCheckContext;
-  // The clock of the ratchet (server/src/ratchet.ts), for tests.
+  // The clock of the ratchet (server/src/checker/ratchet.ts), for tests.
   today?: Date;
 }
 

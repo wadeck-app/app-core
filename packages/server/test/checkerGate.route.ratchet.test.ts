@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer } from '../src/server.js';
-import { MIN_CHECKER_CLI } from '../src/checkerGate.js';
+import { MIN_CHECKER_CLI } from '../src/checker/checkerGate.js';
 import { fixtureManifest, scratchConfigDir } from './fixtureManifests.js';
 
 // The ratchet through the real register/update routes: the baseline only goes down from one build of a module to the next.

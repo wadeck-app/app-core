@@ -27,7 +27,7 @@
     "./appUpdate": { "import": "./dist/appUpdate.js", "types": "./dist/appUpdate.d.ts" },
     "./auth/pin": { "import": "./dist/auth/pin.js", "types": "./dist/auth/pin.d.ts" },
     "./auth/tokens": { "import": "./dist/auth/tokens.js", "types": "./dist/auth/tokens.d.ts" },
-    "./ratchet": { "import": "./dist/ratchet.js", "types": "./dist/ratchet.d.ts" },
+    "./ratchet": { "import": "./dist/checker/ratchet.js", "types": "./dist/checker/ratchet.d.ts" },
     "./errors": { "import": "./dist/util/errors.js", "types": "./dist/util/errors.d.ts" }
   },
   "scripts": {

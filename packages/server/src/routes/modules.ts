@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { checkerProblem } from '../checkerGate.js';
+import { checkerProblem } from '../checker/checkerGate.js';
 import { getErrorMessage } from '../util/errors.js';
 import { SharedVersionError } from '../dslLib.js';
 import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest/manifest.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RATCHETS, ratchetBaseline, ratchetOf, ratchetVerdict } from '../src/ratchet.js';
+import { RATCHETS, ratchetBaseline, ratchetOf, ratchetVerdict } from '../src/checker/ratchet.js';
 
 const BEFORE = new Date('2026-12-20T10:00:00Z');
 const LAST_DAY = new Date('2027-01-19T23:00:00Z');
