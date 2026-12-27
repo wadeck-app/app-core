@@ -8,7 +8,7 @@ describe('the shell API given to the dsl-lib components', () => {
   const constIn = (source: string, name: string): string | undefined => new RegExp(`${name} = '([^']+)'`).exec(source)?.[1];
 
   it('uses the key of the SDK', () => {
-    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'shell.ts'), 'utf8');
+    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'shell', 'shell.ts'), 'utf8');
     expect(constIn(sdk, 'APP_CORE_SHELL_GLOBAL')).toBe('__APP_CORE_SHELL__');
     expect(APP_CORE_SHELL_GLOBAL).toBe(constIn(sdk, 'APP_CORE_SHELL_GLOBAL'));
   });

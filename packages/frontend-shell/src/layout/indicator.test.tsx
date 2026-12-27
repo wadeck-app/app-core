@@ -42,7 +42,7 @@ describe('indicator: the words of the shell are the words of the server', () => 
   });
 
   it('has the SDK write the same event and store as the shell listens to', () => {
-    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'indicators.ts'), 'utf8');
+    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'indicators', 'indicators.ts'), 'utf8');
     expect(sdk).toContain('ENTRY_INDICATOR_EVENT');
     expect(sdk).toContain('ENTRY_INDICATORS_STORE');
   });

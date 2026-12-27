@@ -11,7 +11,7 @@ describe('alert: the words of the shell are the words of the SDK', () => {
   };
 
   it('is the same code, from the first export on (only the header comment differs)', () => {
-    const sdk = body(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'alertSpec.ts'));
+    const sdk = body(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'alerts', 'alertSpec.ts'));
     const shell = body(path.join(process.cwd(), 'src', 'alerts', 'alert.ts'));
     expect(shell).toBe(sdk);
   });
@@ -28,7 +28,7 @@ describe('alert: the words of the shell are the words of the SDK', () => {
   });
 
   it('has the SDK write the event and the store the shell listens to', () => {
-    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'alerts.ts'), 'utf8');
+    const sdk = fs.readFileSync(path.join(process.cwd(), '..', 'app-core-sdk', 'src', 'alerts', 'alerts.ts'), 'utf8');
     expect(sdk).toContain('ALERT_EVENT');
     expect(sdk).toContain('ALERT_STORE');
   });
