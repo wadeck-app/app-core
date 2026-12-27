@@ -1,8 +1,8 @@
 import React from 'react';
 import { ScenarioChoices } from './ScenarioChoices.js';
 import { ScenarioIcon } from './ScenarioIcon.js';
-import { TopBarPopover } from '../layout/topbar/TopBarPopover.js';
-import { useScenariosEnabled } from './ScenariosEnabled.js';
+import { TopBarPopover } from '#src/layout/topbar/TopBarPopover.js';
+import { useScenariosEnabled } from '../session/ScenariosEnabled.js';
 import { useScenarioPanel, type ScenarioPanel } from './scenarioPanel.js';
 
 function titleOf(panel: ScenarioPanel | undefined): string {

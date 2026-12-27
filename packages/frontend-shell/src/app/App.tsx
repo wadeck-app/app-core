@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PinPromptHost } from '../auth/PinPromptHost.js';
 import { AbExperiments, NativeControlGuard, RouterProvider, ToastProvider, useConfirmDialog } from '@wadeck-app/dsl-ui';
 import { ConfirmProvider } from '@wadeck-app/dsl-renderer';
-import { ScenariosEnabledContext } from '../scenarios/ScenariosEnabled.js';
+import { ScenariosEnabledContext } from '../scenarios/session/ScenariosEnabled.js';
 import { AbTestsPage } from '../abtests/AbTestsPage.js';
 import { ModulesPage } from '../modules/ModulesPage.js';
 import { AbTestsSeenRecorder } from '../abtests/abTestsSeen.js';

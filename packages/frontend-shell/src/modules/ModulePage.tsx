@@ -5,8 +5,8 @@ import { ModuleView } from './ModuleView.js';
 import { NotFound } from '../app/NotFound.js';
 import { PageErrorBoundary } from '../app/PageErrorBoundary.js';
 import { ModuleLibGate, modulesUsedBy } from '../host/useModuleLibs.js';
-import { ScenarioHost } from '../scenarios/ScenarioHost.js';
-import { useScenariosEnabled } from '../scenarios/ScenariosEnabled.js';
+import { ScenarioHost } from '../scenarios/session/ScenarioHost.js';
+import { useScenariosEnabled } from '../scenarios/session/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
 export interface PageTarget {

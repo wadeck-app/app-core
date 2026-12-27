@@ -26,7 +26,7 @@ vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => {
 });
 
 const importer = vi.hoisted(() => vi.fn());
-vi.mock('../scenarios/loadScenarios.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../scenarios/loadScenarios.js')>()), importScenarioEntry: (url: string) => importer(url) }));
+vi.mock('../scenarios/session/loadScenarios.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../scenarios/session/loadScenarios.js')>()), importScenarioEntry: (url: string) => importer(url) }));
 
 vi.mock('../modules/useModules.js', () => ({
   useModules: () => ({

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { compileRoutes, REAL_SCENARIO_ID, type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
-import { FetcherContext } from '../http/fetcherContext.js';
-import { fetcher as realFetcher } from '../http/fetcher.js';
-import { setActiveScenarioFetcher } from './activeScenario.js';
-import { installScenarioFetch } from './scenarioFetch.js';
-import { createScenarioFetcher } from './scenarioFetcher.js';
-import { publishScenarioPanel } from './scenarioPanel.js';
+import { FetcherContext } from '#src/http/fetcherContext.js';
+import { fetcher as realFetcher } from '#src/http/fetcher.js';
+import { setActiveScenarioFetcher } from '../fetching/activeScenario.js';
+import { installScenarioFetch } from '../fetching/scenarioFetch.js';
+import { createScenarioFetcher } from '../fetching/scenarioFetcher.js';
+import { publishScenarioPanel } from '../controls/scenarioPanel.js';
 
 // "/" -> "home", "/candidacies/:id" -> "candidacies-id": a stable word for the id of the dock row (and so of what the browser remembers).
 export function pageSlug(pagePath: string): string {

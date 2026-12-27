@@ -5,7 +5,7 @@ vi.mock('../auth/elevation.js', () => ({ elevate: real.elevate }));
 vi.mock('../http/fetcher.js', () => ({ fetcher: real.fetcher }));
 
 import { APP_CORE_SHELL_GLOBAL, installShellApi } from './sharedGlobals.js';
-import { setActiveScenarioFetcher } from '../scenarios/activeScenario.js';
+import { setActiveScenarioFetcher } from '../scenarios/fetching/activeScenario.js';
 
 // What a component of a module (dsl-lib) gets from `@wadeck-app/app-core-sdk/shell`: `{ elevate, fetcher }` of the shell.
 const api = (): { elevate: () => Promise<void>; fetcher: (url: string) => Promise<unknown> } => Reflect.get(globalThis, APP_CORE_SHELL_GLOBAL);

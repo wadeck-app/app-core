@@ -1,6 +1,6 @@
 import { elevate } from '../auth/elevation.js';
 import { fetcher } from '../http/fetcher.js';
-import { getActiveScenarioFetcher } from '../scenarios/activeScenario.js';
+import { getActiveScenarioFetcher } from '../scenarios/fetching/activeScenario.js';
 
 declare global {
   // eslint-disable-next-line no-var
