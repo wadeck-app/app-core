@@ -1,9 +1,9 @@
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkModule } from './check.js';
-import { loadViewCheckContext } from './check/views/viewDiagnostics.js';
+import { loadViewCheckContext } from './views/viewDiagnostics.js';
 
-const example = path.resolve(import.meta.dirname, '../../test-app-modules/app-module-example');
+const example = path.resolve(import.meta.dirname, '../../../test-app-modules/app-module-example');
 
 describe('check refuses a module built with a dsl-ui newer than the shell serves', () => {
   it('the bundled shell publishes its dsl-ui version to the check', () => {

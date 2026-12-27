@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
-import { checkModule } from '../check.js';
+import { checkModule } from '#check/check.js';
 import { packageModule } from '#package/package.js';
 import { DEV_VERSION, parseDevArgs, runDev, type DevHandle, type DevOptions } from './dev.js';
 import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';

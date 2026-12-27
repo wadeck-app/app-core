@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkModule } from '../../check.js';
+import { checkModule } from '../check.js';
 import { loadViewCheckContext } from '../views/viewDiagnostics.js';
 import { moduleViolations, summariseViolations, VIOLATIONS_CONFIG } from './moduleViolations.js';
 import { DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';

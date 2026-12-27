@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkModule } from './check.js';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const SHELL = ['AbExperimentsContext', 'HeaderActionsContext', 'RouterContext', 'ToastContext', 'UrlParamContext'];
 const dirs: string[] = [];

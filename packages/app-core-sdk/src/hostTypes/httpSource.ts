@@ -1,5 +1,5 @@
 // The `http` source type, the part with no React and no DOM: the keys, their check and the url builder. One source for the shell, for any other host
-// (`createHttpSourceType`, httpSourceType.ts) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` entries with it).
+// (`createHttpSourceType`, httpSourceType.ts) and for `app-core check` (app-core-cli/src/check/views/viewDiagnostics.ts judges `$type: http` entries with it).
 
 export interface TypeExpr {
   typeExpr: string;

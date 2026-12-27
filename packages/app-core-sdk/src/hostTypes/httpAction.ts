@@ -1,5 +1,5 @@
 // The `http`, `get` and `navigate` action types of a host (the shell, a standalone page), the part with no React and no DOM: the descriptors (keys, access, check). One file for the shell
-// (src/actions/httpActionTypes.ts runs them) and for `app-core check` (app-core-cli/src/viewDiagnostics.ts judges `$type: http` / `get` entries with it).
+// (src/actions/httpActionTypes.ts runs them) and for `app-core check` (app-core-cli/src/check/views/viewDiagnostics.ts judges `$type: http` / `get` entries with it).
 // The url grammar is httpSource.ts's `buildHttpUrl`.
 import { buildHttpUrl, type Problem, type TypeExpr } from './httpSource.js';
 

@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkModule, type CheckIssue } from './check.js';
-import { DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 // `check` compiles every view of src/dsl-views against what dsl-ui knows (its known-keys manifest) and what the shell provides
 // (`providedContexts` of its build-info.json): what would fail on a user's page fails the module's build instead.
@@ -145,7 +145,7 @@ describe('check: the views are compiled', () => {
 // The names of the icons come from the dsl-ui installed in the module (ICON_NAMES): `check` imports them from there, so the module is judged by the
 // icons its own dsl-ui draws. A name outside the list is drawn as text or not at all, which only shows on the page.
 describe('check: the icon names of the views', () => {
-  const dslUi = (): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../node_modules/@wadeck-app/dsl-ui'));
+  const dslUi = (): string => fs.realpathSync(path.resolve(import.meta.dirname, '../../../../node_modules/@wadeck-app/dsl-ui'));
   const withDslUi = (view: string, extra: Record<string, string | null> = {}) => {
     const dir = makeModule({ 'src/dsl-views/home.yaml': view, ...extra }, { withRenderer: false });
     dirs.push(dir);

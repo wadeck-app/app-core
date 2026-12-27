@@ -2,7 +2,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it, expect, afterEach } from 'vitest';
 import { checkModule, formatCheckIssues, legacyDslTypesAccepted, type CheckIssue } from './check.js';
-import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 

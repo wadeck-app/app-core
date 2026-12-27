@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkModule } from '../check.js';
+import { checkModule } from '#check/check.js';
 import { loadProviderKeys, typesByModule } from './providerKeys.js';
 import { loadViewCheckContext, viewProblems } from '#check/views/viewDiagnostics.js';
 import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';

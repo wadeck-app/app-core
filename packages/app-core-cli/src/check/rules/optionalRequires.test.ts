@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { buildServer } from '@wadeck-app/app-core-server/server';
-import { checkModule } from '../../check.js';
+import { checkModule } from '../check.js';
 import { packageModule } from '#package/package.js';
 import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 

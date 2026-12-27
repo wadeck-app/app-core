@@ -12,7 +12,7 @@ import { wantsBackgroundUpdate } from './update/backgroundUpdate.js';
 import { startPeriodicUpdate } from './update/periodicUpdate.js';
 import { startRestartOnUpdate } from './update/restart/restartOnUpdate.js';
 import { describeAppUpdate, resolveUpdateOptions } from '@wadeck-app/app-core-server/appUpdate';
-import { checkModule, formatCheckIssues } from './check.js';
+import { checkModule, formatCheckIssues } from './check/check.js';
 import { DEFAULT_OUT_DIR, packageModule, parsePackageArgs, resolveVersion } from './package/package.js';
 import { parseLinkArgs } from './providers/providers.js';
 import { INIT_USAGE, initModule, parseInitArgs } from './install/init.js';
