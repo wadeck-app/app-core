@@ -42,30 +42,8 @@ const TimeBrush = (props: React.ComponentProps<typeof TimeBrushLazy>) => <LazyBo
 const TimeSeriesChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').then(m => ({ default: m.TimeSeriesChart })))
 const TimeSeriesChart = (props: React.ComponentProps<typeof TimeSeriesChartLazy>) => <LazyBoundary><TimeSeriesChartLazy {...props} /></LazyBoundary>
 import { VerticalTimeline } from '@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js'
-import { ButtonCancel } from '@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js'
-import { ButtonSave } from '@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js'
-import { ButtonSubmit } from '@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js'
-import { CronBuilder } from '@wadeck-app/dsl-ui/dist/components/form/CronBuilder.js'
-import { DatePicker } from '@wadeck-app/dsl-ui/dist/components/form/DatePicker.js'
-import { DateRangePicker } from '@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js'
-import { FieldAsyncSelect } from '@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js'
-import { FieldAutocomplete } from '@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js'
-import { FieldDate } from '@wadeck-app/dsl-ui/dist/components/form/FieldDate.js'
-import { FieldDateRange } from '@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js'
-import { FieldDateTime } from '@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js'
-import { FieldKeyValueList } from '@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js'
-import { FieldMultiSelect } from '@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js'
-import { FieldNumber } from '@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js'
-import { FieldReadOnly } from '@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js'
-import { FieldSelect } from '@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js'
-import { FieldTags } from '@wadeck-app/dsl-ui/dist/components/form/FieldTags.js'
-import { FieldText } from '@wadeck-app/dsl-ui/dist/components/form/FieldText.js'
-import { FieldTextarea } from '@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js'
-import { FieldTime } from '@wadeck-app/dsl-ui/dist/components/form/FieldTime.js'
-import { FieldWrapper } from '@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js'
 import { Form } from '@wadeck-app/dsl-ui/dist/components/form/Form.js'
 import { FormMessages } from '@wadeck-app/dsl-ui/dist/components/form/FormMessages.js'
-import { TimePicker } from '@wadeck-app/dsl-ui/dist/components/form/TimePicker.js'
 import { UnsavedBadge } from '@wadeck-app/dsl-ui/dist/components/form/UnsavedBadge.js'
 import { ActionBar } from '@wadeck-app/dsl-ui/dist/components/layout/ActionBar.js'
 import { Card } from '@wadeck-app/dsl-ui/dist/components/layout/Card.js'
@@ -136,437 +114,32 @@ import { LiveToggle } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/
 import { Radio } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/Radio.js'
 import { RadioGroup } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/RadioGroup.js'
 import { Switch } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/Switch.js'
+import { ButtonCancel } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js'
+import { ButtonSave } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js'
+import { ButtonSubmit } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js'
+import { CronBuilder } from '@wadeck-app/dsl-ui/dist/components/form/dates/CronBuilder.js'
+import { DatePicker } from '@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js'
+import { DateRangePicker } from '@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js'
+import { TimePicker } from '@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js'
+import { FieldAsyncSelect } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js'
+import { FieldAutocomplete } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js'
+import { FieldDate } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js'
+import { FieldDateRange } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js'
+import { FieldDateTime } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js'
+import { FieldKeyValueList } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js'
+import { FieldMultiSelect } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js'
+import { FieldNumber } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js'
+import { FieldReadOnly } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js'
+import { FieldSelect } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js'
+import { FieldTags } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js'
+import { FieldText } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js'
+import { FieldTextarea } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js'
+import { FieldTime } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js'
+import { FieldWrapper } from '@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js'
 import * as nodeSchemas0 from '@wadeck-app/dsl-ui/dist/schemas/generated-node-schemas.js'
 declare const process: { env: { NODE_ENV?: string } }
 
 // ─── Stable wrapper components (module scope: one declared inside render would remount its field on every render) ───
-
-function DatePickerWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const onSelect = coerceProp(resolveExpressionValue(node['onSelect'], ctx), 'DatePicker.onSelect', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['onSelect']
-		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'DatePicker.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['isDateDisabled']
-		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['minDate']
-		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['maxDate']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'DatePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'DatePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['disabled']
-		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'DatePicker.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/DatePicker.js').DatePickerProps['dateFormat']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('DatePicker', 'unbound', undefined)
-		return (
-			<DatePicker onSelect={onSelect} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} value={coerceDate(formData?.[bind], 'DatePicker.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('DatePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('DatePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function DateRangePickerWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'DateRangePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['disabled']
-		const isDisabled = coerceProp(resolveExpressionValue(node['isDisabled'], ctx), 'DateRangePicker.isDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['isDisabled']
-		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['minDate']
-		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['maxDate']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'DateRangePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['placeholder']
-		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'DateRangePicker.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['dateFormat']
-		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'DateRangePicker.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['open']
-		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'DateRangePicker.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/DateRangePicker.js').DateRangePickerProps['onOpenChange']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('DateRangePicker', 'unbound', undefined)
-		return (
-			<DateRangePicker disabled={disabled} isDisabled={isDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} dateFormat={dateFormat} open={open} onOpenChange={onOpenChange} value={(formData?.[bind] as { from: Date | null; to: Date | null } | undefined) ?? { from: new Date(), to: null }} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('DateRangePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('DateRangePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldAsyncSelectWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldAsyncSelect.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['name']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldAsyncSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldAsyncSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldAsyncSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['helpText']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldAsyncSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldAsyncSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['error']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldAsyncSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['disabled']
-		const loadOptions = coerceProp(resolveExpressionValue(node['loadOptions'], ctx), 'FieldAsyncSelect.loadOptions', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['loadOptions']
-		const loadSelected = coerceProp(resolveExpressionValue(node['loadSelected'], ctx), 'FieldAsyncSelect.loadSelected', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['loadSelected']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldAsyncSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['placeholder']
-		const debounceMs = coerceProp(resolveExpressionValue(node['debounceMs'], ctx), 'FieldAsyncSelect.debounceMs', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['debounceMs']
-		const noOptionsMessage = coerceProp(resolveExpressionValue(node['noOptionsMessage'], ctx), 'FieldAsyncSelect.noOptionsMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAsyncSelect.js').FieldAsyncSelectProps['noOptionsMessage']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldAsyncSelect', 'unbound', undefined)
-		return (
-			<FieldAsyncSelect name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} loadOptions={loadOptions} loadSelected={loadSelected} placeholder={placeholder} debounceMs={debounceMs} noOptionsMessage={noOptionsMessage} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldAsyncSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldAsyncSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldAutocompleteWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldAutocomplete.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldAutocomplete.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldAutocomplete.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['helpText']
-		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldAutocomplete.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['options']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldAutocomplete.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldAutocomplete.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['disabled']
-		const showAllOnFocus = coerceProp(resolveExpressionValue(node['showAllOnFocus'], ctx), 'FieldAutocomplete.showAllOnFocus', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['showAllOnFocus']
-		const strict = coerceProp(resolveExpressionValue(node['strict'], ctx), 'FieldAutocomplete.strict', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['strict']
-		const onInputChange = coerceProp(resolveExpressionValue(node['onInputChange'], ctx), 'FieldAutocomplete.onInputChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldAutocomplete.js').FieldAutocompleteProps['onInputChange']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldAutocomplete', 'unbound', undefined)
-		return (
-			<FieldAutocomplete label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} showAllOnFocus={showAllOnFocus} strict={strict} onInputChange={onInputChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldAutocomplete', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldAutocomplete', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldDateWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDate.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDate.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDate.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['helpText']
-		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'FieldDate.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['isDateDisabled']
-		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['minDate']
-		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['maxDate']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldDate.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDate.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['disabled']
-		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDate.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['dateFormat']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDate.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDate.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDate.js').FieldDateProps['error']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDate', 'unbound', undefined)
-		return (
-			<FieldDate label={label} description={description} helpText={helpText} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} required={required} error={error} value={coerceDate(formData?.[bind], 'FieldDate.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDate', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDate', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldDateRangeWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDateRange.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDateRange.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDateRange.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['helpText']
-		const isDisabled = coerceProp(resolveExpressionValue(node['isDisabled'], ctx), 'FieldDateRange.isDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['isDisabled']
-		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['minDate']
-		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['maxDate']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldDateRange.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDateRange.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['disabled']
-		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDateRange.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['dateFormat']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDateRange.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDateRange.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateRange.js').FieldDateRangeProps['error']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDateRange', 'unbound', undefined)
-		return (
-			<FieldDateRange label={label} description={description} helpText={helpText} isDisabled={isDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} required={required} error={error} value={(formData?.[bind] as { from: Date | null; to: Date | null } | undefined) ?? { from: new Date(), to: null }} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDateRange', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDateRange', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldDateTimeWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDateTime.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDateTime.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDateTime.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['helpText']
-		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'FieldDateTime.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['isDateDisabled']
-		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['minDate']
-		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['maxDate']
-		const datePlaceholder = coerceProp(resolveExpressionValue(node['datePlaceholder'], ctx), 'FieldDateTime.datePlaceholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['datePlaceholder']
-		const timePlaceholder = coerceProp(resolveExpressionValue(node['timePlaceholder'], ctx), 'FieldDateTime.timePlaceholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['timePlaceholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDateTime.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['disabled']
-		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDateTime.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['dateFormat']
-		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'FieldDateTime.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['is12Hour']
-		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'FieldDateTime.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['minuteStep']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDateTime.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDateTime.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['error']
-		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'FieldDateTime.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['open']
-		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'FieldDateTime.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldDateTime.js').FieldDateTimeProps['onOpenChange']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDateTime', 'unbound', undefined)
-		return (
-			<FieldDateTime label={label} description={description} helpText={helpText} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} datePlaceholder={datePlaceholder} timePlaceholder={timePlaceholder} disabled={disabled} dateFormat={dateFormat} is12Hour={is12Hour} minuteStep={minuteStep} required={required} error={error} open={open} onOpenChange={onOpenChange} value={coerceDate(formData?.[bind], 'FieldDateTime.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDateTime', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDateTime', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldMultiSelectWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldMultiSelect.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['name']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldMultiSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldMultiSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldMultiSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['helpText']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldMultiSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldMultiSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['error']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldMultiSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['disabled']
-		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldMultiSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['options']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldMultiSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['placeholder']
-		const maxSelected = coerceProp(resolveExpressionValue(node['maxSelected'], ctx), 'FieldMultiSelect.maxSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldMultiSelect.js').FieldMultiSelectProps['maxSelected']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldMultiSelect', 'unbound', undefined)
-		return (
-			<FieldMultiSelect name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} options={options} placeholder={placeholder} maxSelected={maxSelected} value={coerceStringList(formData?.[bind], 'FieldMultiSelect.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldMultiSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldMultiSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldNumberWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldNumber.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldNumber.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldNumber.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['helpText']
-		const min = coerceProp(resolveExpressionValue(node['min'], ctx), 'FieldNumber.min', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['min']
-		const max = coerceProp(resolveExpressionValue(node['max'], ctx), 'FieldNumber.max', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['max']
-		const suffix = coerceProp(resolveExpressionValue(node['suffix'], ctx), 'FieldNumber.suffix', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['suffix']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldNumber.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['disabled']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldNumber.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldNumber.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['error']
-		const unlimited = coerceProp(resolveExpressionValue(node['unlimited'], ctx), 'FieldNumber.unlimited', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['unlimited']
-		const unlimitedValue = coerceProp(resolveExpressionValue(node['unlimitedValue'], ctx), 'FieldNumber.unlimitedValue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['unlimitedValue']
-		const onUnlimitedChange = coerceProp(resolveExpressionValue(node['onUnlimitedChange'], ctx), 'FieldNumber.onUnlimitedChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldNumber.js').FieldNumberProps['onUnlimitedChange']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldNumber', 'unbound', undefined)
-		return (
-			<FieldNumber label={label} description={description} helpText={helpText} min={min} max={max} suffix={suffix} disabled={disabled} required={required} error={error} unlimited={unlimited} unlimitedValue={unlimitedValue} onUnlimitedChange={onUnlimitedChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldNumber', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldNumber', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldSelectWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['helpText']
-		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['options']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['disabled']
-		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'FieldSelect.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['busy']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['error']
-		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldSelect.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['hideLabel']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'FieldSelect.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['size']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldSelect', 'unbound', undefined)
-		return (
-			<FieldSelect label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} busy={busy} required={required} error={error} hideLabel={hideLabel} size={size} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldTagsWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldTags.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['name']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTags.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTags.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTags.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['helpText']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTags.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTags.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['error']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTags.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['disabled']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTags.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['placeholder']
-		const maxTags = coerceProp(resolveExpressionValue(node['maxTags'], ctx), 'FieldTags.maxTags', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['maxTags']
-		const allowDuplicates = coerceProp(resolveExpressionValue(node['allowDuplicates'], ctx), 'FieldTags.allowDuplicates', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['allowDuplicates']
-		const suggestions = coerceProp(resolveExpressionValue(node['suggestions'], ctx), 'FieldTags.suggestions', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['suggestions']
-		const maxSuggestions = coerceProp(resolveExpressionValue(node['maxSuggestions'], ctx), 'FieldTags.maxSuggestions', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['maxSuggestions']
-		const countLabel = coerceProp(resolveExpressionValue(node['countLabel'], ctx), 'FieldTags.countLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['countLabel']
-		const listLabel = coerceProp(resolveExpressionValue(node['listLabel'], ctx), 'FieldTags.listLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['listLabel']
-		const createLabel = coerceProp(resolveExpressionValue(node['createLabel'], ctx), 'FieldTags.createLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['createLabel']
-		const addLabel = coerceProp(resolveExpressionValue(node['addLabel'], ctx), 'FieldTags.addLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['addLabel']
-		const matchCountLabel = coerceProp(resolveExpressionValue(node['matchCountLabel'], ctx), 'FieldTags.matchCountLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['matchCountLabel']
-		const addAction = coerceProp(resolveExpressionValue(node['addAction'], ctx), 'FieldTags.addAction', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['addAction']
-		const removeAction = coerceProp(resolveExpressionValue(node['removeAction'], ctx), 'FieldTags.removeAction', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['removeAction']
-		const actionParams = coerceProp(resolveExpressionValue(node['actionParams'], ctx), 'FieldTags.actionParams', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['actionParams']
-		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'FieldTags.onAction', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['onAction']
-		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'FieldTags.actionPending', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTags.js').FieldTagsProps['actionPending']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTags', 'unbound', undefined)
-		return (
-			<FieldTags name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} placeholder={placeholder} maxTags={maxTags} allowDuplicates={allowDuplicates} suggestions={suggestions} maxSuggestions={maxSuggestions} countLabel={countLabel} listLabel={listLabel} createLabel={createLabel} addLabel={addLabel} matchCountLabel={matchCountLabel} addAction={addAction} removeAction={removeAction} actionParams={actionParams} onAction={onAction} actionPending={actionPending} value={coerceStringList(formData?.[bind], 'FieldTags.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTags', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTags', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldTextWithContext({ node, registry, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldText.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['label']
-		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldText.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['hideLabel']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'FieldText.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['size']
-		const width = coerceProp(resolveExpressionValue(node['width'], ctx), 'FieldText.width', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['width']
-		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'FieldText.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['look']
-		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldText.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['mono']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldText.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldText.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['helpText']
-		const readOnly = coerceProp(resolveExpressionValue(node['readOnly'], ctx), 'FieldText.readOnly', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['readOnly']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldText.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldText.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['error']
-		const icon = node['icon'] as unknown[] | undefined
-		const counter = coerceProp(resolveExpressionValue(node['counter'], ctx), 'FieldText.counter', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['counter']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'FieldText.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['title']
-		const onKeyDown = (resolveExpressionValue(node['onKeyDown'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['onKeyDown']
-		const onBlur = (resolveExpressionValue(node['onBlur'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['onBlur']
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'FieldText.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['data']
-		const ariaDescribedBy = coerceProp(resolveExpressionValue(node['ariaDescribedBy'], ctx), 'FieldText.ariaDescribedBy', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['ariaDescribedBy']
-		const invalid = coerceProp(resolveExpressionValue(node['invalid'], ctx), 'FieldText.invalid', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['invalid']
-		const spellCheck = coerceProp(resolveExpressionValue(node['spellCheck'], ctx), 'FieldText.spellCheck', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['spellCheck']
-		const autoComplete = coerceProp(resolveExpressionValue(node['autoComplete'], ctx), 'FieldText.autoComplete', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['autoComplete']
-		const combobox = coerceProp(resolveExpressionValue(node['combobox'], ctx), 'FieldText.combobox', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldText.js').FieldTextProps['combobox']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldText', 'unbound', undefined)
-		return (
-			<FieldText label={label} hideLabel={hideLabel} size={size} width={width} look={look} mono={mono} description={description} helpText={helpText} readOnly={readOnly} required={required} error={error} icon={icon ? renderChildren(icon, registry, ctx) : null} counter={counter} title={title} onKeyDown={onKeyDown} onBlur={onBlur} data={data} ariaDescribedBy={ariaDescribedBy} invalid={invalid} spellCheck={spellCheck} autoComplete={autoComplete} combobox={combobox} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldText', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldText', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldTextareaWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTextarea.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTextarea.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTextarea.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['helpText']
-		const rows = coerceProp(resolveExpressionValue(node['rows'], ctx), 'FieldTextarea.rows', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['rows']
-		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldTextarea.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['mono']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTextarea.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['placeholder']
-		const readOnly = coerceProp(resolveExpressionValue(node['readOnly'], ctx), 'FieldTextarea.readOnly', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['readOnly']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTextarea.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['disabled']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTextarea.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTextarea.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['error']
-		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldTextarea.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['hideLabel']
-		const bare = coerceProp(resolveExpressionValue(node['bare'], ctx), 'FieldTextarea.bare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['bare']
-		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'FieldTextarea.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['look']
-		const maxLength = coerceProp(resolveExpressionValue(node['maxLength'], ctx), 'FieldTextarea.maxLength', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['maxLength']
-		const invalid = coerceProp(resolveExpressionValue(node['invalid'], ctx), 'FieldTextarea.invalid', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['invalid']
-		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'FieldTextarea.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['busy']
-		const autoGrow = coerceProp(resolveExpressionValue(node['autoGrow'], ctx), 'FieldTextarea.autoGrow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['autoGrow']
-		const maxRows = coerceProp(resolveExpressionValue(node['maxRows'], ctx), 'FieldTextarea.maxRows', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['maxRows']
-		const onKeyDown = (resolveExpressionValue(node['onKeyDown'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['onKeyDown']
-		const onPaste = (resolveExpressionValue(node['onPaste'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['onPaste']
-		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTextarea.js').FieldTextareaProps['elementRef']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTextarea', 'unbound', undefined)
-		return (
-			<FieldTextarea label={label} description={description} helpText={helpText} rows={rows} mono={mono} placeholder={placeholder} readOnly={readOnly} disabled={disabled} required={required} error={error} hideLabel={hideLabel} bare={bare} look={look} maxLength={maxLength} invalid={invalid} busy={busy} autoGrow={autoGrow} maxRows={maxRows} onKeyDown={onKeyDown} onPaste={onPaste} elementRef={elementRef} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTextarea', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTextarea', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function FieldTimeWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTime.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTime.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTime.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['helpText']
-		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'FieldTime.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['is12Hour']
-		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'FieldTime.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['minuteStep']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTime.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['placeholder']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTime.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['disabled']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTime.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTime.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldTime.js').FieldTimeProps['error']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTime', 'unbound', undefined)
-		return (
-			<FieldTime label={label} description={description} helpText={helpText} is12Hour={is12Hour} minuteStep={minuteStep} placeholder={placeholder} disabled={disabled} required={required} error={error} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTime', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTime', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
-
-function TimePickerWithContext({ node, ctx }: RegistryRenderProps) {
-		const bind = node['bind'] as string
-		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'TimePicker.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['is12Hour']
-		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'TimePicker.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['minuteStep']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'TimePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['disabled']
-		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'TimePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['placeholder']
-		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'TimePicker.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['open']
-		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'TimePicker.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/TimePicker.js').TimePickerProps['onOpenChange']
-		const formCtx = useFormContext()
-		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
-		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
-		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
-		const pageVars = scopedData === undefined && scopedChange === undefined
-		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
-		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		// Shown before the first edit (development only, once per component type): a field bound to nothing.
-		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('TimePicker', 'unbound', undefined)
-		return (
-			<TimePicker is12Hour={is12Hour} minuteStep={minuteStep} disabled={disabled} placeholder={placeholder} open={open} onOpenChange={onOpenChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('TimePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('TimePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
-		)
-}
 
 function SearchBarWithContext({ node, ctx }: RegistryRenderProps) {
 		const bind = node['bind'] as string
@@ -822,6 +395,433 @@ function SwitchWithContext({ node, ctx }: RegistryRenderProps) {
 		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('Switch', 'unbound', undefined)
 		return (
 			<Switch label={label} disabled={disabled} size={size} aria-describedby={ariaDescribedby} checked={Boolean(formData?.[bind])} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('Switch', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('Switch', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function DatePickerWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const onSelect = coerceProp(resolveExpressionValue(node['onSelect'], ctx), 'DatePicker.onSelect', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['onSelect']
+		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'DatePicker.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['isDateDisabled']
+		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['minDate']
+		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['maxDate']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'DatePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'DatePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['disabled']
+		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'DatePicker.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DatePicker.js').DatePickerProps['dateFormat']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('DatePicker', 'unbound', undefined)
+		return (
+			<DatePicker onSelect={onSelect} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} value={coerceDate(formData?.[bind], 'DatePicker.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('DatePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('DatePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function DateRangePickerWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'DateRangePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['disabled']
+		const isDisabled = coerceProp(resolveExpressionValue(node['isDisabled'], ctx), 'DateRangePicker.isDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['isDisabled']
+		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['minDate']
+		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['maxDate']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'DateRangePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['placeholder']
+		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'DateRangePicker.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['dateFormat']
+		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'DateRangePicker.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['open']
+		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'DateRangePicker.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/DateRangePicker.js').DateRangePickerProps['onOpenChange']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('DateRangePicker', 'unbound', undefined)
+		return (
+			<DateRangePicker disabled={disabled} isDisabled={isDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} dateFormat={dateFormat} open={open} onOpenChange={onOpenChange} value={(formData?.[bind] as { from: Date | null; to: Date | null } | undefined) ?? { from: new Date(), to: null }} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('DateRangePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('DateRangePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function TimePickerWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'TimePicker.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['is12Hour']
+		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'TimePicker.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['minuteStep']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'TimePicker.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['disabled']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'TimePicker.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['placeholder']
+		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'TimePicker.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['open']
+		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'TimePicker.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/dates/TimePicker.js').TimePickerProps['onOpenChange']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('TimePicker', 'unbound', undefined)
+		return (
+			<TimePicker is12Hour={is12Hour} minuteStep={minuteStep} disabled={disabled} placeholder={placeholder} open={open} onOpenChange={onOpenChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('TimePicker', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('TimePicker', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldAsyncSelectWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldAsyncSelect.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['name']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldAsyncSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldAsyncSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldAsyncSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['helpText']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldAsyncSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldAsyncSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['error']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldAsyncSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['disabled']
+		const loadOptions = coerceProp(resolveExpressionValue(node['loadOptions'], ctx), 'FieldAsyncSelect.loadOptions', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['loadOptions']
+		const loadSelected = coerceProp(resolveExpressionValue(node['loadSelected'], ctx), 'FieldAsyncSelect.loadSelected', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['loadSelected']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldAsyncSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['placeholder']
+		const debounceMs = coerceProp(resolveExpressionValue(node['debounceMs'], ctx), 'FieldAsyncSelect.debounceMs', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['debounceMs']
+		const noOptionsMessage = coerceProp(resolveExpressionValue(node['noOptionsMessage'], ctx), 'FieldAsyncSelect.noOptionsMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAsyncSelect.js').FieldAsyncSelectProps['noOptionsMessage']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldAsyncSelect', 'unbound', undefined)
+		return (
+			<FieldAsyncSelect name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} loadOptions={loadOptions} loadSelected={loadSelected} placeholder={placeholder} debounceMs={debounceMs} noOptionsMessage={noOptionsMessage} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldAsyncSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldAsyncSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldAutocompleteWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldAutocomplete.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldAutocomplete.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldAutocomplete.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['helpText']
+		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldAutocomplete.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['options']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldAutocomplete.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldAutocomplete.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['disabled']
+		const showAllOnFocus = coerceProp(resolveExpressionValue(node['showAllOnFocus'], ctx), 'FieldAutocomplete.showAllOnFocus', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['showAllOnFocus']
+		const strict = coerceProp(resolveExpressionValue(node['strict'], ctx), 'FieldAutocomplete.strict', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['strict']
+		const onInputChange = coerceProp(resolveExpressionValue(node['onInputChange'], ctx), 'FieldAutocomplete.onInputChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldAutocomplete.js').FieldAutocompleteProps['onInputChange']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldAutocomplete', 'unbound', undefined)
+		return (
+			<FieldAutocomplete label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} showAllOnFocus={showAllOnFocus} strict={strict} onInputChange={onInputChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldAutocomplete', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldAutocomplete', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldDateWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDate.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDate.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDate.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['helpText']
+		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'FieldDate.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['isDateDisabled']
+		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['minDate']
+		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['maxDate']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldDate.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDate.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['disabled']
+		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDate.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['dateFormat']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDate.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDate.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDate.js').FieldDateProps['error']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDate', 'unbound', undefined)
+		return (
+			<FieldDate label={label} description={description} helpText={helpText} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} required={required} error={error} value={coerceDate(formData?.[bind], 'FieldDate.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDate', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDate', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldDateRangeWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDateRange.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDateRange.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDateRange.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['helpText']
+		const isDisabled = coerceProp(resolveExpressionValue(node['isDisabled'], ctx), 'FieldDateRange.isDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['isDisabled']
+		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['minDate']
+		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['maxDate']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldDateRange.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDateRange.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['disabled']
+		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDateRange.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['dateFormat']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDateRange.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDateRange.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateRange.js').FieldDateRangeProps['error']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDateRange', 'unbound', undefined)
+		return (
+			<FieldDateRange label={label} description={description} helpText={helpText} isDisabled={isDisabled} minDate={minDate} maxDate={maxDate} placeholder={placeholder} disabled={disabled} dateFormat={dateFormat} required={required} error={error} value={(formData?.[bind] as { from: Date | null; to: Date | null } | undefined) ?? { from: new Date(), to: null }} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDateRange', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDateRange', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldDateTimeWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldDateTime.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldDateTime.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldDateTime.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['helpText']
+		const isDateDisabled = coerceProp(resolveExpressionValue(node['isDateDisabled'], ctx), 'FieldDateTime.isDateDisabled', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['isDateDisabled']
+		const minDate = (resolveExpressionValue(node['minDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['minDate']
+		const maxDate = (resolveExpressionValue(node['maxDate'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['maxDate']
+		const datePlaceholder = coerceProp(resolveExpressionValue(node['datePlaceholder'], ctx), 'FieldDateTime.datePlaceholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['datePlaceholder']
+		const timePlaceholder = coerceProp(resolveExpressionValue(node['timePlaceholder'], ctx), 'FieldDateTime.timePlaceholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['timePlaceholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldDateTime.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['disabled']
+		const dateFormat = coerceProp(resolveExpressionValue(node['dateFormat'], ctx), 'FieldDateTime.dateFormat', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['dateFormat']
+		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'FieldDateTime.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['is12Hour']
+		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'FieldDateTime.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['minuteStep']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldDateTime.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldDateTime.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['error']
+		const open = coerceProp(resolveExpressionValue(node['open'], ctx), 'FieldDateTime.open', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['open']
+		const onOpenChange = coerceProp(resolveExpressionValue(node['onOpenChange'], ctx), 'FieldDateTime.onOpenChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldDateTime.js').FieldDateTimeProps['onOpenChange']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldDateTime', 'unbound', undefined)
+		return (
+			<FieldDateTime label={label} description={description} helpText={helpText} isDateDisabled={isDateDisabled} minDate={minDate} maxDate={maxDate} datePlaceholder={datePlaceholder} timePlaceholder={timePlaceholder} disabled={disabled} dateFormat={dateFormat} is12Hour={is12Hour} minuteStep={minuteStep} required={required} error={error} open={open} onOpenChange={onOpenChange} value={coerceDate(formData?.[bind], 'FieldDateTime.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldDateTime', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldDateTime', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldMultiSelectWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldMultiSelect.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['name']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldMultiSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldMultiSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldMultiSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['helpText']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldMultiSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldMultiSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['error']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldMultiSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['disabled']
+		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldMultiSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['options']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldMultiSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['placeholder']
+		const maxSelected = coerceProp(resolveExpressionValue(node['maxSelected'], ctx), 'FieldMultiSelect.maxSelected', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldMultiSelect.js').FieldMultiSelectProps['maxSelected']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldMultiSelect', 'unbound', undefined)
+		return (
+			<FieldMultiSelect name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} options={options} placeholder={placeholder} maxSelected={maxSelected} value={coerceStringList(formData?.[bind], 'FieldMultiSelect.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldMultiSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldMultiSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldNumberWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldNumber.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldNumber.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldNumber.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['helpText']
+		const min = coerceProp(resolveExpressionValue(node['min'], ctx), 'FieldNumber.min', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['min']
+		const max = coerceProp(resolveExpressionValue(node['max'], ctx), 'FieldNumber.max', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['max']
+		const suffix = coerceProp(resolveExpressionValue(node['suffix'], ctx), 'FieldNumber.suffix', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['suffix']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldNumber.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['disabled']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldNumber.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldNumber.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['error']
+		const unlimited = coerceProp(resolveExpressionValue(node['unlimited'], ctx), 'FieldNumber.unlimited', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['unlimited']
+		const unlimitedValue = coerceProp(resolveExpressionValue(node['unlimitedValue'], ctx), 'FieldNumber.unlimitedValue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['unlimitedValue']
+		const onUnlimitedChange = coerceProp(resolveExpressionValue(node['onUnlimitedChange'], ctx), 'FieldNumber.onUnlimitedChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldNumber.js').FieldNumberProps['onUnlimitedChange']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldNumber', 'unbound', undefined)
+		return (
+			<FieldNumber label={label} description={description} helpText={helpText} min={min} max={max} suffix={suffix} disabled={disabled} required={required} error={error} unlimited={unlimited} unlimitedValue={unlimitedValue} onUnlimitedChange={onUnlimitedChange} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldNumber', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldNumber', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldSelectWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldSelect.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldSelect.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldSelect.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['helpText']
+		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['options']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['disabled']
+		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'FieldSelect.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['busy']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['error']
+		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldSelect.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['hideLabel']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'FieldSelect.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldSelect.js').FieldSelectProps['size']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldSelect', 'unbound', undefined)
+		return (
+			<FieldSelect label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} busy={busy} required={required} error={error} hideLabel={hideLabel} size={size} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldTagsWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'FieldTags.name', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['name']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTags.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTags.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTags.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['helpText']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTags.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTags.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['error']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTags.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['disabled']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTags.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['placeholder']
+		const maxTags = coerceProp(resolveExpressionValue(node['maxTags'], ctx), 'FieldTags.maxTags', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['maxTags']
+		const allowDuplicates = coerceProp(resolveExpressionValue(node['allowDuplicates'], ctx), 'FieldTags.allowDuplicates', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['allowDuplicates']
+		const suggestions = coerceProp(resolveExpressionValue(node['suggestions'], ctx), 'FieldTags.suggestions', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['suggestions']
+		const maxSuggestions = coerceProp(resolveExpressionValue(node['maxSuggestions'], ctx), 'FieldTags.maxSuggestions', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['maxSuggestions']
+		const countLabel = coerceProp(resolveExpressionValue(node['countLabel'], ctx), 'FieldTags.countLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['countLabel']
+		const listLabel = coerceProp(resolveExpressionValue(node['listLabel'], ctx), 'FieldTags.listLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['listLabel']
+		const createLabel = coerceProp(resolveExpressionValue(node['createLabel'], ctx), 'FieldTags.createLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['createLabel']
+		const addLabel = coerceProp(resolveExpressionValue(node['addLabel'], ctx), 'FieldTags.addLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['addLabel']
+		const matchCountLabel = coerceProp(resolveExpressionValue(node['matchCountLabel'], ctx), 'FieldTags.matchCountLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['matchCountLabel']
+		const addAction = coerceProp(resolveExpressionValue(node['addAction'], ctx), 'FieldTags.addAction', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['addAction']
+		const removeAction = coerceProp(resolveExpressionValue(node['removeAction'], ctx), 'FieldTags.removeAction', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['removeAction']
+		const actionParams = coerceProp(resolveExpressionValue(node['actionParams'], ctx), 'FieldTags.actionParams', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['actionParams']
+		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'FieldTags.onAction', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['onAction']
+		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'FieldTags.actionPending', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTags.js').FieldTagsProps['actionPending']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTags', 'unbound', undefined)
+		return (
+			<FieldTags name={name} label={label} description={description} helpText={helpText} required={required} error={error} disabled={disabled} placeholder={placeholder} maxTags={maxTags} allowDuplicates={allowDuplicates} suggestions={suggestions} maxSuggestions={maxSuggestions} countLabel={countLabel} listLabel={listLabel} createLabel={createLabel} addLabel={addLabel} matchCountLabel={matchCountLabel} addAction={addAction} removeAction={removeAction} actionParams={actionParams} onAction={onAction} actionPending={actionPending} value={coerceStringList(formData?.[bind], 'FieldTags.value')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTags', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTags', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldTextWithContext({ node, registry, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldText.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['label']
+		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldText.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['hideLabel']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'FieldText.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['size']
+		const width = coerceProp(resolveExpressionValue(node['width'], ctx), 'FieldText.width', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['width']
+		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'FieldText.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['look']
+		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldText.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['mono']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldText.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldText.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['helpText']
+		const readOnly = coerceProp(resolveExpressionValue(node['readOnly'], ctx), 'FieldText.readOnly', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['readOnly']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldText.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldText.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['error']
+		const icon = node['icon'] as unknown[] | undefined
+		const counter = coerceProp(resolveExpressionValue(node['counter'], ctx), 'FieldText.counter', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['counter']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'FieldText.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['title']
+		const onKeyDown = (resolveExpressionValue(node['onKeyDown'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['onKeyDown']
+		const onBlur = (resolveExpressionValue(node['onBlur'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['onBlur']
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'FieldText.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['data']
+		const ariaDescribedBy = coerceProp(resolveExpressionValue(node['ariaDescribedBy'], ctx), 'FieldText.ariaDescribedBy', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['ariaDescribedBy']
+		const invalid = coerceProp(resolveExpressionValue(node['invalid'], ctx), 'FieldText.invalid', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['invalid']
+		const spellCheck = coerceProp(resolveExpressionValue(node['spellCheck'], ctx), 'FieldText.spellCheck', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['spellCheck']
+		const autoComplete = coerceProp(resolveExpressionValue(node['autoComplete'], ctx), 'FieldText.autoComplete', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['autoComplete']
+		const combobox = coerceProp(resolveExpressionValue(node['combobox'], ctx), 'FieldText.combobox', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldText.js').FieldTextProps['combobox']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldText', 'unbound', undefined)
+		return (
+			<FieldText label={label} hideLabel={hideLabel} size={size} width={width} look={look} mono={mono} description={description} helpText={helpText} readOnly={readOnly} required={required} error={error} icon={icon ? renderChildren(icon, registry, ctx) : null} counter={counter} title={title} onKeyDown={onKeyDown} onBlur={onBlur} data={data} ariaDescribedBy={ariaDescribedBy} invalid={invalid} spellCheck={spellCheck} autoComplete={autoComplete} combobox={combobox} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldText', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldText', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldTextareaWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTextarea.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTextarea.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTextarea.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['helpText']
+		const rows = coerceProp(resolveExpressionValue(node['rows'], ctx), 'FieldTextarea.rows', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['rows']
+		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldTextarea.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['mono']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTextarea.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['placeholder']
+		const readOnly = coerceProp(resolveExpressionValue(node['readOnly'], ctx), 'FieldTextarea.readOnly', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['readOnly']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTextarea.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['disabled']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTextarea.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTextarea.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['error']
+		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldTextarea.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['hideLabel']
+		const bare = coerceProp(resolveExpressionValue(node['bare'], ctx), 'FieldTextarea.bare', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['bare']
+		const look = coerceProp(resolveExpressionValue(node['look'], ctx), 'FieldTextarea.look', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['look']
+		const maxLength = coerceProp(resolveExpressionValue(node['maxLength'], ctx), 'FieldTextarea.maxLength', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['maxLength']
+		const invalid = coerceProp(resolveExpressionValue(node['invalid'], ctx), 'FieldTextarea.invalid', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['invalid']
+		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'FieldTextarea.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['busy']
+		const autoGrow = coerceProp(resolveExpressionValue(node['autoGrow'], ctx), 'FieldTextarea.autoGrow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['autoGrow']
+		const maxRows = coerceProp(resolveExpressionValue(node['maxRows'], ctx), 'FieldTextarea.maxRows', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['maxRows']
+		const onKeyDown = (resolveExpressionValue(node['onKeyDown'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['onKeyDown']
+		const onPaste = (resolveExpressionValue(node['onPaste'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['onPaste']
+		const elementRef = (resolveExpressionValue(node['elementRef'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTextarea.js').FieldTextareaProps['elementRef']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTextarea', 'unbound', undefined)
+		return (
+			<FieldTextarea label={label} description={description} helpText={helpText} rows={rows} mono={mono} placeholder={placeholder} readOnly={readOnly} disabled={disabled} required={required} error={error} hideLabel={hideLabel} bare={bare} look={look} maxLength={maxLength} invalid={invalid} busy={busy} autoGrow={autoGrow} maxRows={maxRows} onKeyDown={onKeyDown} onPaste={onPaste} elementRef={elementRef} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTextarea', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTextarea', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+		)
+}
+
+function FieldTimeWithContext({ node, ctx }: RegistryRenderProps) {
+		const bind = node['bind'] as string
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldTime.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldTime.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldTime.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['helpText']
+		const is12Hour = coerceProp(resolveExpressionValue(node['is12Hour'], ctx), 'FieldTime.is12Hour', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['is12Hour']
+		const minuteStep = coerceProp(resolveExpressionValue(node['minuteStep'], ctx), 'FieldTime.minuteStep', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['minuteStep']
+		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldTime.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['placeholder']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldTime.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['disabled']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldTime.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldTime.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldTime.js').FieldTimeProps['error']
+		const formCtx = useFormContext()
+		const scopedData = formCtx?.formData ?? (ctx['formData'] ?? ctx['row']) as Record<string, unknown> | undefined
+		const scopedChange = formCtx?.onChange ?? ctx['onChange'] as ((key: string, v: unknown) => void) | undefined
+		// No Form and no table row around the field: it is bound to the page variables ($vars), written through $setVar.
+		const pageVars = scopedData === undefined && scopedChange === undefined
+		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
+		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldTime', 'unbound', undefined)
+		return (
+			<FieldTime label={label} description={description} helpText={helpText} is12Hour={is12Hour} minuteStep={minuteStep} placeholder={placeholder} disabled={disabled} required={required} error={error} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldTime', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldTime', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
 		)
 }
 
@@ -1399,218 +1399,6 @@ export const VerticalTimelineEntry: ComponentRegistryEntry = {
 	},
 }
 
-export const ButtonCancelEntry: ComponentRegistryEntry = {
-	name: 'ButtonCancel', category: 'atomic', tags: ["button","form-specific","action-bar-item"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonCancelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonCancel.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js').ButtonCancelProps['label']
-		const onCancel = coerceProp(resolveExpressionValue(node['onCancel'], ctx), 'ButtonCancel.onCancel', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js').ButtonCancelProps['onCancel']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ButtonCancel.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js').ButtonCancelProps['disabled']
-		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ButtonCancel.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonCancel.js').ButtonCancelProps['disabledReason']
-		return <ButtonCancel label={label} onCancel={onCancel} disabled={disabled} disabledReason={disabledReason} />
-	},
-}
-
-export const ButtonSaveEntry: ComponentRegistryEntry = {
-	name: 'ButtonSave', category: 'atomic', tags: ["button","form-specific"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonSaveNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonSave.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['label']
-		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'ButtonSave.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['onClick']
-		const isPending = coerceProp(resolveExpressionValue(node['isPending'], ctx), 'ButtonSave.isPending', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['isPending']
-		const hasChanges = coerceProp(resolveExpressionValue(node['hasChanges'], ctx), 'ButtonSave.hasChanges', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['hasChanges']
-		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ButtonSave.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['disabledReason']
-		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'ButtonSave.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSave.js').ButtonSaveProps['loadingStyle']
-		return <ButtonSave label={label} onClick={onClick} isPending={isPending} hasChanges={hasChanges} disabledReason={disabledReason} loadingStyle={loadingStyle} />
-	},
-}
-
-export const ButtonSubmitEntry: ComponentRegistryEntry = {
-	name: 'ButtonSubmit', category: 'atomic', tags: ["button","form-specific"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonSubmitNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonSubmit.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['label']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ButtonSubmit.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['variant']
-		const pendingLabel = coerceProp(resolveExpressionValue(node['pendingLabel'], ctx), 'ButtonSubmit.pendingLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['pendingLabel']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ButtonSubmit.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['size']
-		const requireChanges = coerceProp(resolveExpressionValue(node['requireChanges'], ctx), 'ButtonSubmit.requireChanges', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['requireChanges']
-		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'ButtonSubmit.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/ButtonSubmit.js').ButtonSubmitProps['loadingStyle']
-		return <ButtonSubmit label={label} variant={variant} pendingLabel={pendingLabel} size={size} requireChanges={requireChanges} loadingStyle={loadingStyle} />
-	},
-}
-
-export const CronBuilderEntry: ComponentRegistryEntry = {
-	name: 'CronBuilder', category: 'composite', tags: ["cron","schedule","form"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CronBuilderNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'CronBuilder.value', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/CronBuilder.js').CronBuilderProps['value']
-		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'CronBuilder.onChange', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/CronBuilder.js').CronBuilderProps['onChange']
-		const onClose = coerceProp(resolveExpressionValue(node['onClose'], ctx), 'CronBuilder.onClose', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/CronBuilder.js').CronBuilderProps['onClose']
-		return <CronBuilder value={value} onChange={onChange} onClose={onClose} />
-	},
-}
-
-export const DatePickerEntry: ComponentRegistryEntry = {
-	name: 'DatePicker', category: 'atomic', tags: ["field","date","calendar"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DatePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <DatePickerWithContext {...props} />,
-}
-
-export const DateRangePickerEntry: ComponentRegistryEntry = {
-	name: 'DateRangePicker', category: 'atomic', tags: ["field","date","range","calendar"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DateRangePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <DateRangePickerWithContext {...props} />,
-}
-
-export const FieldAsyncSelectEntry: ComponentRegistryEntry = {
-	name: 'FieldAsyncSelect', category: 'atomic', tags: ["field","async","select","search","combobox"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldAsyncSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldAsyncSelectWithContext {...props} />,
-}
-
-export const FieldAutocompleteEntry: ComponentRegistryEntry = {
-	name: 'FieldAutocomplete', category: 'atomic', tags: ["field","autocomplete","search"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldAutocompleteNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldAutocompleteWithContext {...props} />,
-}
-
-export const FieldDateEntry: ComponentRegistryEntry = {
-	name: 'FieldDate', category: 'atomic', tags: ["field","date"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldDateWithContext {...props} />,
-}
-
-export const FieldDateRangeEntry: ComponentRegistryEntry = {
-	name: 'FieldDateRange', category: 'atomic', tags: ["field","date","range"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateRangeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldDateRangeWithContext {...props} />,
-}
-
-export const FieldDateTimeEntry: ComponentRegistryEntry = {
-	name: 'FieldDateTime', category: 'atomic', tags: ["field","date","time","datetime"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateTimeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldDateTimeWithContext {...props} />,
-}
-
-export const FieldKeyValueListEntry: ComponentRegistryEntry = {
-	name: 'FieldKeyValueList', category: 'atomic', tags: ["field","key","value","rows","list"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldKeyValueListNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldKeyValueList.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldKeyValueList.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['description']
-		const rows = coerceProp(resolveExpressionValue(node['rows'], ctx), 'FieldKeyValueList.rows', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['rows']
-		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'FieldKeyValueList.onChange', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['onChange']
-		const keyLabel = coerceProp(resolveExpressionValue(node['keyLabel'], ctx), 'FieldKeyValueList.keyLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['keyLabel']
-		const valueLabel = coerceProp(resolveExpressionValue(node['valueLabel'], ctx), 'FieldKeyValueList.valueLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['valueLabel']
-		const keyPlaceholder = coerceProp(resolveExpressionValue(node['keyPlaceholder'], ctx), 'FieldKeyValueList.keyPlaceholder', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['keyPlaceholder']
-		const valuePlaceholder = coerceProp(resolveExpressionValue(node['valuePlaceholder'], ctx), 'FieldKeyValueList.valuePlaceholder', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['valuePlaceholder']
-		const keyType = coerceProp(resolveExpressionValue(node['keyType'], ctx), 'FieldKeyValueList.keyType', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['keyType']
-		const removeLabel = coerceProp(resolveExpressionValue(node['removeLabel'], ctx), 'FieldKeyValueList.removeLabel', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['removeLabel']
-		const addLabel = coerceProp(resolveExpressionValue(node['addLabel'], ctx), 'FieldKeyValueList.addLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['addLabel']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldKeyValueList.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldKeyValueList.js').FieldKeyValueListProps['disabled']
-		return <FieldKeyValueList label={label} description={description} rows={rows} onChange={onChange} keyLabel={keyLabel} valueLabel={valueLabel} keyPlaceholder={keyPlaceholder} valuePlaceholder={valuePlaceholder} keyType={keyType} removeLabel={removeLabel} addLabel={addLabel} disabled={disabled} />
-	},
-}
-
-export const FieldMultiSelectEntry: ComponentRegistryEntry = {
-	name: 'FieldMultiSelect', category: 'atomic', tags: ["field","multi-select"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldMultiSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldMultiSelectWithContext {...props} />,
-}
-
-export const FieldNumberEntry: ComponentRegistryEntry = {
-	name: 'FieldNumber', category: 'atomic', tags: ["field"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldNumberNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldNumberWithContext {...props} />,
-}
-
-export const FieldReadOnlyEntry: ComponentRegistryEntry = {
-	name: 'FieldReadOnly', category: 'atomic', tags: ["field","readonly"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldReadOnlyNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'FieldReadOnly.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['wrap']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldReadOnly.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldReadOnly.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldReadOnly.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['helpText']
-		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'FieldReadOnly.value', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['value']
-		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldReadOnly.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['mono']
-		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'FieldReadOnly.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldReadOnly.js').FieldReadOnlyProps['copyable']
-		return <FieldReadOnly wrap={wrap} label={label} description={description} helpText={helpText} value={value} mono={mono} copyable={copyable} />
-	},
-}
-
-export const FieldSelectEntry: ComponentRegistryEntry = {
-	name: 'FieldSelect', category: 'atomic', tags: ["field","select"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldSelectWithContext {...props} />,
-}
-
-export const FieldTagsEntry: ComponentRegistryEntry = {
-	name: 'FieldTags', category: 'atomic', tags: ["field","tags","input"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTagsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldTagsWithContext {...props} />,
-}
-
-export const FieldTextEntry: ComponentRegistryEntry = {
-	name: 'FieldText', category: 'atomic', tags: ["field"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldTextWithContext {...props} />,
-}
-
-export const FieldTextareaEntry: ComponentRegistryEntry = {
-	name: 'FieldTextarea', category: 'atomic', tags: ["field"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTextareaNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldTextareaWithContext {...props} />,
-}
-
-export const FieldTimeEntry: ComponentRegistryEntry = {
-	name: 'FieldTime', category: 'atomic', tags: ["field","time"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTimeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <FieldTimeWithContext {...props} />,
-}
-
-export const FieldWrapperEntry: ComponentRegistryEntry = {
-	name: 'FieldWrapper', category: 'disposition', tags: ["field","wrapper"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldWrapperNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldWrapper.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['label']
-		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldWrapper.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['description']
-		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldWrapper.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['helpText']
-		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldWrapper.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['required']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldWrapper.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['error']
-		const empty = coerceProp(resolveExpressionValue(node['empty'], ctx), 'FieldWrapper.empty', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['empty']
-		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'FieldWrapper.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['id']
-		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldWrapper.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldWrapper.js').FieldWrapperProps['hideLabel']
-		return (
-			<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} empty={empty} id={id} hideLabel={hideLabel}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</FieldWrapper>
-		)
-	},
-}
-
 export const FormEntry: ComponentRegistryEntry = {
 	name: 'Form', category: 'composite', tags: ["form"],
 	nodeSchema: null as never,
@@ -1622,7 +1410,8 @@ export const FormEntry: ComponentRegistryEntry = {
 		const initialData = coerceProp(resolveExpressionValue(node['initialData'], ctx), 'Form.initialData', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/form/Form.js').FormProps['initialData']
 		const messages = coerceProp(resolveExpressionValue(node['messages'], ctx), 'Form.messages', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/form/Form.js').FormProps['messages']
 		const validate = coerceProp(resolveExpressionValue(node['validate'], ctx), 'Form.validate', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/Form.js').FormProps['validate']
-		return <Form fields={fields ? renderChildren(fields, registry, ctx) : null} actions={actions ? renderChildren(actions, registry, ctx) : null} onSubmit={onSubmit} initialData={initialData} messages={messages} validate={validate} />
+		const stickyActions = coerceProp(resolveExpressionValue(node['stickyActions'], ctx), 'Form.stickyActions', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/Form.js').FormProps['stickyActions']
+		return <Form fields={fields ? renderChildren(fields, registry, ctx) : null} actions={actions ? renderChildren(actions, registry, ctx) : null} onSubmit={onSubmit} initialData={initialData} messages={messages} validate={validate} stickyActions={stickyActions} />
 	},
 }
 
@@ -1631,13 +1420,6 @@ export const FormMessagesEntry: ComponentRegistryEntry = {
 	nodeSchema: null as never,
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FormMessagesNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: () => <FormMessages />,
-}
-
-export const TimePickerEntry: ComponentRegistryEntry = {
-	name: 'TimePicker', category: 'atomic', tags: ["field","time","clock"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: (props: RegistryRenderProps) => <TimePickerWithContext {...props} />,
 }
 
 export const UnsavedBadgeEntry: ComponentRegistryEntry = {
@@ -2838,6 +2620,225 @@ export const SwitchEntry: ComponentRegistryEntry = {
 	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SwitchNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
 	render: (props: RegistryRenderProps) => <SwitchWithContext {...props} />,
 }
+
+export const ButtonCancelEntry: ComponentRegistryEntry = {
+	name: 'ButtonCancel', category: 'atomic', tags: ["button","form-specific","action-bar-item"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonCancelNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonCancel.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js').ButtonCancelProps['label']
+		const onCancel = coerceProp(resolveExpressionValue(node['onCancel'], ctx), 'ButtonCancel.onCancel', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js').ButtonCancelProps['onCancel']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ButtonCancel.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js').ButtonCancelProps['disabled']
+		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ButtonCancel.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js').ButtonCancelProps['disabledReason']
+		return <ButtonCancel label={label} onCancel={onCancel} disabled={disabled} disabledReason={disabledReason} />
+	},
+}
+
+export const ButtonSaveEntry: ComponentRegistryEntry = {
+	name: 'ButtonSave', category: 'atomic', tags: ["button","form-specific"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonSaveNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonSave.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['label']
+		const onClick = coerceProp(resolveExpressionValue(node['onClick'], ctx), 'ButtonSave.onClick', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['onClick']
+		const isPending = coerceProp(resolveExpressionValue(node['isPending'], ctx), 'ButtonSave.isPending', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['isPending']
+		const hasChanges = coerceProp(resolveExpressionValue(node['hasChanges'], ctx), 'ButtonSave.hasChanges', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['hasChanges']
+		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ButtonSave.disabledReason', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['disabledReason']
+		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'ButtonSave.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js').ButtonSaveProps['loadingStyle']
+		return <ButtonSave label={label} onClick={onClick} isPending={isPending} hasChanges={hasChanges} disabledReason={disabledReason} loadingStyle={loadingStyle} />
+	},
+}
+
+export const ButtonSubmitEntry: ComponentRegistryEntry = {
+	name: 'ButtonSubmit', category: 'atomic', tags: ["button","form-specific"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ButtonSubmitNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ButtonSubmit.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['label']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ButtonSubmit.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['variant']
+		const pendingLabel = coerceProp(resolveExpressionValue(node['pendingLabel'], ctx), 'ButtonSubmit.pendingLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['pendingLabel']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ButtonSubmit.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['size']
+		const requireChanges = coerceProp(resolveExpressionValue(node['requireChanges'], ctx), 'ButtonSubmit.requireChanges', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['requireChanges']
+		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'ButtonSubmit.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js').ButtonSubmitProps['loadingStyle']
+		return <ButtonSubmit label={label} variant={variant} pendingLabel={pendingLabel} size={size} requireChanges={requireChanges} loadingStyle={loadingStyle} />
+	},
+}
+
+export const CronBuilderEntry: ComponentRegistryEntry = {
+	name: 'CronBuilder', category: 'composite', tags: ["cron","schedule","form"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CronBuilderNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'CronBuilder.value', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/dates/CronBuilder.js').CronBuilderProps['value']
+		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'CronBuilder.onChange', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/dates/CronBuilder.js').CronBuilderProps['onChange']
+		const onClose = coerceProp(resolveExpressionValue(node['onClose'], ctx), 'CronBuilder.onClose', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/dates/CronBuilder.js').CronBuilderProps['onClose']
+		return <CronBuilder value={value} onChange={onChange} onClose={onClose} />
+	},
+}
+
+export const DatePickerEntry: ComponentRegistryEntry = {
+	name: 'DatePicker', category: 'atomic', tags: ["field","date","calendar"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DatePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <DatePickerWithContext {...props} />,
+}
+
+export const DateRangePickerEntry: ComponentRegistryEntry = {
+	name: 'DateRangePicker', category: 'atomic', tags: ["field","date","range","calendar"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DateRangePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <DateRangePickerWithContext {...props} />,
+}
+
+export const TimePickerEntry: ComponentRegistryEntry = {
+	name: 'TimePicker', category: 'atomic', tags: ["field","time","clock"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimePickerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <TimePickerWithContext {...props} />,
+}
+
+export const FieldAsyncSelectEntry: ComponentRegistryEntry = {
+	name: 'FieldAsyncSelect', category: 'atomic', tags: ["field","async","select","search","combobox"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldAsyncSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldAsyncSelectWithContext {...props} />,
+}
+
+export const FieldAutocompleteEntry: ComponentRegistryEntry = {
+	name: 'FieldAutocomplete', category: 'atomic', tags: ["field","autocomplete","search"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldAutocompleteNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldAutocompleteWithContext {...props} />,
+}
+
+export const FieldDateEntry: ComponentRegistryEntry = {
+	name: 'FieldDate', category: 'atomic', tags: ["field","date"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldDateWithContext {...props} />,
+}
+
+export const FieldDateRangeEntry: ComponentRegistryEntry = {
+	name: 'FieldDateRange', category: 'atomic', tags: ["field","date","range"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateRangeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldDateRangeWithContext {...props} />,
+}
+
+export const FieldDateTimeEntry: ComponentRegistryEntry = {
+	name: 'FieldDateTime', category: 'atomic', tags: ["field","date","time","datetime"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldDateTimeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldDateTimeWithContext {...props} />,
+}
+
+export const FieldKeyValueListEntry: ComponentRegistryEntry = {
+	name: 'FieldKeyValueList', category: 'atomic', tags: ["field","key","value","rows","list"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldKeyValueListNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldKeyValueList.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldKeyValueList.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['description']
+		const rows = coerceProp(resolveExpressionValue(node['rows'], ctx), 'FieldKeyValueList.rows', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['rows']
+		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'FieldKeyValueList.onChange', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['onChange']
+		const keyLabel = coerceProp(resolveExpressionValue(node['keyLabel'], ctx), 'FieldKeyValueList.keyLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['keyLabel']
+		const valueLabel = coerceProp(resolveExpressionValue(node['valueLabel'], ctx), 'FieldKeyValueList.valueLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['valueLabel']
+		const keyPlaceholder = coerceProp(resolveExpressionValue(node['keyPlaceholder'], ctx), 'FieldKeyValueList.keyPlaceholder', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['keyPlaceholder']
+		const valuePlaceholder = coerceProp(resolveExpressionValue(node['valuePlaceholder'], ctx), 'FieldKeyValueList.valuePlaceholder', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['valuePlaceholder']
+		const keyType = coerceProp(resolveExpressionValue(node['keyType'], ctx), 'FieldKeyValueList.keyType', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['keyType']
+		const removeLabel = coerceProp(resolveExpressionValue(node['removeLabel'], ctx), 'FieldKeyValueList.removeLabel', 'function', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['removeLabel']
+		const addLabel = coerceProp(resolveExpressionValue(node['addLabel'], ctx), 'FieldKeyValueList.addLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['addLabel']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldKeyValueList.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldKeyValueList.js').FieldKeyValueListProps['disabled']
+		return <FieldKeyValueList label={label} description={description} rows={rows} onChange={onChange} keyLabel={keyLabel} valueLabel={valueLabel} keyPlaceholder={keyPlaceholder} valuePlaceholder={valuePlaceholder} keyType={keyType} removeLabel={removeLabel} addLabel={addLabel} disabled={disabled} />
+	},
+}
+
+export const FieldMultiSelectEntry: ComponentRegistryEntry = {
+	name: 'FieldMultiSelect', category: 'atomic', tags: ["field","multi-select"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldMultiSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldMultiSelectWithContext {...props} />,
+}
+
+export const FieldNumberEntry: ComponentRegistryEntry = {
+	name: 'FieldNumber', category: 'atomic', tags: ["field"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldNumberNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldNumberWithContext {...props} />,
+}
+
+export const FieldReadOnlyEntry: ComponentRegistryEntry = {
+	name: 'FieldReadOnly', category: 'atomic', tags: ["field","readonly"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldReadOnlyNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'FieldReadOnly.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['wrap']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldReadOnly.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldReadOnly.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldReadOnly.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['helpText']
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'FieldReadOnly.value', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['value']
+		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'FieldReadOnly.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['mono']
+		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'FieldReadOnly.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldReadOnly.js').FieldReadOnlyProps['copyable']
+		return <FieldReadOnly wrap={wrap} label={label} description={description} helpText={helpText} value={value} mono={mono} copyable={copyable} />
+	},
+}
+
+export const FieldSelectEntry: ComponentRegistryEntry = {
+	name: 'FieldSelect', category: 'atomic', tags: ["field","select"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldSelectNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldSelectWithContext {...props} />,
+}
+
+export const FieldTagsEntry: ComponentRegistryEntry = {
+	name: 'FieldTags', category: 'atomic', tags: ["field","tags","input"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTagsNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldTagsWithContext {...props} />,
+}
+
+export const FieldTextEntry: ComponentRegistryEntry = {
+	name: 'FieldText', category: 'atomic', tags: ["field"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldTextWithContext {...props} />,
+}
+
+export const FieldTextareaEntry: ComponentRegistryEntry = {
+	name: 'FieldTextarea', category: 'atomic', tags: ["field"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTextareaNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldTextareaWithContext {...props} />,
+}
+
+export const FieldTimeEntry: ComponentRegistryEntry = {
+	name: 'FieldTime', category: 'atomic', tags: ["field","time"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldTimeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: (props: RegistryRenderProps) => <FieldTimeWithContext {...props} />,
+}
+
+export const FieldWrapperEntry: ComponentRegistryEntry = {
+	name: 'FieldWrapper', category: 'disposition', tags: ["field","wrapper"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FieldWrapperNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'FieldWrapper.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['label']
+		const description = coerceProp(resolveExpressionValue(node['description'], ctx), 'FieldWrapper.description', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['description']
+		const helpText = coerceProp(resolveExpressionValue(node['helpText'], ctx), 'FieldWrapper.helpText', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['helpText']
+		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldWrapper.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['required']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldWrapper.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['error']
+		const empty = coerceProp(resolveExpressionValue(node['empty'], ctx), 'FieldWrapper.empty', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['empty']
+		const id = coerceProp(resolveExpressionValue(node['id'], ctx), 'FieldWrapper.id', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['id']
+		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldWrapper.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/fields/FieldWrapper.js').FieldWrapperProps['hideLabel']
+		return (
+			<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} empty={empty} id={id} hideLabel={hideLabel}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</FieldWrapper>
+		)
+	},
+}
 // ─── All entries ──────────────────────────────────────────────────────────────
 
 export const allEntries: ComponentRegistryEntry[] = [
@@ -2874,30 +2875,8 @@ export const allEntries: ComponentRegistryEntry[] = [
 	TimeBrushEntry,
 	TimeSeriesChartEntry,
 	VerticalTimelineEntry,
-	ButtonCancelEntry,
-	ButtonSaveEntry,
-	ButtonSubmitEntry,
-	CronBuilderEntry,
-	DatePickerEntry,
-	DateRangePickerEntry,
-	FieldAsyncSelectEntry,
-	FieldAutocompleteEntry,
-	FieldDateEntry,
-	FieldDateRangeEntry,
-	FieldDateTimeEntry,
-	FieldKeyValueListEntry,
-	FieldMultiSelectEntry,
-	FieldNumberEntry,
-	FieldReadOnlyEntry,
-	FieldSelectEntry,
-	FieldTagsEntry,
-	FieldTextEntry,
-	FieldTextareaEntry,
-	FieldTimeEntry,
-	FieldWrapperEntry,
 	FormEntry,
 	FormMessagesEntry,
-	TimePickerEntry,
 	UnsavedBadgeEntry,
 	ActionBarEntry,
 	CardEntry,
@@ -2968,6 +2947,28 @@ export const allEntries: ComponentRegistryEntry[] = [
 	RadioEntry,
 	RadioGroupEntry,
 	SwitchEntry,
+	ButtonCancelEntry,
+	ButtonSaveEntry,
+	ButtonSubmitEntry,
+	CronBuilderEntry,
+	DatePickerEntry,
+	DateRangePickerEntry,
+	TimePickerEntry,
+	FieldAsyncSelectEntry,
+	FieldAutocompleteEntry,
+	FieldDateEntry,
+	FieldDateRangeEntry,
+	FieldDateTimeEntry,
+	FieldKeyValueListEntry,
+	FieldMultiSelectEntry,
+	FieldNumberEntry,
+	FieldReadOnlyEntry,
+	FieldSelectEntry,
+	FieldTagsEntry,
+	FieldTextEntry,
+	FieldTextareaEntry,
+	FieldTimeEntry,
+	FieldWrapperEntry,
 ]
 
 // ─── Auto-detected metadata (allowedChildren, providesContext, requiresContext) ─
@@ -3016,38 +3017,11 @@ TimeBrushEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["data","doma
 TimeSeriesChartEntry.itemKeys = {"series":{"keys":["key","name","color","width","dots","pointColorKey","detailKey","gapDash","legend","kind","fromKey","decimals","showValue","axis"]},"bands":{"keys":["from","to","color","opacity","label"]},"rangeAreas":{"keys":["lowKey","highKey","name","color","opacity","legend"]},"legendItems":{"keys":["label","color"]}};
 TimeSeriesChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bands","data","domain","emptyMessage","gapDashAfterDays","height","initialWindow","legendItems","marginRight","rangeAreas","series","syncGroup","title","xFormat","xKey","yAxisWidth","yDecimals","yFormat","yIncludeZero","yRightAxisWidth","yRightDecimals","yRightFormat","yRightIncludeZero","yRightUnit","yUnit"] : [];
 VerticalTimelineEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","infoLabel","live","statusLabels","steps"] : [];
-ButtonCancelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","label","onCancel"] : [];
-ButtonSaveEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabledReason","hasChanges","isPending","label","loadingStyle","onClick"] : [];
-ButtonSaveEntry.requiresContext = ["FormContext"];
-ButtonSubmitEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","loadingStyle","pendingLabel","requireChanges","size","variant"] : [];
-ButtonSubmitEntry.requiresContext = ["FormContext"];
-CronBuilderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["onChange","onClose","value"] : [];
-DatePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","disabled","isDateDisabled","maxDate","minDate","onSelect","placeholder"] : [];
-DateRangePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","disabled","isDisabled","maxDate","minDate","onOpenChange","open","placeholder"] : [];
-FieldAsyncSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","debounceMs","description","disabled","error","helpText","label","loadOptions","loadSelected","name","noOptionsMessage","placeholder","required"] : [];
-FieldAutocompleteEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","helpText","label","onInputChange","options","placeholder","showAllOnFocus","strict"] : [];
-FieldDateEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","description","disabled","error","helpText","isDateDisabled","label","maxDate","minDate","placeholder","required"] : [];
-FieldDateRangeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","description","disabled","error","helpText","isDisabled","label","maxDate","minDate","placeholder","required"] : [];
-FieldDateTimeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","datePlaceholder","description","disabled","error","helpText","is12Hour","isDateDisabled","label","maxDate","minDate","minuteStep","onOpenChange","open","required","timePlaceholder"] : [];
-FieldKeyValueListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["addLabel","description","disabled","keyLabel","keyPlaceholder","keyType","label","onChange","removeLabel","rows","valueLabel","valuePlaceholder"] : [];
-FieldMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","label","maxSelected","name","options","placeholder","required"] : [];
-FieldNumberEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","label","max","min","onUnlimitedChange","required","suffix","unlimited","unlimitedValue"] : [];
-FieldReadOnlyEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copyable","description","helpText","label","mono","value","wrap"] : [];
-FieldReadOnlyEntry.requiresContext = ["ToastContext"];
-FieldSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","busy","description","disabled","error","helpText","hideLabel","label","options","placeholder","required","size"] : [];
-FieldTagsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actionParams","actionPending","addAction","addLabel","allowDuplicates","bind","countLabel","createLabel","description","disabled","error","helpText","label","listLabel","matchCountLabel","maxSuggestions","maxTags","name","onAction","placeholder","removeAction","required","suggestions"] : [];
-FieldTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaDescribedBy","autoComplete","bind","combobox","counter","data","description","error","helpText","hideLabel","icon","invalid","label","look","mono","onBlur","onKeyDown","readOnly","required","size","spellCheck","title","width"] : [];
-FieldTextareaEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["autoGrow","bare","bind","busy","description","disabled","elementRef","error","helpText","hideLabel","invalid","label","look","maxLength","maxRows","mono","onKeyDown","onPaste","placeholder","readOnly","required","rows"] : [];
-FieldTimeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","is12Hour","label","minuteStep","placeholder","required"] : [];
-FieldWrapperEntry.allowedChildren = {"items":["atomic"]};
-FieldWrapperEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["description","empty","error","helpText","hideLabel","id","items","label","required"] : [];
-FieldWrapperEntry.requiresContext = ["FormContext"];
 FormEntry.allowedChildren = {"fields":["field"],"actions":["action-bar","form-specific","button"]};
-FormEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","fields","initialData","messages","onSubmit","validate"] : [];
+FormEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","fields","initialData","messages","onSubmit","stickyActions","validate"] : [];
 FormEntry.providesContext = ["FormContext"];
 FormMessagesEntry.knownKeys = [];
 FormMessagesEntry.requiresContext = ["FormContext"];
-TimePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","disabled","is12Hour","minuteStep","onOpenChange","open","placeholder"] : [];
 UnsavedBadgeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["hasChanges"] : [];
 UnsavedBadgeEntry.requiresContext = ["FormContext"];
 ActionBarEntry.allowedChildren = {"items":["action-bar-item"]};
@@ -3157,3 +3131,30 @@ LiveToggleEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["live","onC
 RadioEntry.knownKeys = [];
 RadioGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","hideLabel","label","options","orientation"] : [];
 SwitchEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","label","size"] : [];
+ButtonCancelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","label","onCancel"] : [];
+ButtonSaveEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabledReason","hasChanges","isPending","label","loadingStyle","onClick"] : [];
+ButtonSaveEntry.requiresContext = ["FormContext"];
+ButtonSubmitEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","loadingStyle","pendingLabel","requireChanges","size","variant"] : [];
+ButtonSubmitEntry.requiresContext = ["FormContext"];
+CronBuilderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["onChange","onClose","value"] : [];
+DatePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","disabled","isDateDisabled","maxDate","minDate","onSelect","placeholder"] : [];
+DateRangePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","disabled","isDisabled","maxDate","minDate","onOpenChange","open","placeholder"] : [];
+TimePickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","disabled","is12Hour","minuteStep","onOpenChange","open","placeholder"] : [];
+FieldAsyncSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","debounceMs","description","disabled","error","helpText","label","loadOptions","loadSelected","name","noOptionsMessage","placeholder","required"] : [];
+FieldAutocompleteEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","helpText","label","onInputChange","options","placeholder","showAllOnFocus","strict"] : [];
+FieldDateEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","description","disabled","error","helpText","isDateDisabled","label","maxDate","minDate","placeholder","required"] : [];
+FieldDateRangeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","description","disabled","error","helpText","isDisabled","label","maxDate","minDate","placeholder","required"] : [];
+FieldDateTimeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","dateFormat","datePlaceholder","description","disabled","error","helpText","is12Hour","isDateDisabled","label","maxDate","minDate","minuteStep","onOpenChange","open","required","timePlaceholder"] : [];
+FieldKeyValueListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["addLabel","description","disabled","keyLabel","keyPlaceholder","keyType","label","onChange","removeLabel","rows","valueLabel","valuePlaceholder"] : [];
+FieldMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","label","maxSelected","name","options","placeholder","required"] : [];
+FieldNumberEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","label","max","min","onUnlimitedChange","required","suffix","unlimited","unlimitedValue"] : [];
+FieldReadOnlyEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copyable","description","helpText","label","mono","value","wrap"] : [];
+FieldReadOnlyEntry.requiresContext = ["ToastContext"];
+FieldSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","busy","description","disabled","error","helpText","hideLabel","label","options","placeholder","required","size"] : [];
+FieldTagsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actionParams","actionPending","addAction","addLabel","allowDuplicates","bind","countLabel","createLabel","description","disabled","error","helpText","label","listLabel","matchCountLabel","maxSuggestions","maxTags","name","onAction","placeholder","removeAction","required","suggestions"] : [];
+FieldTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaDescribedBy","autoComplete","bind","combobox","counter","data","description","error","helpText","hideLabel","icon","invalid","label","look","mono","onBlur","onKeyDown","readOnly","required","size","spellCheck","title","width"] : [];
+FieldTextareaEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["autoGrow","bare","bind","busy","description","disabled","elementRef","error","helpText","hideLabel","invalid","label","look","maxLength","maxRows","mono","onKeyDown","onPaste","placeholder","readOnly","required","rows"] : [];
+FieldTimeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","is12Hour","label","minuteStep","placeholder","required"] : [];
+FieldWrapperEntry.allowedChildren = {"items":["atomic"]};
+FieldWrapperEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["description","empty","error","helpText","hideLabel","id","items","label","required"] : [];
+FieldWrapperEntry.requiresContext = ["FormContext"];
