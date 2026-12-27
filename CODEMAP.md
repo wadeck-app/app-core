@@ -27,7 +27,16 @@ Private `@wadeck-app/app-core-server`: the host (Fastify app, module loader). `e
 |---|---|
 | Process entry (`tsx watch src/index.ts`), `startServer`, `buildServer` (composition root; stays at the root: it resolves `public/` from its own depth) | `src/index.ts`, `src/start.ts`, `src/server.ts` |
 | Tiny shared helpers (errors, isRecord, pathHint, hookTimeout) | `src/util/` |
+| Profile (dev/prod), config dir, port and port file, CLI machine token, dev flags, instance label | `src/config/` |
+| Manifest schema, contributions and `requires` checks, slot ids, module id, indicator words, load order | `src/manifest/` |
+| Module life at run time: `ModuleManager` (`loader.ts`), context, routes registry, state, cache, registry files, reload gate | `src/modules/` |
+| Views, dsl-lib bundle serving and shared-version check, A/B test scan | `src/dsl/` |
+| Request guard, jitter, conditional GET and etag, CSP, client log route | `src/http/` |
+| Self-update state and route | `src/update/` |
+| What the CLI checked: minimum CLI version, layer ratchet | `src/checker/` |
 | PIN, tokens, lockout, guards, auth routes | `src/auth/` |
-| `/api/modules`, `/api/slots` routes | `src/routes/` |
+| `/api/modules`, `/api/modules` events, `/api/slots` routes | `src/routes/` |
+| Helpers of `scripts/dev-all.mjs` | `dev/` |
+| Tests (mostly `buildServer` integration tests) | `test/` |
 
 Commands (from `packages/server`): `../../node_modules/.bin/tsc --build` (build), `../../node_modules/.bin/vitest run`, `../../node_modules/.bin/tsc --noEmit -p tsconfig.tests.json`.
