@@ -55,3 +55,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `install-local`, `init`, `pin`, login startup | `src/install/` |
 | `serve`, standalone application (`--module`), shell version preflight | `src/serve/` |
 | `dev` (serve a module, rebuild on change), its required modules, source watcher | `src/dev/` |
+| `package` (`dist-module/`), shared-package plugin, stylesheet pruning | `src/package/` |

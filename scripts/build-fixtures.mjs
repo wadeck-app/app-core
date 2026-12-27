@@ -4,7 +4,7 @@
 //   node scripts/build-fixtures.mjs [--out-root <dir>]
 //
 // Order from a clean checkout: `npm install`, `npm run build` (this script imports the compiled
-// packages/app-core-cli/dist/package.js, and the server tests need the other builds), then this script.
+// packages/app-core-cli/dist/package/package.js, and the server tests need the other builds), then this script.
 // `npm test`, `npm run test:app`, `npm run test:cli` and `npm run test:all` run it first (pretest hooks).
 // No network is used: the in-process import avoids the CLI entry point and its background updater.
 //
@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixturesRoot = path.join(repoRoot, 'packages', 'test-app-modules');
-const packageEntry = path.join(repoRoot, 'packages', 'app-core-cli', 'dist', 'package.js');
+const packageEntry = path.join(repoRoot, 'packages', 'app-core-cli', 'dist', 'package', 'package.js');
 
 // The version stamped into each fixture's manifest: the values the tests assert. The v2 lifecycle fixture
 // is a second module folder with the same id, so the update (swap) tests have a newer version to load.

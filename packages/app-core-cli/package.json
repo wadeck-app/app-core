@@ -9,6 +9,7 @@
     "#common/*.js": { "source": "./src/common/*.ts", "default": "./dist/common/*.js" },
     "#providers/*.js": { "source": "./src/providers/*.ts", "default": "./dist/providers/*.js" },
     "#dev/*.js": { "source": "./src/dev/*.ts", "default": "./dist/dev/*.js" },
+    "#package/*.js": { "source": "./src/package/*.ts", "default": "./dist/package/*.js" },
     "#test-helpers/*.js": { "source": "./src/test-helpers/*.ts" }
   },
   "files": [

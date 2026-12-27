@@ -6,10 +6,10 @@ import * as url from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildServer } from '@wadeck-app/app-core-server/server';
 import { ModuleManager } from '@wadeck-app/app-core-server/loader';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
-const cliEntry = path.join(__dirname, '../dist/cli.js');
+const cliEntry = path.join(__dirname, '../../dist/cli.js');
 
 const dirs: string[] = [];
 

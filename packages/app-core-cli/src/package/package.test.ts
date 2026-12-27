@@ -4,9 +4,9 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { packageModule, parsePackageArgs, resolveVersion, validatePackagedOutput } from './package.js';
-import { validateManifestFile } from './common/validate.js';
-import { CLI_VERSION } from './cliVersion.js';
-import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { validateManifestFile } from '#common/validate.js';
+import { CLI_VERSION } from '../cliVersion.js';
+import { BASE_MANIFEST, DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 

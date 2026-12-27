@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { packageModule } from './package.js';
-import { DSL_COMPONENT_FILES, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { DSL_COMPONENT_FILES, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 afterEach(() => {

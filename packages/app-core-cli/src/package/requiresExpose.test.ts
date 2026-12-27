@@ -3,10 +3,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer } from '@wadeck-app/app-core-server/server';
-import { checkModule, type CheckIssue } from './check.js';
+import { checkModule, type CheckIssue } from '../check.js';
 import { packageModule, parsePackageArgs } from './package.js';
-import { parseLinkArgs } from './providers/providers.js';
-import { BASE_MANIFEST, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { parseLinkArgs } from '#providers/providers.js';
+import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 

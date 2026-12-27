@@ -13,7 +13,7 @@ import { startPeriodicUpdate } from './update/periodicUpdate.js';
 import { startRestartOnUpdate } from './update/restart/restartOnUpdate.js';
 import { describeAppUpdate, resolveUpdateOptions } from '@wadeck-app/app-core-server/appUpdate';
 import { checkModule, formatCheckIssues } from './check.js';
-import { DEFAULT_OUT_DIR, packageModule, parsePackageArgs, resolveVersion } from './package.js';
+import { DEFAULT_OUT_DIR, packageModule, parsePackageArgs, resolveVersion } from './package/package.js';
 import { parseLinkArgs } from './providers/providers.js';
 import { INIT_USAGE, initModule, parseInitArgs } from './install/init.js';
 import { shellWarningsForModule } from './serve/shellPreflight.js';

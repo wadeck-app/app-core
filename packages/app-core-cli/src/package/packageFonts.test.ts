@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { packageModule } from './package.js';
-import { BASE_MANIFEST, makeModule, removeModule } from './test-helpers/makeModule.js';
+import { BASE_MANIFEST, makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 

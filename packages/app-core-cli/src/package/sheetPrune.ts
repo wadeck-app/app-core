@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss, { type AtRule, type ChildNode, type Container, type Rule } from 'postcss';
-import { findInPublic } from './common/bundledPublic.js';
+import { findInPublic } from '#common/bundledPublic.js';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 
 export interface PruneResult {

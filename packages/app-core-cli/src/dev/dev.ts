@@ -10,7 +10,7 @@ import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { writeLoadedVersion } from '@wadeck-app/app-core-server/moduleState';
 import { bundledPublicDir } from '#common/bundledPublic.js';
 import { OUTPUT_DIR } from '#common/outputDir.js';
-import { packageModule } from '../package.js';
+import { packageModule } from '#package/package.js';
 import { LINK_USAGE, parseLinkValue, type Links } from '#providers/providers.js';
 import { validateManifestFile } from '#common/validate.js';
 import { resolveDevDependencies } from './devDependencies.js';

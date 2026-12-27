@@ -2,9 +2,9 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { checkModule } from './check.js';
+import { checkModule } from '../check.js';
 import { packageModule, validatePackagedOutput } from './package.js';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 const dirs: string[] = [];
 
