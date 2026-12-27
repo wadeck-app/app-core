@@ -493,3 +493,14 @@ describe('checkModule: src/dsl-forks', () => {
     expect(only(issues, 'src/dsl-forks/Fork.tsx').problem).toContain('src/dsl-forks must not import from src/backend');
   });
 });
+
+describe('checkModule: README.md files', () => {
+  it('accepts a README.md in src and in every source folder, and still refuses another .md', async () => {
+    const readmes = ['src/README.md', 'src/backend/README.md', 'src/dsl-views/README.md', 'src/dsl-components/README.md', 'src/dsl-scenarios/README.md', 'src/commons/README.md', 'src/dsl-views/sub/README.md'];
+    const issues = await issuesOf(Object.fromEntries(readmes.map((file) => [file, '# Folder\n'])));
+    expect(issues.filter((i) => i.file.endsWith('README.md'))).toEqual([]);
+    const other = await issuesOf({ 'src/NOTES.md': '# x\n', 'src/dsl-views/NOTES.md': '# x\n' });
+    expect(other.some((i) => i.file === 'src/NOTES.md' && /not allowed directly under src/.test(i.problem))).toBe(true);
+    expect(other.some((i) => i.file === 'src/dsl-views/NOTES.md' && /only .yaml/.test(i.problem))).toBe(true);
+  });
+});

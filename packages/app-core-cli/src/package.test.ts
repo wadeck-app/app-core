@@ -249,6 +249,17 @@ describe('packageModule: output manifest and views', () => {
     expect(result.warnings[0]).toMatch(/not referenced/);
   });
 
+  it('packages a module with README.md files in src and in the views folder, with no warning and no README in the output', async () => {
+    const out = outDir();
+    const result = await packageModule({
+      moduleDir: module_({ 'src/README.md': '# src\n', 'src/dsl-views/README.md': '# views\n', 'src/backend/README.md': '# backend\n' }),
+      outDir: out,
+      version: '1.0.0',
+    });
+    expect(result.warnings).toEqual([]);
+    expect(listAll(out).filter((f) => f.endsWith('README.md'))).toEqual([]);
+  });
+
   it('refuses, naming file and node, a built-in container that uses "children:" instead of "items:" (it would render blank): the views are compiled by check', async () => {
     const view = '$type: VerticalStack\nitems:\n  - $type: Card\n    children:\n      - $type: Badge\n        label: x\n';
     const failure = await packageModule({ moduleDir: module_({ 'src/dsl-views/home.yaml': view }), outDir: outDir(), version: '1.0.0' }).then(

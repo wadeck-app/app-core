@@ -7,7 +7,7 @@ import type { Manifest, SourceManifest } from '@wadeck-app/app-core-sdk';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { appCoreShared } from './appCoreShared.js';
 import { CLI_VERSION } from './cliVersion.js';
-import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
+import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, formatCheckIssues, isReadme, OUTPUT_DIR, TYPES_OUTPUT } from './check.js';
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
 import { generateOwnKeys } from './ownKeys.js';
@@ -266,7 +266,7 @@ function emitViews(moduleDir: string, outDir: string, manifest: SourceManifest, 
   });
 
   for (const file of listFiles(viewsRoot)) {
-    if (!referenced.has(file)) {
+    if (!referenced.has(file) && !isReadme(path.basename(file))) {
       warnings.push(
         `${toPosix(path.relative(moduleDir, file))} is not referenced by manifest.json, so it is not packaged. Reference it from an extensionPoint, or delete it.`,
       );

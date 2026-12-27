@@ -70,6 +70,11 @@ const ROOT_DIRS = new Set(['src', OUTPUT_DIR, 'node_modules']);
 const ROOT_FILES = new Set(['manifest.json', 'package.json', 'package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock']);
 const ROOT_FILE_PATTERNS = [/^README(\..+)?$/i, /^LICENSE(\..+)?$/i, /^CHANGELOG(\..+)?$/i, /^tsconfig(\..+)?\.json$/, /\.config\.(?:[cm]?[jt]s|json)$/];
 const VIEW_EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
+
+// Every folder of a project has a README.md (the user's layout rule): src and every folder under it may carry one. It is documentation, never a source file.
+export function isReadme(fileName: string): boolean {
+  return fileName === 'README.md';
+}
 const CODE_EXTENSION = /\.[cm]?[jt]sx?$/;
 const JSX_EXTENSION = /\.[jt]sx$/;
 const NODE_BUILTINS = new Set(builtinModules);
@@ -337,6 +342,8 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
     }
     if (!entry.isDirectory() && rel === LEGACY_DSL_TYPES_FILE) {
       issues.push({ file: rel, problem: `${LEGACY_DSL_TYPES_FILE} is no longer accepted since ${LEGACY_DSL_TYPES_UNTIL}`, fix: `Move it to ${DSL_TYPES_FILE} (it re-exports the types the backend routes declare) and fix its relative paths.` });
+    } else if (!entry.isDirectory() && isReadme(entry.name)) {
+      continue;
     } else if (!entry.isDirectory()) {
       issues.push({ file: rel, problem: 'files are not allowed directly under src', fix: `Move it into one of src/${SRC_DIRS.join(', src/')}.` });
     } else if (!(SRC_DIRS as readonly string[]).includes(entry.name)) {
@@ -356,6 +363,9 @@ async function checkSrc(moduleDir: string, issues: CheckIssue[]): Promise<Map<st
     for (const abs of listFiles(folderDir)) {
       const rel = toPosix(path.relative(moduleDir, abs));
       const ext = path.extname(abs).toLowerCase();
+      if (isReadme(path.basename(abs))) {
+        continue;
+      }
       if (folder === 'dsl-views' && !VIEW_EXTENSIONS.has(ext)) {
         issues.push({ file: rel, problem: `only .yaml, .yml and .json files are allowed in src/dsl-views, got "${ext || '(no extension)'}"`, fix: 'Move code to src/dsl-components (React) or src/backend, or delete the file.' });
         continue;
