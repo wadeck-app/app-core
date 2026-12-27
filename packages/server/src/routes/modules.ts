@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { checkerProblem } from '../checker/checkerGate.js';
 import { getErrorMessage } from '../util/errors.js';
-import { SharedVersionError } from '../dslLib.js';
+import { SharedVersionError } from '../dsl/dslLib.js';
 import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest/manifest.js';
 import { hasRegistryEntry, removeRegistryEntry, writeRegistryEntry, type RegistryEntry } from '../registry.js';
 import { ManifestFileError, ModuleRequirementError, newChangeReport, type ChangeReport, type ModuleManager } from '../loader.js';

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { layerLegacySheet } from '../src/dslLib.js';
+import { layerLegacySheet } from '../src/dsl/dslLib.js';
 
 describe('layerLegacySheet', () => {
   it('puts a sheet without layers in tw-base, so the shell layers (tw-state...) win over its plain .hidden/.block', () => {

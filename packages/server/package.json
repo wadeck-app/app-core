@@ -12,7 +12,7 @@
     "./loader": { "import": "./dist/loader.js", "types": "./dist/loader.d.ts" },
     "./registry": { "import": "./dist/registry.js", "types": "./dist/registry.d.ts" },
     "./configDir": { "import": "./dist/config/configDir.js", "types": "./dist/config/configDir.d.ts" },
-    "./dslLib": { "import": "./dist/dslLib.js", "types": "./dist/dslLib.d.ts" },
+    "./dslLib": { "import": "./dist/dsl/dslLib.js", "types": "./dist/dsl/dslLib.d.ts" },
     "./port": { "import": "./dist/config/port.js", "types": "./dist/config/port.d.ts" },
     "./profile": { "import": "./dist/config/profile.js", "types": "./dist/config/profile.d.ts" },
     "./cliToken": { "import": "./dist/config/cliToken.js", "types": "./dist/config/cliToken.d.ts" },

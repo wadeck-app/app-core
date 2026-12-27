@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseManifest, parseSourceManifest } from '../src/manifest/manifest.js';
-import { libContentType } from '../src/dslLib.js';
+import { libContentType } from '../src/dsl/dslLib.js';
 
 const widget = { kind: 'widget', slot: 'dashboard', view: { type: 'inline', value: { $type: 'Badge', label: 'x' } } };
 const built = (fonts: unknown) => ({ id: 'm1', version: '1.0.0', backendEntryPath: './b.cjs', extensionPoints: [widget], fonts });

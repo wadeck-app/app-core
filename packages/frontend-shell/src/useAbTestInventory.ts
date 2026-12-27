@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getErrorMessage } from './errors.js';
 
-// An extension point of a module (server/src/abTestScan.ts PointRef): what is needed to link to where it is shown.
+// An extension point of a module (server/src/dsl/abTestScan.ts PointRef): what is needed to link to where it is shown.
 export interface PointRef {
   moduleId: string;
   index: number;
@@ -11,7 +11,7 @@ export interface PointRef {
   label?: string;
 }
 
-// Mirrors GET /api/ab-tests (server/src/abTestScan.ts): the A/B tests the installed modules declare, over all their pages.
+// Mirrors GET /api/ab-tests (server/src/dsl/abTestScan.ts): the A/B tests the installed modules declare, over all their pages.
 export interface AbTestInventory {
   // Declared in a view of a module (`$type: AbTest`): exact.
   exact: number;

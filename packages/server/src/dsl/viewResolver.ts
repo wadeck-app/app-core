@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { load as parseYaml, dump as dumpYaml } from 'js-yaml';
-import type { ExtensionPoint } from './manifest/manifest.js';
+import type { ExtensionPoint } from '../manifest/manifest.js';
 
 // A module's UI is DSL view data (YAML/JSON with a `$type` discriminator),
 // never code. Resolving it is just reading+parsing data -- no module loading,

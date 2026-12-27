@@ -10,7 +10,7 @@ import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './http/r
 import { jitterMaxFrom, registerRequestJitter } from './http/requestJitter.js';
 import { ensureCliToken } from './config/cliToken.js';
 import { createRegisterGuard, resolveRegisterProtection } from './auth/registerGuard.js';
-import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
+import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dsl/dslLib.js';
 import { ModuleManager } from './loader.js';
 import { resolveConfigDir, resolveModulesDir } from './config/configDir.js';
 import { readInstance } from './config/instance.js';
@@ -19,7 +19,7 @@ import { getErrorMessage } from './util/errors.js';
 import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
 import { etagHook } from './http/conditionalGet.js';
 import { registerCsp, resolveCspMode, type CspMode } from './http/csp.js';
-import { inventoryAbTests } from './abTestScan.js';
+import { inventoryAbTests } from './dsl/abTestScan.js';
 import { authRoutes } from './auth/routes.js';
 import { refuseUnlessElevated } from './auth/guard.js';
 import { appUpdateRoutes, resolveUpdateOptions, type AppUpdateOptions } from './update/appUpdate.js';

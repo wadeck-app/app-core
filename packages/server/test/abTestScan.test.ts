@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { scanComponentText, scanViews } from '../src/abTestScan.js';
+import { scanComponentText, scanViews } from '../src/dsl/abTestScan.js';
 import { buildServer } from '../src/server.js';
 
 const point = (view: unknown, extra: Record<string, unknown> = {}) => ({ kind: 'page', slot: 'nav', view, rawYaml: '', ...extra });
