@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FieldText } from '@wadeck-app/dsl-ui';
-import { validateField, type Field } from './instanceSettings.js';
+import { validateField, type Field } from '../model/instanceSettings.js';
 
 // A text field that stores what is typed while it is valid and says why it is not when it is not (never clamps, never stores a bad value).
 // `value` is what is stored: when it changes from elsewhere (reset, the picker) the field shows it.

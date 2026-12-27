@@ -1,9 +1,9 @@
 import React from 'react';
 import { RadioGroup, Switch } from '@wadeck-app/dsl-ui';
 import { ColourSection } from './ColourSection.js';
-import { LIMITS, SIZES, patchOverrides, type Size } from './instanceSettings.js';
+import { LIMITS, SIZES, patchOverrides, type Size } from '../model/instanceSettings.js';
 import { CheckedText } from './CheckedText.js';
-import { useEffectiveInstance } from './useInstance.js';
+import { useEffectiveInstance } from '../model/useInstance.js';
 
 export function LabelSection({ colour = true }: { colour?: boolean }): React.ReactElement {
   const eff = useEffectiveInstance();

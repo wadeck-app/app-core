@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AppShell, IconButton, useRootAccent, type ShellItem, type ShellLinkProps, type ShellMenu } from '@wadeck-app/dsl-ui';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { TrailRow } from './trail/TrailRow.js';
-import { InstanceBrand } from '../instance/InstanceBrand.js';
+import { InstanceBrand } from '../instance/brand/InstanceBrand.js';
 import { useMenuCollapsed } from './menu/useMenuCollapsed.js';
 import { Logo, moduleColor } from './menu/Logo.js';
 import { NavSettings } from './menu/NavSettings.js';

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetServerLink } from '../http/serverLink.js';
-import { InstanceBrand } from './InstanceBrand.js';
+import { resetServerLink } from '#src/http/serverLink.js';
+import { InstanceBrand } from '../brand/InstanceBrand.js';
 import { InstanceProvider } from './useInstance.js';
 
 describe('InstanceProvider: a restart of app-core', () => {

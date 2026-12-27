@@ -8,7 +8,7 @@ import { LockControl } from '#src/auth/LockControl.js';
 import { UpdateControl } from '#src/update/UpdateControl.js';
 import { ScenarioControl } from '#src/scenarios/controls/ScenarioControls.js';
 import { ThemeControls } from '#src/theme/ThemeControls.js';
-import { InstanceControl } from '#src/instance/InstanceControl.js';
+import { InstanceControl } from '#src/instance/editor/InstanceControl.js';
 import { TopBarPopover } from './TopBarPopover.js';
 import { useNarrowBar } from './useNarrowBar.js';
 

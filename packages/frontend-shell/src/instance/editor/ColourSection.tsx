@@ -2,9 +2,9 @@ import React from 'react';
 import { ColorPicker, RadioGroup } from '@wadeck-app/dsl-ui';
 import { CheckedText } from './CheckedText.js';
 import { ColorArea } from './ColorArea.js';
-import { readableTextOn } from './instanceColor.js';
-import { isHex, patchOverrides } from './instanceSettings.js';
-import { useEffectiveInstance } from './useInstance.js';
+import { readableTextOn } from '../model/instanceColor.js';
+import { isHex, patchOverrides } from '../model/instanceSettings.js';
+import { useEffectiveInstance } from '../model/useInstance.js';
 
 // Presets: Tailwind 600 shades, readable as text once mixed with the theme text color.
 const PRESETS = [

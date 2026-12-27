@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { getErrorMessage } from '../http/errors.js';
-import { fetchWithRetry } from '../http/fetchRetry.js';
+import { getErrorMessage } from '#src/http/errors.js';
+import { fetchWithRetry } from '#src/http/fetchRetry.js';
 import { resolve, useOverrides, type Effective } from './instanceSettings.js';
 
 export interface Instance {

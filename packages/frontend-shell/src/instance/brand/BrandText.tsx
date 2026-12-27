@@ -1,5 +1,5 @@
 import React from 'react';
-import { SIZE_EM, type Effective } from './instanceSettings.js';
+import { SIZE_EM, type Effective } from '../model/instanceSettings.js';
 
 // The label of the top bar. A fixed color and the primary color are both pulled toward the text color of the theme, so they stay readable in
 // light and dark (the primary one is a theme token: no fixed color). Without a color the theme's own text color applies.

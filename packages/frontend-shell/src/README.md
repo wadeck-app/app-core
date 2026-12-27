@@ -17,4 +17,5 @@ The shell: React app built by Vite (`index.html` loads `main.tsx`). Cross-folder
 - `actions/`, `alerts/`, `dates/`, `sources/`: unchanged.
 - `layout/`: the frame (`menu/`, `trail/`, `topbar/`, `indicators/`).
 - `scenarios/`: `session/`, `fetching/`, `controls/`.
-- `auth/`, `instance/`: over the 12-file cap, split pending.
+- `instance/`: `model/`, `brand/`, `editor/`.
+- `auth/`: over the 12-file cap, split pending.

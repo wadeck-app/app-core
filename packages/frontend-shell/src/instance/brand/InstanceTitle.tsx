@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { composeTitle } from './titleCompose.js';
-import { useEffectiveInstance } from './useInstance.js';
+import { composeTitle } from '../model/titleCompose.js';
+import { useEffectiveInstance } from '../model/useInstance.js';
 
 // The title the page itself gave (index.html's, or what a page set later), without the prefix: the preview of the control shows it.
 let baseTitle = typeof document === 'undefined' ? '' : document.title;

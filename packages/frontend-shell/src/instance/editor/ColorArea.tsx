@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Slider } from '@wadeck-app/dsl-ui';
-import { hexToHsv, hsvToHex, type Hsv } from './colorSpace.js';
+import { hexToHsv, hsvToHex, type Hsv } from '../model/colorSpace.js';
 
 const STEP = 0.02;
 const clamp = (v: number): number => Math.min(1, Math.max(0, v));

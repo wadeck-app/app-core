@@ -1,5 +1,5 @@
 import React from 'react';
-import { useInstanceState } from './useInstance.js';
+import { useInstanceState } from '../model/useInstance.js';
 
 // The visible error of a refused instance.json: not a blank page, not the default look in silence.
 export function InstanceNotice(): React.ReactElement | null {

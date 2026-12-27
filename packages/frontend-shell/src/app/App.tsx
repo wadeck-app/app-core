@@ -27,9 +27,9 @@ import { useModules } from '../modules/useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from '../host/useModuleLibs.js';
 import { UnknownComponentHost } from '../modules/UnknownComponentHost.js';
 import { useModuleFonts } from '../host/moduleFonts.js';
-import { InstanceNotice } from '../instance/InstanceNotice.js';
-import { InstanceProvider } from '../instance/useInstance.js';
-import { InstanceTitle } from '../instance/InstanceTitle.js';
+import { InstanceNotice } from '../instance/brand/InstanceNotice.js';
+import { InstanceProvider } from '../instance/model/useInstance.js';
+import { InstanceTitle } from '../instance/brand/InstanceTitle.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from '../modules/types.js';
 // Registers the NestedPage node served for a contribution that runs its own sources (NestedPage.tsx).
 import '../modules/NestedPage.js';

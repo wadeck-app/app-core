@@ -1,7 +1,7 @@
 import React from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { resetOverrides, useOverrides } from './instanceSettings.js';
-import { useInstanceState } from './useInstance.js';
+import { resetOverrides, useOverrides } from '../model/instanceSettings.js';
+import { useInstanceState } from '../model/useInstance.js';
 
 export function ResetRow(): React.ReactElement {
   const overrides = useOverrides();

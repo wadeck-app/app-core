@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckedText } from './CheckedText.js';
-import { LIMITS, patchOverrides } from './instanceSettings.js';
-import { useEffectiveInstance } from './useInstance.js';
+import { LIMITS, patchOverrides } from '../model/instanceSettings.js';
+import { useEffectiveInstance } from '../model/useInstance.js';
 
 export function TitleSection(): React.ReactElement {
   const eff = useEffectiveInstance();

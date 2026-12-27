@@ -1,8 +1,8 @@
 import React from 'react';
-import { BrandText } from './BrandText.js';
-import { currentBaseTitle } from './InstanceTitle.js';
-import { composeTitle } from './titleCompose.js';
-import { useEffectiveInstance } from './useInstance.js';
+import { BrandText } from '../brand/BrandText.js';
+import { currentBaseTitle } from '../brand/InstanceTitle.js';
+import { composeTitle } from '../model/titleCompose.js';
+import { useEffectiveInstance } from '../model/useInstance.js';
 
 // What the tab and the top bar will show, as typed.
 export function InstancePreview(): React.ReactElement {

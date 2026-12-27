@@ -82,4 +82,5 @@ Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders un
 | Module list (`useModules`, `types.ts` = `/api/modules` shape), module pages, views and widgets, the Modules page, unknown components | `src/modules/` |
 | Frame: side menu (`menu/`), trail and third-level tabs (`trail/`), top bar (`topbar/`), indicators (`indicators/`) | `src/layout/` |
 | Scenarios of a page: load and run (`session/`), answer requests (`fetching/`), flask control (`controls/`) | `src/scenarios/` |
-| Not regrouped yet (over the cap): PIN and access; instance label and colour; plus `actions/`, `alerts/`, `dates/`, `sources/` | `src/auth/`, `src/instance/`, `src/actions/`, `src/alerts/`, `src/dates/`, `src/sources/` |
+| Instance label, tab title and colour: model (`model/`), brand (`brand/`), configuration popover (`editor/`) | `src/instance/` |
+| Not regrouped yet (over the cap): PIN and access; plus `actions/`, `alerts/`, `dates/`, `sources/` | `src/auth/`, `src/actions/`, `src/alerts/`, `src/dates/`, `src/sources/` |

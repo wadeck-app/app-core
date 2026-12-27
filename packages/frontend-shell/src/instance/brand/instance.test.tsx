@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstanceBrand } from './InstanceBrand.js';
-import { InstanceControl } from './InstanceControl.js';
+import { InstanceControl } from '../editor/InstanceControl.js';
 import { InstanceTitle } from './InstanceTitle.js';
-import { SETTINGS_KEY } from './instanceSettings.js';
+import { SETTINGS_KEY } from '../model/instanceSettings.js';
 import { InstanceNotice } from './InstanceNotice.js';
-import { InstanceProvider } from './useInstance.js';
+import { InstanceProvider } from '../model/useInstance.js';
 
 const INSTANCE_FILE = join(tmpdir(), 'cfg', 'instance.json');
 
