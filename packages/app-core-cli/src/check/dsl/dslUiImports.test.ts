@@ -2,11 +2,11 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkModule } from './check.js';
+import { checkModule } from '../../check.js';
 import { checkDslUiImports } from './dslUiImports.js';
-import { loadViewCheckContext } from './check/views/viewDiagnostics.js';
+import { loadViewCheckContext } from '../views/viewDiagnostics.js';
 
-const example = path.resolve(import.meta.dirname, '../../test-app-modules/app-module-example');
+const example = path.resolve(import.meta.dirname, '../../../../test-app-modules/app-module-example');
 
 // A lib imports `{ Foo } from '@wadeck-app/dsl-ui'` and the shell's copy has no Foo: the page fails at run time with "Element type is invalid ... undefined".
 describe('named imports of the components of a module against the dsl-ui exports of the shell', () => {

@@ -3,7 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkTypedBindings, resolveModuleTsc } from './typedBindings.js';
-import { makeModule, removeModule } from './test-helpers/makeModule.js';
+import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 
 // The shell's type of a real dsl-ui component, as the generated entries of the shell give it (`Progress.value` and `Progress.max` are `number | undefined`).
 // Written here, not read from public/build-info.json: that file only exists after `npm run build:full`, which CI does not run before the tests.

@@ -11,11 +11,11 @@ import { menuSlotProvider, splitCustomSlot } from '@wadeck-app/app-core-server/s
 import { OUTPUT_DIR } from './common/outputDir.js';
 import { findProvider, type Links } from './providers/providers.js';
 import { validateSourceManifestFile } from './common/validate.js';
-import { checkDslUiVersion } from './dslVersion.js';
+import { checkDslUiVersion } from './check/dsl/dslVersion.js';
 import { loadIconCheck } from './check/views/iconNames.js';
-import { checkDslUiImports } from './dslUiImports.js';
+import { checkDslUiImports } from './check/dsl/dslUiImports.js';
 import { unusedStylesheetWarning } from './check/views/unusedStylesheet.js';
-import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings, DSL_TYPES_FILE, LEGACY_DSL_TYPES_FILE, LEGACY_DSL_TYPES_UNTIL } from './typedBindings.js';
+import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings, DSL_TYPES_FILE, LEGACY_DSL_TYPES_FILE, LEGACY_DSL_TYPES_UNTIL } from './check/dsl/typedBindings.js';
 import { isRecord, loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './check/views/viewDiagnostics.js';
 import { loadOwnKeys } from './libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providers/providerKeys.js';

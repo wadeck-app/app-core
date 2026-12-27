@@ -57,3 +57,4 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `dev` (serve a module, rebuild on change), its required modules, source watcher | `src/dev/` |
 | `package` (`dist-module/`), shared-package plugin, stylesheet pruning | `src/package/` |
 | `check`: what is said about the views (known components and keys, icons, props types, unused stylesheet) | `src/check/views/` |
+| `check`: dsl-ui version and imports of a module, typed bindings | `src/check/dsl/` |
