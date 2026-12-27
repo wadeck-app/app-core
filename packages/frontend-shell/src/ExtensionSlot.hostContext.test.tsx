@@ -5,7 +5,7 @@ import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
 import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { appRegistry } from './registry.js';
+import { appRegistry } from './host/registry.js';
 
 // What a view contributed to a slot can read. The nodes of `GET /api/slots/:slotId` are rendered by the ExtensionSlot of the
 // HOST page with the host's data context (dsl-renderer, DslRenderer.js renderExtensionSlot -> renderChildren(items, registry, ctx)).

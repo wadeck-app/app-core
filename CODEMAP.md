@@ -72,3 +72,4 @@ Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders un
 |---|---|
 | Vitest setup, `settle()` test helper | `src/testing/` |
 | Palettes (and `palettes.css`), density, surface depth | `src/theme/` |
+| What modules see: component registry, shared globals, host contexts, module libs and fonts | `src/host/` |

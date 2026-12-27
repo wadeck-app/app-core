@@ -1,5 +1,5 @@
 import React from 'react';
-import { useModuleLibStatuses } from './useModuleLibs.js';
+import { useModuleLibStatuses } from './host/useModuleLibs.js';
 
 // `<moduleId>:<Name>` is how a module's component is written in a view; anything else is a type the shell does not own.
 export function describeMissingComponent(type: string): { moduleId: string; name: string } | undefined {

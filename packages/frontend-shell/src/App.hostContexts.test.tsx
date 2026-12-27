@@ -3,7 +3,7 @@ import React from 'react';
 import { AbExperimentsContext, HeaderActions, RouterContext, ThemeContext, ToastContext, UrlParamContext, type HostContext } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
-import { SHELL_HOST_CONTEXTS, providedHostContexts } from './hostContexts.js';
+import { SHELL_HOST_CONTEXTS, providedHostContexts } from './host/hostContexts.js';
 
 // What the shell tells the module builds it provides (`providedContexts` of the DSL compiler, written in build-info.json) is
 // SHELL_HOST_CONTEXTS (hostContexts.ts), a record with one entry per context dsl-ui names: a new name is a compile error until decided.

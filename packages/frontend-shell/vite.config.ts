@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { register } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { entriesGeneratorUrl, restartOnDslUpdate } from './viteRestartOnDslUpdate';
-import { providedHostContexts } from './src/hostContexts';
+import { providedHostContexts } from './src/host/hostContexts';
 import { lastGood } from './viteLastGood';
 
 // Phase 1c: wires the real @wadeck-app/dsl-renderer entriesGenerator (the actual
@@ -41,7 +41,7 @@ export default defineConfig(async ({ command }) => {
       react(),
       // Dev only: the page shows the last version of the sources that passed the type check, never a half-written one (viteLastGood.ts).
       lastGood({ projectDir: fileURLToPath(new URL('.', import.meta.url)) }),
-      // The host contexts this shell provides (src/hostContexts.ts), next to the build: scripts/build-info.mjs moves them into build-info.json.
+      // The host contexts this shell provides (src/host/hostContexts.ts), next to the build: scripts/build-info.mjs moves them into build-info.json.
       { name: 'app-core-host-contexts', generateBundle() { this.emitFile({ type: 'asset', fileName: HOST_CONTEXTS_FILE, source: JSON.stringify(providedHostContexts()) }); } },
       { name: 'app-core-shell-build-id', generateBundle() { this.emitFile({ type: 'asset', fileName: SHELL_BUILD_ID_FILE, source: JSON.stringify(shellBuildId) }); } },
       entriesGenerator(), restartOnDslUpdate({ root, lockfile: fileURLToPath(new URL('../../package-lock.json', import.meta.url)) })],

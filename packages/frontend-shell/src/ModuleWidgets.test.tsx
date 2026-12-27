@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ModuleLibGate, ModuleLibsProvider } from './useModuleLibs.js';
+import { ModuleLibGate, ModuleLibsProvider } from './host/useModuleLibs.js';
 import { widgetsFor } from './ModuleWidgets.js';
 import type { LoadedModuleSummary } from './types.js';
 

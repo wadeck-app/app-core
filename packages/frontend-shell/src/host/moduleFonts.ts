@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { LoadedModuleSummary, ModuleFont } from './types.js';
+import type { LoadedModuleSummary, ModuleFont } from '../types.js';
 
 type ModuleWithFonts = Pick<LoadedModuleSummary, 'id'> & { fonts?: ModuleFont[] };
 

@@ -1,5 +1,5 @@
 import { createRegistry, type ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
-import { allEntries } from './generated/entries.js';
+import { allEntries } from '../generated/entries.js';
 
 // Real dsl-ui component catalogue, auto-generated at build time by
 // @wadeck-app/dsl-renderer's entriesGenerator (see vite.config.ts). Modules add

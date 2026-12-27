@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ModulePage } from './ModulePage.js';
 import { FetcherContext } from './fetcherContext.js';
-import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
+import { ModuleLibsProvider, useModuleLibs } from './host/useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
 
 // The lifecycle the user asked for: a new bundle of a module changes what draws, and only that. The page keeps its sources (no second request, no

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GripVertical } from 'lucide-react';
 import { Dialog } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
-import { ModuleLibGate } from './useModuleLibs.js';
+import { ModuleLibGate } from './host/useModuleLibs.js';
 import { WidgetFrame } from './WidgetFrame.js';
 import { WidgetToolbar } from './WidgetToolbar.js';
 import { useRowsToFit } from './useRowsToFit.js';

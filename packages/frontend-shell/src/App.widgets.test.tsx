@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
-import { registerModuleEntries, unregisterModuleEntries } from './registry.js';
+import { registerModuleEntries, unregisterModuleEntries } from './host/registry.js';
 import type { LoadedModuleSummary } from './types.js';
 
 const state = vi.hoisted((): { modules: LoadedModuleSummary[] } => ({ modules: [] }));

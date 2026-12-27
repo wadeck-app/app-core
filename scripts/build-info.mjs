@@ -31,7 +31,7 @@ function currentCommit(repoRoot) {
   }
 }
 
-// The host contexts the shell provides, emitted by the frontend build (frontend-shell/src/hostContexts.ts, typed there). A module's check
+// The host contexts the shell provides, emitted by the frontend build (frontend-shell/src/host/hostContexts.ts, typed there). A module's check
 // gives them to the DSL compiler as `providedContexts`. Moved out of the served folder: build-info.json is the one place they are read.
 function takeProvidedContexts(destDir) {
   const file = resolve(destDir, 'host-contexts.json');

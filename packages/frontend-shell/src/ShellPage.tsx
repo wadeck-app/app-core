@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
-import { appRegistry } from './registry.js';
+import { appRegistry } from './host/registry.js';
 import { createShellSourceType } from './sources/shellSourceType.js';
 
 // A page of the app itself (Modules, A/B tests) written like the pages of the modules: a DSL view run by the same renderer with

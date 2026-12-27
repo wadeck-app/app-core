@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { useModuleLibStatuses } from './useModuleLibs.js';
-import { moduleComponentCount } from './registry.js';
+import { useModuleLibStatuses } from './host/useModuleLibs.js';
+import { moduleComponentCount } from './host/registry.js';
 import { ShellPage } from './ShellPage.js';
 import { MODULES_YAML, modulesViewData } from './modulesView.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';

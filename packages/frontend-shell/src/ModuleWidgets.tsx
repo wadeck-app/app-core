@@ -2,7 +2,7 @@ import React from 'react';
 import { getErrorMessage } from './errors.js';
 import { reportClientError, stackStart } from './clientReport.js';
 import { ModuleView } from './ModuleView.js';
-import { ModuleLibGate } from './useModuleLibs.js';
+import { ModuleLibGate } from './host/useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
 
 export type ShellWidgetSlot = 'navbar' | 'overlay';

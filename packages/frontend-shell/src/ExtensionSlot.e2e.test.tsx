@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { appRegistry } from './registry.js';
+import { appRegistry } from './host/registry.js';
 import { fetcher } from './fetcher.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 

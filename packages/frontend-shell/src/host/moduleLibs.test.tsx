@@ -3,11 +3,11 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ModulePage } from './ModulePage.js';
+import { ModulePage } from '../ModulePage.js';
 import { appRegistry, registerModuleEntries, unregisterModuleEntries } from './registry.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
 import { ModuleLibGate, ModuleLibsProvider, useModuleLibs, type LibImporter } from './useModuleLibs.js';
-import type { LoadedModuleSummary } from './types.js';
+import type { LoadedModuleSummary } from '../types.js';
 
 function hello(text: string): ComponentRegistryEntry {
   return {
