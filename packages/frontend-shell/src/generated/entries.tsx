@@ -222,6 +222,7 @@ function CompactSelectWithContext({ node, ctx }: RegistryRenderProps) {
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'CompactSelect.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['ariaLabel']
 		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'CompactSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['placeholder']
 		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'CompactSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['disabled']
+		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'CompactSelect.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['busy']
 		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'CompactSelect.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['size']
 		const tooltip = coerceProp(resolveExpressionValue(node['tooltip'], ctx), 'CompactSelect.tooltip', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['tooltip']
 		const defaultValue = coerceProp(resolveExpressionValue(node['defaultValue'], ctx), 'CompactSelect.defaultValue', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/controls/CompactSelect.js').CompactSelectProps['defaultValue']
@@ -238,7 +239,7 @@ function CompactSelectWithContext({ node, ctx }: RegistryRenderProps) {
 		// Both written: the component keeps urlParam and ignores bind, say so instead of dropping one silently.
 		if (typeof bind === 'string' && bind !== '' && node['urlParam'] != null) reportBoundEntry('CompactSelect', 'both', 'urlParam', bind)
 		return (
-			<CompactSelect urlParam={urlParam} resetUrlParams={resetUrlParams} options={options} ariaLabel={ariaLabel} placeholder={placeholder} disabled={disabled} size={size} tooltip={tooltip} defaultValue={defaultValue} storageKey={storageKey} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('CompactSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('CompactSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+			<CompactSelect urlParam={urlParam} resetUrlParams={resetUrlParams} options={options} ariaLabel={ariaLabel} placeholder={placeholder} disabled={disabled} busy={busy} size={size} tooltip={tooltip} defaultValue={defaultValue} storageKey={storageKey} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('CompactSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('CompactSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
 		)
 }
 
@@ -611,6 +612,7 @@ function FieldSelectWithContext({ node, ctx }: RegistryRenderProps) {
 		const options = coerceProp(resolveExpressionValue(node['options'], ctx), 'FieldSelect.options', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['options']
 		const placeholder = coerceProp(resolveExpressionValue(node['placeholder'], ctx), 'FieldSelect.placeholder', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['placeholder']
 		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'FieldSelect.disabled', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['disabled']
+		const busy = coerceProp(resolveExpressionValue(node['busy'], ctx), 'FieldSelect.busy', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['busy']
 		const required = coerceProp(resolveExpressionValue(node['required'], ctx), 'FieldSelect.required', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['required']
 		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'FieldSelect.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['error']
 		const hideLabel = coerceProp(resolveExpressionValue(node['hideLabel'], ctx), 'FieldSelect.hideLabel', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/form/FieldSelect.js').FieldSelectProps['hideLabel']
@@ -625,7 +627,7 @@ function FieldSelectWithContext({ node, ctx }: RegistryRenderProps) {
 		// Shown before the first edit (development only, once per component type): a field bound to nothing.
 		if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldSelect', 'unbound', undefined)
 		return (
-			<FieldSelect label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} required={required} error={error} hideLabel={hideLabel} size={size} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
+			<FieldSelect label={label} description={description} helpText={helpText} options={options} placeholder={placeholder} disabled={disabled} busy={busy} required={required} error={error} hideLabel={hideLabel} size={size} value={String(formData?.[bind] ?? '')} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('FieldSelect', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('FieldSelect', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
 		)
 }
 
@@ -2978,7 +2980,7 @@ ChipButtonEntry.allowedChildren = {"items":["atomic"]};
 ChipButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["active","aria-label","aria-pressed","ariaControls","ariaExpanded","color","count","data","disabled","disabledReason","elementRef","emphasis","fullWidth","icon","items","look","onClick","popup","shape","title","tone","trailingIcon"] : [];
 ColorPickerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","hideLabel","label","labels","options","radio"] : [];
 CompactMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","disabled","label","onOpenChange","open","options","placeholder","resetUrlParams","searchLabel","searchable","selectAll","selectAllLabel","showSelectedCount","size","urlParam"] : [];
-CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
+CompactSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","bind","busy","defaultValue","disabled","options","placeholder","resetUrlParams","size","storageKey","tooltip","urlParam"] : [];
 CopyButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copiedLabel","failureLabel","iconOnly","label","resetAfterMs","size","text"] : [];
 DeleteButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 IconButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-label","badge","count","icon","pressed","size","tooltip"] : [];
@@ -3061,7 +3063,7 @@ FieldMultiSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind
 FieldNumberEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","label","max","min","onUnlimitedChange","required","suffix","unlimited","unlimitedValue"] : [];
 FieldReadOnlyEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["copyable","description","helpText","label","mono","value","wrap"] : [];
 FieldReadOnlyEntry.requiresContext = ["ToastContext"];
-FieldSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","description","disabled","error","helpText","hideLabel","label","options","placeholder","required","size"] : [];
+FieldSelectEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","busy","description","disabled","error","helpText","hideLabel","label","options","placeholder","required","size"] : [];
 FieldTagsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actionParams","actionPending","addAction","addLabel","allowDuplicates","bind","countLabel","createLabel","description","disabled","error","helpText","label","listLabel","matchCountLabel","maxSuggestions","maxTags","name","onAction","placeholder","removeAction","required","suggestions"] : [];
 FieldTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaDescribedBy","autoComplete","bind","combobox","counter","data","description","error","helpText","hideLabel","icon","invalid","label","look","mono","onBlur","onKeyDown","readOnly","required","size","spellCheck","title","width"] : [];
 FieldTextareaEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["autoGrow","bare","bind","busy","description","disabled","elementRef","error","helpText","hideLabel","invalid","label","look","maxLength","maxRows","mono","onKeyDown","onPaste","placeholder","readOnly","required","rows"] : [];
