@@ -215,12 +215,12 @@ export function stripJsonComments(text: string): string {
 interface PathAlias {
   prefix: string;
   suffix: string;
+  // A pattern without "*" matches its specifier only, not every specifier that starts with it.
+  exact: boolean;
   targets: string[];
 }
 
-// The `compilerOptions.paths` of the module's tsconfig.json (esbuild, so `package`, follows them): an import through an alias is a folder import like
-// a relative one, and must not slip past the layer rules. Absolute target patterns; none when there is no tsconfig.json or no paths.
-function loadPathAliases(moduleDir: string): PathAlias[] {
+function tsconfigAliases(moduleDir: string): PathAlias[] {
   const file = path.join(moduleDir, 'tsconfig.json');
   if (!fs.existsSync(file)) {
     return [];
@@ -232,24 +232,85 @@ function loadPathAliases(moduleDir: string): PathAlias[] {
     throw new Error(`Cannot read ${file} to follow its "paths" aliases in the layer checks (${getErrorMessage(err)}). Fix its syntax, or remove the "paths" option and use relative imports.`);
   }
   const base = path.resolve(moduleDir, parsed.compilerOptions?.baseUrl ?? '.');
-  return Object.entries(parsed.compilerOptions?.paths ?? {}).map(([pattern, targets]) => {
-    const star = pattern.indexOf('*');
-    return {
-      prefix: star === -1 ? pattern : pattern.slice(0, star),
-      suffix: star === -1 ? '' : pattern.slice(star + 1),
-      targets: targets.map((target) => path.resolve(base, target)),
-    };
-  });
+  return Object.entries(parsed.compilerOptions?.paths ?? {}).map(([pattern, targets]) => alias(pattern, targets.map((target) => path.resolve(base, target))));
 }
 
-// The absolute path an aliased import points at, or undefined when the specifier is no alias of the tsconfig.
+function alias(pattern: string, targets: string[]): PathAlias {
+  const star = pattern.indexOf('*');
+  return {
+    prefix: star === -1 ? pattern : pattern.slice(0, star),
+    suffix: star === -1 ? '' : pattern.slice(star + 1),
+    exact: star === -1,
+    targets,
+  };
+}
+
+// The target of one entry of the "imports" map: a string, or a conditions object read in the order "source", then "default" (what `package`
+// builds with; the "source" target is the one that exists in a module that does not emit). undefined for a target that is no path of the module.
+function importsTarget(file: string, key: string, value: unknown): string | undefined {
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return importsTarget(file, key, value[0]);
+  }
+  if (typeof value === 'object' && value !== null) {
+    const conditions = new Map(Object.entries(value));
+    for (const name of ['source', 'default']) {
+      if (conditions.has(name)) {
+        return importsTarget(file, key, conditions.get(name));
+      }
+    }
+    throw new Error(`Cannot follow "${key}" in the "imports" of ${file}: its conditions (${[...conditions.keys()].join(', ') || 'none'}) hold neither "source" nor "default". Add \`"source": "./src/<folder>/*.ts"\` (what \`package\` and the layer checks read) and a "default".`);
+  }
+  throw new Error(`Cannot follow "${key}" in the "imports" of ${file}: its value must be a string or an object of conditions ("source", "default"). Write \`"${key}": "./src/<folder>/*.ts"\`.`);
+}
+
+// The "imports" of the module's package.json (LAYOUT-6: "#folder/*.js"; esbuild, so `package`, follows them with the "source" condition).
+function packageImportAliases(moduleDir: string): PathAlias[] {
+  const file = path.join(moduleDir, 'package.json');
+  if (!fs.existsSync(file)) {
+    return [];
+  }
+  let parsed: { imports?: unknown };
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`Cannot read ${file} to follow its "imports" in the layer checks (${getErrorMessage(err)}). Fix its syntax.`);
+  }
+  if (parsed.imports === undefined) {
+    return [];
+  }
+  if (typeof parsed.imports !== 'object' || parsed.imports === null || Array.isArray(parsed.imports)) {
+    throw new Error(`The "imports" of ${file} must be an object: \`"imports": { "#commons/*.js": { "source": "./src/commons/*.ts", "default": "./dist/commons/*.js" } }\`.`);
+  }
+  const aliases: PathAlias[] = [];
+  for (const [key, value] of Object.entries(parsed.imports)) {
+    if (!key.startsWith('#')) {
+      throw new Error(`The key "${key}" in the "imports" of ${file} must start with "#" (Node refuses it otherwise). Rename it, e.g. "#commons/*.js".`);
+    }
+    const target = importsTarget(file, key, value);
+    // A target that is no relative path points at another package: no folder of the module.
+    if (target !== undefined && target.startsWith('./')) {
+      aliases.push(alias(key, [path.resolve(moduleDir, target)]));
+    }
+  }
+  return aliases;
+}
+
+// The aliases of the module, tsconfig `compilerOptions.paths` and package.json `imports`: an import through one is a folder import like a relative
+// one, and must not slip past the layer rules. Absolute target patterns; none when the module has neither.
+function loadPathAliases(moduleDir: string): PathAlias[] {
+  return [...tsconfigAliases(moduleDir), ...packageImportAliases(moduleDir)];
+}
+
+// The absolute path an aliased import points at, or undefined when the specifier is no alias of the module.
 function aliasedPath(aliases: PathAlias[], spec: string): string | undefined {
   for (const alias of aliases) {
-    if (spec.startsWith(alias.prefix) && spec.endsWith(alias.suffix) && spec.length >= alias.prefix.length + alias.suffix.length) {
-      const first = alias.targets[0];
-      if (first !== undefined) {
-        return first.replace('*', spec.slice(alias.prefix.length, spec.length - alias.suffix.length));
-      }
+    const matches = alias.exact ? spec === alias.prefix : spec.startsWith(alias.prefix) && spec.endsWith(alias.suffix) && spec.length >= alias.prefix.length + alias.suffix.length;
+    const first = alias.targets[0];
+    if (matches && first !== undefined) {
+      return first.replace('*', spec.slice(alias.prefix.length, spec.length - alias.suffix.length));
     }
   }
   return undefined;

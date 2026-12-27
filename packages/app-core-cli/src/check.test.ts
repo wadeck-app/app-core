@@ -485,6 +485,63 @@ describe('checkModule: src/dsl-forks', () => {
     await expect(issuesOf({ ...DSL_COMPONENT_FILES, 'tsconfig.json': '{ "compilerOptions": ' })).rejects.toThrow(/tsconfig\.json.*paths/);
   });
 
+  // LAYOUT-6: the "imports" map of package.json ("#folder/*.js") is followed like the tsconfig paths.
+  describe('package.json imports ("#" specifiers)', () => {
+    const pkg = (imports: unknown): string => JSON.stringify({ name: 'tiny', files: ['dist-module'], imports });
+    const FORK_IMPORT = FORK.replace('export function', "import { x } from '#dsl-components/Hello.js';\nexport const y = x;\nexport function");
+
+    it('refuses a layer violation through a conditions object (source, then default)', async () => {
+      const issue = only(
+        await issuesOf({
+          ...DSL_COMPONENT_FILES,
+          'package.json': pkg({ '#dsl-components/*.js': { default: './dist/dsl-components/*.js', source: './src/dsl-components/*.tsx' } }),
+          'src/dsl-forks/Fork.tsx': FORK_IMPORT,
+        }),
+        'src/dsl-forks/Fork.tsx',
+      );
+      expect(issue.problem).toContain('src/dsl-forks must not import from src/dsl-components ("#dsl-components/Hello.js")');
+    });
+
+    it('refuses a layer violation through a plain string target and an exact key', async () => {
+      const star = await issuesOf({ ...DSL_COMPONENT_FILES, 'package.json': pkg({ '#dsl-components/*.js': './src/dsl-components/*.tsx' }), 'src/dsl-forks/Fork.tsx': FORK_IMPORT });
+      expect(only(star, 'src/dsl-forks/Fork.tsx').problem).toContain('must not import from src/dsl-components');
+      const exact = await issuesOf({
+        ...DSL_COMPONENT_FILES,
+        'package.json': pkg({ '#hello': './src/dsl-components/Hello.tsx' }),
+        'src/dsl-forks/Fork.tsx': FORK_IMPORT.replace('#dsl-components/Hello.js', '#hello'),
+      });
+      expect(only(exact, 'src/dsl-forks/Fork.tsx').problem).toContain('must not import from src/dsl-components ("#hello")');
+    });
+
+    it('accepts a "#" import between allowed folders, and an exact key does not match a longer specifier', async () => {
+      const allowed = await issuesOf({
+        ...DSL_COMPONENT_FILES,
+        'package.json': pkg({ '#commons/*.js': { source: './src/commons/*.ts', default: './dist/commons/*.js' } }),
+        'src/commons/marker.ts': "export const MARKER = 'm';\n",
+        'src/dsl-components/Hello.tsx': "import { createElement } from 'react';\nimport { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js';\nimport { MARKER } from '#commons/marker.js';\ninterface HelloProps { who: string }\n/** @registryCategory atomic */\nexport function Hello({ who }: HelloProps) { return createElement(Badge, { label: MARKER + who }); }\n",
+      });
+      expect(allowed).toEqual([]);
+    });
+
+    it('applies the React and Node rules to the "#" imports of a folder as to any other', async () => {
+      const issues = await issuesOf({
+        'package.json': pkg({ '#commons/*.js': './src/commons/*.ts' }),
+        'src/commons/greeting.ts': "import { GREETING } from '#commons/other.js';\nimport fs from 'node:fs';\nexport const x = [GREETING, fs];\n",
+        'src/commons/other.ts': "export const GREETING = 'hi';\n",
+      });
+      expect(only(issues, 'src/commons/greeting.ts').problem).toContain('node:fs');
+    });
+
+    it('fails loudly, naming package.json and the fix, on a malformed imports map', async () => {
+      const files = { ...DSL_COMPONENT_FILES, 'src/dsl-forks/Fork.tsx': FORK_IMPORT };
+      await expect(issuesOf({ ...files, 'package.json': pkg(['#a']) })).rejects.toThrow(/"imports" of .*package\.json must be an object/s);
+      await expect(issuesOf({ ...files, 'package.json': pkg({ 'commons/*.js': './src/commons/*.ts' }) })).rejects.toThrow(/"commons\/\*\.js" in the "imports" of .*package\.json must start with "#"/s);
+      await expect(issuesOf({ ...files, 'package.json': pkg({ '#commons/*.js': 3 }) })).rejects.toThrow(/"#commons\/\*\.js" in the "imports" of .*package\.json/s);
+      await expect(issuesOf({ ...files, 'package.json': pkg({ '#commons/*.js': { node: './src/commons/*.ts' } }) })).rejects.toThrow(/"#commons\/\*\.js" in the "imports" of .*package\.json.*"source".*"default"/s);
+      await expect(issuesOf({ ...files, 'package.json': pkg({ '#commons/*.js': { source: 4 } }) })).rejects.toThrow(/"#commons\/\*\.js" in the "imports" of .*package\.json/s);
+    });
+  });
+
   it('still refuses a fork that imports the backend', async () => {
     const issues = await issuesOf({
       ...DSL_COMPONENT_FILES,

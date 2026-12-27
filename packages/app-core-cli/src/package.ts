@@ -135,6 +135,8 @@ async function buildBackendFile(moduleDir: string, outDir: string, what: string,
       platform: 'node',
       target: 'node24',
       format: 'cjs',
+      // package.json "imports" (LAYOUT-6): the "source" target is the one that exists (the module does not emit its src/).
+      conditions: ['source'],
       treeShaking: true,
       // Readable production stack traces; the sourcemap maps them back to src/.
       minify: false,
@@ -174,6 +176,8 @@ async function buildBrowserEntry(moduleDir: string, outDir: string, what: string
       platform: 'browser',
       target: 'es2022',
       format: 'esm',
+      // Same as the backend build: package.json "imports" resolve to their "source" target.
+      conditions: ['source'],
       treeShaking: true,
       minify: true,
       jsx: 'automatic',

@@ -24,9 +24,9 @@ function sourceFiles(dir: string): string[] {
     .map((entry) => path.join(entry.parentPath, entry.name));
 }
 
-// The package behind an import: "@scope/name/sub" -> "@scope/name", "name/sub" -> "name"; undefined for a relative or absolute path.
+// The package behind an import: "@scope/name/sub" -> "@scope/name", "name/sub" -> "name"; undefined for a relative or absolute path, a node: builtin or a "#" import (package.json "imports", a path of the module).
 function packageOf(specifier: string): string | undefined {
-  if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('node:')) {
+  if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('node:') || specifier.startsWith('#')) {
     return undefined;
   }
   const parts = specifier.split('/');

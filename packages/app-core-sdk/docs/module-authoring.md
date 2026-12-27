@@ -68,6 +68,22 @@ Rules, all enforced by `app-core-cli check`:
 | Backend entry | `src/backend/index.ts`, with a default export. |
 | Publishing | `.gitignore` lists `dist-module`; `package.json` `"files"` is exactly `["dist-module"]`. |
 | Import aliases | `compilerOptions.paths` of the module's `tsconfig.json` (e.g. `"@/*": ["./src/*"]`) are followed by `package` (esbuild) and by the folder rules above, as relative imports are. An unreadable `tsconfig.json` makes `check` fail naming the file. |
+| `#` imports | `imports` of `package.json` (`#<folder>/*.js`, see "Import setup" below) are followed by `package` and by the folder rules above like `paths`. A malformed `imports` makes `check` fail naming `package.json`. |
+
+### Import setup (`#` imports, LAYOUT-6)
+
+A module can import its own folders with `#<folder>/*.js` instead of `@/` paths. `package.json`:
+
+```json
+"imports": {
+  "#commons/*.js": { "source": "./src/commons/*.ts", "default": "./dist/commons/*.js" },
+  "#backend/*.js": { "source": "./src/backend/*.ts", "default": "./dist/backend/*.js" }
+}
+```
+
+- Value: a string, or conditions read as `source`, then `default`. A conditions object with neither makes `check` fail. Targets are relative to the module (`./...`).
+- `package` builds with the `source` condition, so the `.ts` target is bundled (a module has no `dist/` of its own).
+- Editor: `tsconfig.json` needs `"moduleResolution": "bundler"` (or `nodenext`) and `"customConditions": ["source"]`; no `paths`. `check` does not read these two options.
 
 `check` also validates the manifest and that every referenced view exists. Each error names the file and the fix, and all problems are listed in one run.
 

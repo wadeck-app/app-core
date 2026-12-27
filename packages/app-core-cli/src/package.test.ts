@@ -407,6 +407,32 @@ describe('packageModule: dsl-lib', () => {
     expect(bundle).not.toContain('@/commons');
   });
 
+  // LAYOUT-6: package.json "imports" with a "source" condition (the dist target does not exist in a noEmit module).
+  it('bundles a component that imports through package.json "imports" (source before default), and a backend that does the same', async () => {
+    const out = outDir();
+    const dir = module_({
+      ...DSL_COMPONENT_FILES,
+      'package.json': JSON.stringify({
+        name: 'tiny',
+        files: ['dist-module'],
+        imports: {
+          '#commons/*.js': { source: './src/commons/*.ts', default: './dist/commons/*.js' },
+          '#plain': './src/commons/plain.ts',
+        },
+      }),
+      'src/commons/marker.ts': "export const MARKER = 'imports-marker-4c1d';\n",
+      'src/commons/plain.ts': "export const PLAIN = 'imports-plain-9e2b';\n",
+      'src/backend/index.ts': "import { MARKER } from '#commons/marker.js';\nexport default function (): void { void MARKER; }\n",
+      'src/dsl-components/Hello.tsx': "import { createElement } from 'react';\nimport { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js';\nimport { MARKER } from '#commons/marker.js';\nimport { PLAIN } from '#plain';\ninterface HelloProps { who: string }\n/** @registryCategory atomic */\nexport function Hello({ who }: HelloProps) { return createElement(Badge, { label: MARKER + PLAIN + who }); }\n",
+    });
+    await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0', shellCss: '' });
+    const lib = read(out, 'dsl-lib/entries.mjs');
+    expect(lib).toContain('imports-marker-4c1d');
+    expect(lib).toContain('imports-plain-9e2b');
+    expect(lib).not.toContain('#commons');
+    expect(read(out, 'api-backend/backend.cjs')).toContain('imports-marker-4c1d');
+  });
+
   it('emits no dsl-lib folder for a module without dslLib', async () => {
     const out = outDir();
     await packageModule({ moduleDir: module_(), outDir: out, version: '1.0.0' });
