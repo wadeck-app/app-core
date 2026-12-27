@@ -8,7 +8,7 @@ describe('@wadeck-app/app-core-sdk/host-types (built entry)', () => {
     if (!fs.existsSync(bundle)) {
       throw new Error(`${bundle} not found: this test reads the built SDK. Run "npm run build" from the repository root first.`);
     }
-    const built = (await import(bundle)) as Record<string, unknown>;
+    const built: Record<string, unknown> = await import(bundle);
     expect(Object.keys(built).sort()).toEqual(
       [
         'GET_ACTION',

@@ -46,7 +46,7 @@ describe('access token (JWT HS256)', () => {
   it('signs iss, iat, exp (10 minutes), sensitive and gen with alg HS256', () => {
     const token = signAccessToken(dir, now);
     expect(ACCESS_TOKEN_SECONDS).toBe(600);
-    const [header, payload] = token.split('.').slice(0, 2).map((part) => JSON.parse(Buffer.from(part ?? '', 'base64url').toString('utf8')) as Record<string, unknown>);
+    const [header, payload] = token.split('.').slice(0, 2).map((part): Record<string, unknown> => JSON.parse(Buffer.from(part ?? '', 'base64url').toString('utf8')));
     expect(header).toEqual({ alg: 'HS256', typ: 'JWT' });
     expect(payload).toEqual({ iss: 'app-core', iat: 1_700_000_000, exp: 1_700_000_600, sensitive: true, gen: 0 });
     expect(verifyAccessToken(dir, token, now)).toEqual({ ok: true });
@@ -232,7 +232,11 @@ describe('refresh tokens', () => {
   it('reports an entry whose hash is not 64 hex characters instead of crashing the comparison later', () => {
     new SessionStore(dir, now).createRefresh();
     const file = onDisk();
-    (file.sessions[0] as Record<string, unknown>)['hash'] = 'abc';
+    const [entry] = file.sessions;
+    if (entry === undefined) {
+      throw new Error('expected one stored session');
+    }
+    entry['hash'] = 'abc';
     fs.writeFileSync(sessionsFilePath(dir), JSON.stringify(file));
     const store = new SessionStore(dir, now);
     expect(() => store.findRefresh('x'.repeat(43))).toThrow(/auth-sessions.json.*not valid.*Delete it/s);

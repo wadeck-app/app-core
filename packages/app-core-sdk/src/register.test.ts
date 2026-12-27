@@ -99,7 +99,9 @@ describe('app-core module registration from a daemon', () => {
 
   describe('resolveConfigDir', () => {
     it('is the dev folder by default, the prod one with APP_CORE_PROFILE=prod, and APP_CORE_CONFIG_DIR wins', () => {
+      // violations-suppress: shared/no-out-of-repo-path the registry defaults to the home dir by design: that default is what the test asserts
       expect(resolveConfigDir({})).toBe(path.join(os.homedir(), '.config', 'app-core-dev'));
+      // violations-suppress: shared/no-out-of-repo-path the registry defaults to the home dir by design: that default is what the test asserts
       expect(resolveConfigDir({ APP_CORE_PROFILE: 'prod' })).toBe(path.join(os.homedir(), '.config', 'app-core'));
       expect(resolveConfigDir({ APP_CORE_CONFIG_DIR: '/x' })).toBe('/x');
     });

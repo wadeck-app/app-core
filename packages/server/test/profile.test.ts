@@ -16,7 +16,9 @@ describe('profile (prod | dev: two app-cores that share nothing)', () => {
     expect(() => resolveProfile({ APP_CORE_PROFILE: 'staging' })).toThrow(/APP_CORE_PROFILE.*"staging".*prod.*dev/s);
   });
   it('gives each profile its own config dir (pin, auth, logs, modules) and port', () => {
+    // violations-suppress: shared/no-out-of-repo-path the config dir defaults to the home dir by design: that default is what the test asserts
     expect(resolveConfigDir({})).toBe(path.join(os.homedir(), '.config', 'app-core-dev'));
+    // violations-suppress: shared/no-out-of-repo-path the config dir defaults to the home dir by design: that default is what the test asserts
     expect(resolveConfigDir({ APP_CORE_PROFILE: 'prod' })).toBe(path.join(os.homedir(), '.config', 'app-core'));
     expect(resolvePort({})).toBe(PROFILE_DEFAULTS.dev.port);
     expect(resolvePort({ APP_CORE_PROFILE: 'prod' })).toBe(DEFAULT_PORT);

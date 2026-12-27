@@ -222,6 +222,7 @@ describe('GET /api/app-update and POST /api/app-update/restart', () => {
 
     it('defaults the updater dir to <XDG_CONFIG_HOME or ~/.config>/app-core-cli, like the CLI', () => {
       expect(resolveUpdaterDir({ XDG_CONFIG_HOME: '/xdg' })).toBe(path.join('/xdg', 'app-core-cli'));
+      // violations-suppress: shared/no-out-of-repo-path the updater dir defaults to the home dir by design: that default is what the test asserts
       expect(resolveUpdaterDir({})).toBe(path.join(os.homedir(), '.config', 'app-core-cli'));
     });
 

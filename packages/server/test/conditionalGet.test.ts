@@ -203,7 +203,7 @@ describe('the pure part, usable without Node (the SDK exports createModuleContex
     expect(hashText('a')).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(hashText('a')).toBe(hashText('a'));
     expect(hashText('a')).not.toBe(hashText('b'));
-    expect(hashText('é')).not.toBe(hashText('e'));
+    expect(hashText('\u00e9')).not.toBe(hashText('e'));
   });
 
   it('a context built without the file service of the server says what to do for ctx.fileVersion, and ctx.unchanged still works', async () => {

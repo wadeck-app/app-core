@@ -128,14 +128,21 @@ async function send(fetcher: Fetcher, request: Built, call: ActionCall): Promise
   return fetcher(request.url, call.kind === 'row' ? { id: String(call.row?.['id'] ?? '') } : undefined, request.body, undefined);
 }
 
+// A plain object (literal or null prototype): not an array, a class instance, a Date.
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 // `then`: once the request succeeded, runs another handler of the page with the response (a plain object, else {}) as its body. Its failure fails the action.
 async function sendThen(fetcher: Fetcher, spec: Readonly<Record<string, unknown>>, request: Built, call: ActionCall, run: RunHandler): Promise<unknown> {
   const response = await send(fetcher, request, call);
   const then = spec['then'];
   if (typeof then === 'string' && then !== '') {
-    const proto: unknown = typeof response === 'object' && response !== null ? Object.getPrototypeOf(response) : undefined;
-    const plain = typeof response === 'object' && response !== null && (proto === Object.prototype || proto === null);
-    await run(then, plain ? (response as Record<string, unknown>) : {});
+    await run(then, isPlainObject(response) ? response : {});
   }
   return response;
 }

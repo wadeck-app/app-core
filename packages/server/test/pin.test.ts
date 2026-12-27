@@ -53,7 +53,7 @@ describe('PIN storage', () => {
     expect(pinProblem('1234')).toBeUndefined();
     expect(pinProblem('123')).toMatch(/at least 4 characters \(got 3\)/);
     // Counted in characters, not in UTF-16 units: four emoji are four characters.
-    expect(pinProblem('😀😀😀😀')).toBeUndefined();
+    expect(pinProblem('\u{1F600}'.repeat(4))).toBeUndefined();
     expect(pinProblem('x'.repeat(MAX_PIN_LENGTH))).toBeUndefined();
     expect(pinProblem('x'.repeat(MAX_PIN_LENGTH + 1))).toMatch(/at most 12 characters \(got 13\)/);
   });

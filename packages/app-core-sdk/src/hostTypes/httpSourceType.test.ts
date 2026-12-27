@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import type { Fetcher } from './fetcher.js';
 import { createHttpSourceType, forgetRememberedSources } from './httpSourceType.js';
 
@@ -199,7 +200,9 @@ describe('createHttpSourceType: subscribe', () => {
     createHttpSourceType(fetcher).subscribe({ url: '/api/x/{id}', strictParams: true }, { id: '' }, emit);
     expect(fetcher).not.toHaveBeenCalled();
     expect(calls).toHaveLength(1);
-    expect((calls[0] as { error: Error }).error.message).toMatch(/\{id\}/);
+    const [call] = calls;
+    expect(call?.kind).toBe('error');
+    expect(getErrorMessage(call?.kind === 'error' ? call.error : undefined)).toMatch(/\{id\}/);
   });
 
   it('lenient: an empty path value emits nothing, requests nothing, and warns once', () => {

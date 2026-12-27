@@ -72,7 +72,7 @@ describe('POST /api/modules/register with a minimum checker', () => {
     folders.push(dir);
     fs.cpSync(path.dirname(fixtureManifest('app-module-minimal')), dir, { recursive: true });
     const file = path.join(dir, 'manifest.json');
-    const manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+    const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(file, 'utf8'));
     // The fixtures already carry the record of the CLI that packaged them: the test decides what the manifest says.
     const { checked: _packaged, ...withoutRecord } = manifest;
     fs.writeFileSync(file, JSON.stringify(checked === undefined ? withoutRecord : { ...withoutRecord, checked }));

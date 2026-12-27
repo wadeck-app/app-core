@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { isRecord } from './isRecord.js';
 import type { LoadedModule } from './loader.js';
 
 // How many A/B tests the installed modules declare, over all their pages (the dock only shows those mounted on the current page).
@@ -56,10 +57,10 @@ function walkViews(node: unknown, visit: (node: Record<string, unknown>) => void
     node.forEach((child) => walkViews(child, visit));
     return;
   }
-  if (typeof node !== 'object' || node === null) {
+  if (!isRecord(node)) {
     return;
   }
-  const record = node as Record<string, unknown>;
+  const record = node;
   if (record['$type'] === 'AbTest') {
     visit(record);
   }
@@ -136,10 +137,10 @@ function collectTypes(node: unknown, into: Set<string>): void {
     node.forEach((child) => collectTypes(child, into));
     return;
   }
-  if (typeof node !== 'object' || node === null) {
+  if (!isRecord(node)) {
     return;
   }
-  const record = node as Record<string, unknown>;
+  const record = node;
   if (typeof record['$type'] === 'string') {
     into.add(record['$type']);
   }

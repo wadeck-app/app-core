@@ -1,5 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { getErrorMessage } from './errors.js';
+import { isRecord } from './isRecord.js';
 
 // What tells this app-core from another one (dev from prod): `<configDir>/instance.json`, read on every request.
 export interface Instance {
@@ -17,8 +19,6 @@ const KEYS = ['label', 'color', 'titlePrefix'];
 
 export const instanceFile = (configDir: string): string => path.join(configDir, 'instance.json');
 
-const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-
 export function readInstance(configDir: string): InstanceResult {
   const file = instanceFile(configDir);
   const fail = (problem: string): InstanceResult => ({ ok: false, error: `${file}: ${problem}` });
@@ -29,18 +29,18 @@ export function readInstance(configDir: string): InstanceResult {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
       return { ok: true, instance: { label: DEFAULT_INSTANCE_LABEL } };
     }
-    return fail(`cannot be read (${messageOf(err)})`);
+    return fail(`cannot be read (${getErrorMessage(err)})`);
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
   } catch (err) {
-    return fail(`is not valid JSON (${messageOf(err)})`);
+    return fail(`is not valid JSON (${getErrorMessage(err)})`);
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+  if (!isRecord(parsed)) {
     return fail('must be a JSON object like {"label": "DEV", "color": "#d97706", "titlePrefix": "dev"}');
   }
-  const obj = parsed as Record<string, unknown>;
+  const obj = parsed;
   for (const key of Object.keys(obj)) {
     if (!KEYS.includes(key)) {
       return fail(`unknown key "${key}" (allowed: ${KEYS.map((k) => `"${k}"`).join(', ')})`);

@@ -21,7 +21,7 @@ describe('register and update with a ratcheted record', () => {
     folders.push(dir);
     fs.cpSync(path.dirname(fixtureManifest('app-module-minimal')), dir, { recursive: true });
     const file = path.join(dir, 'manifest.json');
-    const manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+    const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(file, 'utf8'));
     const checked = { cli: CLI, layerFindings: 0, ...(ratcheted === undefined ? {} : { ratcheted: { 'fork-native-controls': ratcheted } }) };
     fs.writeFileSync(file, JSON.stringify({ ...manifest, id, version, checked }));
     return file;

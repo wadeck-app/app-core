@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
 import { DEFAULT_LOCK_TIMEOUT_MS, withFileLock } from './fileLock.js';
+import { isRecord } from '../isRecord.js';
 
 // Two kinds of token, both proving that the user typed the PIN:
 //  - the access token: a JWT (HS256, built here with node:crypto, no library) that lives 10 minutes and is sent as
@@ -59,7 +60,7 @@ const encodeJson = (value: unknown): string => Buffer.from(JSON.stringify(value)
 function decodeJson(part: string): Record<string, unknown> | undefined {
   try {
     const value: unknown = JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
-    return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+    return isRecord(value) ? value : undefined;
   } catch {
     return undefined;
   }

@@ -1,3 +1,4 @@
+// violations-suppress: shared/no-out-of-repo-path a Windows path is only text in the message; the module converts Git Bash paths and never touches the disk
 // "/c/Users/x" is how Git Bash (MSYS) writes "C:/Users/x". A server on Windows reads it as a folder "c" on the current drive.
 const MSYS_PATH = /^\/([a-zA-Z])(?:\/(.*))?$/;
 
@@ -15,6 +16,7 @@ export function receivedPathHint(received: string, resolved: string, platform: N
     return `You sent "${received}", the Git Bash form of a Windows path; this server runs on Windows and read it as ${resolved}. Send "${windowsForm}" (or "${windowsForm.replaceAll('/', '\\')}") instead.`;
   }
   if (received !== resolved && !/^[a-zA-Z]:[\\/]|^[\\/]/.test(received)) {
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is only text in the message; the module converts Git Bash paths and never touches the disk
     return `You sent the relative path "${received}"; the server read it from its own folder as ${resolved}. Send an absolute path ("C:/..." or "C:\\...", "/..." on Linux and macOS).`;
   }
   return '';

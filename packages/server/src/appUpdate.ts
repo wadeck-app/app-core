@@ -59,7 +59,7 @@ function readJsonFile<T>(file: string): Read<T> {
     return { ok: false, reason: `${file} cannot be read (${getErrorMessage(err)})` };
   }
   try {
-    const value = JSON.parse(text) as unknown;
+    const value: unknown = JSON.parse(text);
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
       return { ok: false, reason: `${file} is not a JSON object` };
     }

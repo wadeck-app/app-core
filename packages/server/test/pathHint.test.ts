@@ -7,12 +7,16 @@ import { msysToWindows, receivedPathHint } from '../src/pathHint.js';
 
 describe('msysToWindows', () => {
   it('turns the Git Bash form of a drive path into the Windows form', () => {
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(msysToWindows('/c/Users/x/manifest.json')).toBe('C:/Users/x/manifest.json');
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(msysToWindows('/d/app')).toBe('D:/app');
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(msysToWindows('/c')).toBe('C:/');
   });
 
   it('leaves everything else alone', () => {
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(msysToWindows('C:/Users/x')).toBeUndefined();
     expect(msysToWindows('/usr/local/x')).toBeUndefined();
     expect(msysToWindows('relative/x')).toBeUndefined();
@@ -21,9 +25,11 @@ describe('msysToWindows', () => {
 
 describe('receivedPathHint', () => {
   it('names what was sent, how the server read it, and the form that works, for a Git Bash path on Windows', () => {
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     const hint = receivedPathHint('/c/Users/x/manifest.json', 'C:\\c\\Users\\x\\manifest.json', 'win32');
     expect(hint).toContain('You sent "/c/Users/x/manifest.json", the Git Bash form of a Windows path');
     expect(hint).toContain('read it as C:\\c\\Users\\x\\manifest.json');
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(hint).toContain('Send "C:/Users/x/manifest.json" (or "C:\\Users\\x\\manifest.json") instead.');
   });
 
@@ -38,6 +44,7 @@ describe('receivedPathHint', () => {
   });
 
   it('adds nothing when the path was read as written', () => {
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(receivedPathHint('C:/Users/x/manifest.json', 'C:\\Users\\x\\manifest.json', 'win32')).toBe('');
     expect(receivedPathHint('/srv/app/manifest.json', '/srv/app/manifest.json', 'linux')).toBe('');
   });
@@ -67,6 +74,7 @@ describe('POST /api/modules/update with a path that leads nowhere', () => {
     expect(status).toBe(400);
     expect(error).toContain('does not exist');
     expect(error).toContain('You sent "/c/Users/nobody/manifest.json"');
+    // violations-suppress: shared/no-out-of-repo-path a Windows path is the text under test (never read from disk)
     expect(error).toContain('Send "C:/Users/nobody/manifest.json"');
   });
 
