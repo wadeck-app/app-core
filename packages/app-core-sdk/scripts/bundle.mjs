@@ -35,7 +35,7 @@ const entrySource = {
   indicators: 'indicators/indicators',
   alerts: 'alerts/alerts',
   shell: 'shell/shell',
-  scenarios: 'scenarios',
+  scenarios: 'scenarios/scenarios',
   'host-types': 'host-types',
 };
 for (const entry of Object.keys(entrySource)) {

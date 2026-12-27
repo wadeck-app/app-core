@@ -9,6 +9,6 @@ Sources of the published SDK. One entry per `exports` key of `package.json`; `sc
 - `indicators/`: `indicators` subpath, indicators set by a page.
 - `alerts/`: `alerts` subpath, floating alerts.
 - `shell/`: `shell` subpath, PIN-aware fetcher and elevate.
-- `scenarios.ts`, `scenarios.test.ts`: `scenarios` subpath, mock backends.
+- `scenarios/`: `scenarios` subpath, mock backends.
 - `host-types.ts`: `host-types` subpath, re-exports `hostTypes/`.
 - `hostTypes/`: typed http source and action types.
