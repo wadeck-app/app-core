@@ -27,9 +27,20 @@ const external = ['zod', 'fastify'];
 // The `alerts` subpath is browser code too (the floating alerts of the shell): React stays the shell's, it is external.
 // The `host-types` subpath is browser code too (the typed http source and action types, for the shell and for a host without it): it imports nothing at run time (dsl-renderer is `import type` only).
 const browserEntries = ['indicators', 'alerts', 'shell', 'scenarios', 'host-types'];
-for (const entry of ['index', 'register', 'violations', 'indicators', 'alerts', 'shell', 'scenarios', 'host-types']) {
+// Entry name -> path of its tsc output under dist, without extension (a folder per subpath once sources move).
+const entrySource = {
+  index: 'index',
+  register: 'register',
+  violations: 'violations',
+  indicators: 'indicators',
+  alerts: 'alerts',
+  shell: 'shell',
+  scenarios: 'scenarios',
+  'host-types': 'host-types',
+};
+for (const entry of Object.keys(entrySource)) {
   await build({
-    entryPoints: [path.join(root, `dist/${entry}.js`)],
+    entryPoints: [path.join(root, `dist/${entrySource[entry]}.js`)],
     bundle: true,
     platform: browserEntries.includes(entry) ? 'browser' : 'node',
     target: browserEntries.includes(entry) ? 'es2022' : 'node24',
@@ -72,7 +83,7 @@ const serverTypes = {
 
 async function bundleTypes(entry) {
   const bundle = await rollup({
-    input: path.join(root, `dist/${entry}.d.ts`),
+    input: path.join(root, `dist/${entrySource[entry]}.d.ts`),
     plugins: [serverTypes, dts()],
   });
   await bundle.write({ file: path.join(root, `dist/${entry}.bundle.d.ts`), format: 'es' });
