@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PALETTE, PALETTES, applyPalettes, paletteStorageKey, readPalette, writePalette, type PaletteMode } from './palettes.js';
 
-const css = readFileSync(join(process.cwd(), 'src', 'palettes.css'), 'utf8');
+const css = readFileSync(join(process.cwd(), 'src', 'theme', 'palettes.css'), 'utf8');
 const TOKENS = ['--color-bg', '--color-surface', '--color-bg-secondary', '--color-muted-bg', '--color-border', '--palette-chrome'];
 const MODES: PaletteMode[] = ['dark', 'light'];
 

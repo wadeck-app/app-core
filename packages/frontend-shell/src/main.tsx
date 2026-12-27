@@ -9,7 +9,7 @@ import '@wadeck-app/dsl-ui/theme.css';
 import '@wadeck-app/dsl-ui/styles.css';
 import './index.css';
 // The dark palettes (theme/palettes.ts): after the theme, so their overrides win.
-import './palettes.css';
+import './theme/palettes.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.js';

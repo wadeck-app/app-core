@@ -63,3 +63,12 @@ Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js`
 | `help` and `help standalone` texts | `src/help/` |
 | Tray icon, menu, binary lookup | `src/tray/` |
 | Test helper (temp app-module) | `src/test-helpers/` |
+
+## frontend-shell (`packages/frontend-shell`)
+
+Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders under `src` are one level deep, so imports across them are `../<folder>/x.js` (no `#` imports needed). `src/generated/` is written by dsl-renderer's `entriesGenerator`: never moved. Entry: `index.html` -> `src/main.tsx`.
+
+| Concept | Path |
+|---|---|
+| Vitest setup, `settle()` test helper | `src/testing/` |
+| Palettes (and `palettes.css`), density, surface depth | `src/theme/` |

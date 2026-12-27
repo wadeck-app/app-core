@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 // Muted text on the muted background (the neutral pill, the muted cards) must reach WCAG AA 4.5:1 in every palette: a palette that darkens muted-bg
 // without moving the muted text under it fails here, with the palette named.
 const SRC = path.resolve(import.meta.dirname, '..');
-const PALETTES = fs.readFileSync(path.join(SRC, 'palettes.css'), 'utf8');
+const PALETTES = fs.readFileSync(path.join(SRC, 'theme', 'palettes.css'), 'utf8');
 const THEME = fs.readFileSync(path.resolve(SRC, '../../../node_modules/@wadeck-app/dsl-ui/src/theme.css'), 'utf8');
 
 function luminance(hex: string): number {
