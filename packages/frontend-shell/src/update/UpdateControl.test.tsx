@@ -2,7 +2,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setPinAsker } from '../auth/pinPrompt.js';
+import { setPinAsker } from '../auth/session/pinPrompt.js';
 import { UpdateControl, UPDATE_POLL_MS } from './UpdateControl.js';
 
 const LOG_FILE = join(tmpdir(), 'cfg', 'logs', '2026-11-20.ndjson');

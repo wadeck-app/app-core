@@ -4,7 +4,7 @@ import { ModuleWidget, widgetsFor } from '#src/modules/ModuleWidgets.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from '#src/modules/types.js';
 import { VersionsMenu } from '#src/update/VersionsMenu.js';
 import { DateSettingsButton } from '#src/dates/DateSettingsDialog.js';
-import { LockControl } from '#src/auth/LockControl.js';
+import { LockControl } from '#src/auth/controls/LockControl.js';
 import { UpdateControl } from '#src/update/UpdateControl.js';
 import { ScenarioControl } from '#src/scenarios/controls/ScenarioControls.js';
 import { ThemeControls } from '#src/theme/ThemeControls.js';

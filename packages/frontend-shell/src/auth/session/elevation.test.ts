@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The real rule of the server: a change of it breaks the fixtures below instead of leaving them stale.
 import { MIN_PIN_LENGTH } from '@wadeck-app/app-core-server/auth/pin';
-import { fetcher } from '../http/fetcher.js';
+import { fetcher } from '#src/http/fetcher.js';
 import { getAccessToken, storeAccessToken } from './accessToken.js';
 import { changePin } from './elevation.js';
 import { setPinAsker, type PinAsker } from './pinPrompt.js';

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ButtonAction, Dialog } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../http/errors.js';
+import { getErrorMessage } from '#src/http/errors.js';
 import { PinField, submitBlockedReason } from './PinField.js';
-import { setPinAsker, type PinAsker, type PinPromptMode, type PinVerdict } from './pinPrompt.js';
-import { lengthRule } from './pinStatus.js';
+import { setPinAsker, type PinAsker, type PinPromptMode, type PinVerdict } from '../session/pinPrompt.js';
+import { lengthRule } from '../session/pinStatus.js';
 import { ResetHint, usePinStatus } from './ResetHint.js';
 import { useLockCountdown } from './useLockCountdown.js';
 
@@ -14,7 +14,7 @@ interface Pending {
 }
 
 // The one dialog that asks the PIN ('enter') or asks to choose it ('choose', when none exists), for every request that needs it at
-// the moment (the fetcher shares one elevation, see auth/elevation.ts). Mounted once, in the app; it registers itself as the asker
+// the moment (the fetcher shares one elevation, see auth/session/elevation.ts). Mounted once, in the app; it registers itself as the asker
 // the fetcher calls.
 export function PinPromptHost(): React.ReactElement {
   const [pending, setPending] = useState<Pending | null>(null);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearAccessToken, storeAccessToken } from '../auth/accessToken.js';
+import { clearAccessToken, storeAccessToken } from '../auth/session/accessToken.js';
 import { fetcher } from './fetcher.js';
 import { getErrorMessage } from './errors.js';
 

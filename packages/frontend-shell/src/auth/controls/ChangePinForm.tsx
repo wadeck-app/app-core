@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../http/errors.js';
-import { changePin } from './elevation.js';
-import { PinField, submitBlockedReason } from './PinField.js';
-import { useLockCountdown } from './useLockCountdown.js';
+import { getErrorMessage } from '#src/http/errors.js';
+import { changePin } from '../session/elevation.js';
+import { PinField, submitBlockedReason } from '../prompt/PinField.js';
+import { useLockCountdown } from '../prompt/useLockCountdown.js';
 
 // The "Change PIN" form: current PIN, new PIN, confirmation. The server checks the current PIN with the lockout of the login.
 export function ChangePinForm({ rule }: { rule: string }): React.ReactElement {

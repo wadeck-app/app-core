@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ToastProvider } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACCESS_TOKEN_KEY, getAccessToken, storeAccessToken } from './accessToken.js';
+import { ACCESS_TOKEN_KEY, getAccessToken, storeAccessToken } from '../session/accessToken.js';
 import { LockControl } from './LockControl.js';
-import { PinPromptHost } from './PinPromptHost.js';
-import { setPinAsker } from './pinPrompt.js';
+import { PinPromptHost } from '../prompt/PinPromptHost.js';
+import { setPinAsker } from '../session/pinPrompt.js';
 
 const json = (status: number, body: unknown): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 

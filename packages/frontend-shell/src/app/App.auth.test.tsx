@@ -1,8 +1,8 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
-import { storeAccessToken } from '../auth/accessToken.js';
-import { askForPin } from '../auth/pinPrompt.js';
+import { storeAccessToken } from '../auth/session/accessToken.js';
+import { askForPin } from '../auth/session/pinPrompt.js';
 
 vi.mock('../modules/useModules.js', () => ({
   useModules: () => ({ error: undefined, data: { modules: [] } }),

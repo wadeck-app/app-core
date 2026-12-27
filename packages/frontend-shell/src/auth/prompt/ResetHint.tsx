@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { CopyButton } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../http/errors.js';
+import { getErrorMessage } from '#src/http/errors.js';
 import { HintBlock } from './HintBlock.js';
-import { readPinStatus, type PinStatus } from './pinStatus.js';
+import { readPinStatus, type PinStatus } from '../session/pinStatus.js';
 
 // The status of the PIN, read each time `active` turns true (a dialog opens): the minimum length and how to reset by hand.
 export function usePinStatus(active: boolean): { status: PinStatus | undefined; error: string | undefined } {

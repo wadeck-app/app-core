@@ -1,13 +1,13 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { Badge, IconButton, ToastContext } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../http/errors.js';
-import { ACCESS_TOKEN_KEY, clearAccessToken, onAccessTokenChange } from './accessToken.js';
-import { CANCELLED_MESSAGE, CHOOSE_CANCELLED_MESSAGE, choosePin, elevate } from './elevation.js';
+import { getErrorMessage } from '#src/http/errors.js';
+import { ACCESS_TOKEN_KEY, clearAccessToken, onAccessTokenChange } from '../session/accessToken.js';
+import { CANCELLED_MESSAGE, CHOOSE_CANCELLED_MESSAGE, choosePin, elevate } from '../session/elevation.js';
 import { PinMenu } from './PinMenu.js';
-import { readPinStatus } from './pinStatus.js';
+import { readPinStatus } from '../session/pinStatus.js';
 import { forgetRememberedSources } from '@wadeck-app/app-core-sdk/host-types';
-import { readJson } from './readJson.js';
+import { readJson } from '../session/readJson.js';
 
 async function readElevated(): Promise<boolean> {
   const res = await fetch('/api/auth/status');

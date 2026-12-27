@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The real rule of the server: a change of it breaks the fixtures below instead of leaving them stale.
 import { MAX_PIN_LENGTH, MIN_PIN_LENGTH } from '@wadeck-app/app-core-server/auth/pin';
-import { askForPin, setPinAsker, type PinVerdict } from './pinPrompt.js';
+import { askForPin, setPinAsker, type PinVerdict } from '../session/pinPrompt.js';
 import { PinPromptHost } from './PinPromptHost.js';
 
 describe('PinPromptHost', () => {

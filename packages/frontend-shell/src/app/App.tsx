@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { PinPromptHost } from '../auth/PinPromptHost.js';
+import { PinPromptHost } from '../auth/prompt/PinPromptHost.js';
 import { AbExperiments, NativeControlGuard, RouterProvider, ToastProvider, useConfirmDialog } from '@wadeck-app/dsl-ui';
 import { ConfirmProvider } from '@wadeck-app/dsl-renderer';
 import { ScenariosEnabledContext } from '../scenarios/session/ScenariosEnabled.js';

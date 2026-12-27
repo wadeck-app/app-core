@@ -1,4 +1,4 @@
-import { elevate } from '../auth/elevation.js';
+import { elevate } from '../auth/session/elevation.js';
 import { fetcher } from '../http/fetcher.js';
 import { getActiveScenarioFetcher } from '../scenarios/fetching/activeScenario.js';
 

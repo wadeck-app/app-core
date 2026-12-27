@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const real = vi.hoisted(() => ({ elevate: vi.fn(async () => undefined), fetcher: vi.fn(async () => 'real answer') }));
-vi.mock('../auth/elevation.js', () => ({ elevate: real.elevate }));
+vi.mock('../auth/session/elevation.js', () => ({ elevate: real.elevate }));
 vi.mock('../http/fetcher.js', () => ({ fetcher: real.fetcher }));
 
 import { APP_CORE_SHELL_GLOBAL, installShellApi } from './sharedGlobals.js';

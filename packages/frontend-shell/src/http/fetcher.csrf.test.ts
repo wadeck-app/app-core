@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetcher } from './fetcher.js';
 
 // The PIN dialog is not under test: the elevation is granted at once.
-vi.mock('../auth/elevation.js', () => ({ elevate: vi.fn(async () => undefined), choosePin: vi.fn(async () => undefined) }));
+vi.mock('../auth/session/elevation.js', () => ({ elevate: vi.fn(async () => undefined), choosePin: vi.fn(async () => undefined) }));
 import { setModuleCsrfRoutes } from './csrf.js';
 
 interface Call {

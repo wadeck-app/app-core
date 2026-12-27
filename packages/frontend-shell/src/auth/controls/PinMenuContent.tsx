@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../http/errors.js';
-import { CHOOSE_CANCELLED_MESSAGE, choosePin } from './elevation.js';
+import { getErrorMessage } from '#src/http/errors.js';
+import { CHOOSE_CANCELLED_MESSAGE, choosePin } from '../session/elevation.js';
 import { ChangePinForm } from './ChangePinForm.js';
-import { lengthRule } from './pinStatus.js';
-import { ResetHint, usePinStatus } from './ResetHint.js';
+import { lengthRule } from '../session/pinStatus.js';
+import { ResetHint, usePinStatus } from '../prompt/ResetHint.js';
 
 export function PinMenuContent(): React.ReactElement {
   const { status, error } = usePinStatus(true);
