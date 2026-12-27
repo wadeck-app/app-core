@@ -72,6 +72,8 @@ Private `@wadeck-app/app-core-shell`: the React shell, built by Vite. Folders un
 |---|---|
 | Vitest setup, `settle()` test helper | `src/testing/` |
 | Palettes (and `palettes.css`), density, surface depth | `src/theme/` |
+| Entry (`index.html` -> `src/main.tsx`), root component and routes (`App.tsx`), frame, not found, error boundary, notifier, settings | `src/main.tsx`, `src/app/` |
+| Built-in dsl-ui entries, written by `entriesGenerator` (never moved) | `src/generated/entries.tsx` |
 | What modules see: component registry, shared globals, host contexts, module libs and fonts | `src/host/` |
 | Client-side HTTP: fetcher (PIN, CSRF), retry, server-link state and notice, error messages, client log report, polling | `src/http/` |
 | Dashboard: grid, widget cell/frame/toolbar, drag, layout maths (`dashboardLayout.ts`), hidden widgets and layout state | `src/dashboard/` |

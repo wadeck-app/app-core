@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
-import { moduleColor } from './layout/Logo.js';
+import { moduleColor } from '../layout/Logo.js';
 
-vi.mock('./modules/useModules.js', () => ({
+vi.mock('../modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: {

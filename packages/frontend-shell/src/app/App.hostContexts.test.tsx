@@ -3,7 +3,7 @@ import React from 'react';
 import { AbExperimentsContext, HeaderActions, RouterContext, ThemeContext, ToastContext, UrlParamContext, type HostContext } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
-import { SHELL_HOST_CONTEXTS, providedHostContexts } from './host/hostContexts.js';
+import { SHELL_HOST_CONTEXTS, providedHostContexts } from '../host/hostContexts.js';
 
 // What the shell tells the module builds it provides (`providedContexts` of the DSL compiler, written in build-info.json) is
 // SHELL_HOST_CONTEXTS (hostContexts.ts), a record with one entry per context dsl-ui names: a new name is a compile error until decided.
@@ -12,7 +12,7 @@ import { SHELL_HOST_CONTEXTS, providedHostContexts } from './host/hostContexts.j
 
 // The page of the test is a probe: it reports what the contexts around it hold. It stands for the view runner.
 const found: Record<string, boolean> = {};
-vi.mock('./modules/ModuleView.js', () => ({
+vi.mock('../modules/ModuleView.js', () => ({
   ModuleView: () => {
     found['RouterContext'] = React.useContext(RouterContext) !== null;
     found['UrlParamContext'] = React.useContext(UrlParamContext) !== null;
@@ -30,7 +30,7 @@ vi.mock('./modules/ModuleView.js', () => ({
   },
 }));
 
-vi.mock('./modules/useModules.js', () => ({
+vi.mock('../modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: { modules: [{ id: 'probe-mod', version: '1.0.0', extensionPoints: [{ kind: 'page', slot: 'nav', path: '/', label: 'Probe', view: {}, rawYaml: 'x' }] }] },

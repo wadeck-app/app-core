@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { ShellPage } from '../ShellPage.js';
+import { ShellPage } from '../app/ShellPage.js';
 import { createShellSourceType } from './shellSourceType.js';
 
 const yaml = (name: string): string => `

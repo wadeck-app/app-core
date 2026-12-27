@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useAbExperiments } from '@wadeck-app/dsl-ui';
-import { ShellPage } from '../ShellPage.js';
+import { ShellPage } from '../app/ShellPage.js';
 import { AB_TESTS_YAML, abTestsViewData } from './abTestsView.js';
 import { useSeenTests } from './abTestsSeen.js';
 import { useAbTestInventory } from './useAbTestInventory.js';

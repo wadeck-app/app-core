@@ -12,7 +12,7 @@ import './index.css';
 import './theme/palettes.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.js';
+import App from './app/App.js';
 import { installRenderErrorReporting } from './http/clientReport.js';
 
 const root = document.getElementById('root');

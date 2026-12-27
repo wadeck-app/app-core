@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
-import { appRegistry } from './host/registry.js';
-import { createShellSourceType } from './sources/shellSourceType.js';
+import { appRegistry } from '../host/registry.js';
+import { createShellSourceType } from '../sources/shellSourceType.js';
 
 // A page of the app itself (Modules, A/B tests) written like the pages of the modules: a DSL view run by the same renderer with
 // the same components, so it looks and behaves like them. Its data comes from the shell, not from a route: a source written

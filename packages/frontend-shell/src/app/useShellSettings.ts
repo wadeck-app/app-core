@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getErrorMessage } from './http/errors.js';
+import { getErrorMessage } from '../http/errors.js';
 
 export interface ShellSettings {
   // `app-core-cli serve --ab-tests`: the A/B test dock is shown although this is a production build.

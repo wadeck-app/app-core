@@ -8,7 +8,7 @@ import App from './App.js';
 // The question of an action's `confirm` (`$actions.<name>.confirm`) is asked by the shell with a dsl-ui dialog that follows the theme, not by
 // the browser's native `window.confirm`. The page of the test is a probe that asks like the view runner does.
 const answers: boolean[] = [];
-vi.mock('./modules/ModuleView.js', () => ({
+vi.mock('../modules/ModuleView.js', () => ({
   ModuleView: () => {
     const confirm = useConfirm();
     return (
@@ -17,7 +17,7 @@ vi.mock('./modules/ModuleView.js', () => ({
   },
 }));
 
-vi.mock('./modules/useModules.js', () => ({
+vi.mock('../modules/useModules.js', () => ({
   useModules: () => ({
     error: undefined,
     data: { modules: [{ id: 'probe-mod', version: '1.0.0', extensionPoints: [{ kind: 'page', slot: 'nav', path: '/', label: 'Probe', view: {}, rawYaml: 'x' }] }] },

@@ -4,7 +4,7 @@ import { ToastProvider } from '@wadeck-app/dsl-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FetcherContext } from '../http/fetcherContext.js';
 import { ModuleView } from '../modules/ModuleView.js';
-import { ShellNotifier } from '../ShellNotifier.js';
+import { ShellNotifier } from '../app/ShellNotifier.js';
 
 const yaml = `
 $route: /things/:id
