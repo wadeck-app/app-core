@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { allowedHostsFrom, hostnameOf } from '../src/requestGuard.js';
+import { allowedHostsFrom, hostnameOf } from '../src/http/requestGuard.js';
 import { buildServer, type AppCoreServer } from '../src/server.js';
 
 describe('hostnameOf', () => {

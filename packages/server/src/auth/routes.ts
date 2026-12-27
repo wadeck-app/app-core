@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
-import { looksLikeShellRequest } from '../requestGuard.js';
+import { looksLikeShellRequest } from '../http/requestGuard.js';
 import type { RegisterProtection } from './registerGuard.js';
 import { refuseUnlessElevated } from './guard.js';
 import { PinLockout } from './lockout.js';

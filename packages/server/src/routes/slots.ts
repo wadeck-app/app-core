@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { ModuleManager } from '../loader.js';
-import { etagHook } from '../conditionalGet.js';
+import { etagHook } from '../http/conditionalGet.js';
 
 // What only a page runs. A contribution that declares one of these keys carries its own sources, actions, queries or vars: the shell mounts it as its own
 // page runner (decision D-nested-runner of dsl-owner), so it is served wrapped, with the module it belongs to. One without them renders with the data of the host page.

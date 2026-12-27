@@ -23,7 +23,7 @@ import { ModuleRouteRegistry } from './moduleRoutes.js';
 import { evaluateOptionalContributions, formatContributionProblems, rootTypeOf, validateContributions, type ContributionProblem, type OptionalOutcome, type ProviderLookup } from './manifest/contributions.js';
 import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
 import { isUnloadable, loadCommonJs } from './commonJsBackend.js';
-import { fileVersion } from './conditionalGet.js';
+import { fileVersion } from './http/conditionalGet.js';
 import { cachedManifestPath, removeModuleCopy, storeModuleCopy } from './moduleCache.js';
 
 const nodeRequire = createRequire(import.meta.url);

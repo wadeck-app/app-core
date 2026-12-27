@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The server sends `script-src 'self'; style-src 'self'` with this page (packages/server/src/csp.ts): an inline script or style in
+// The server sends `script-src 'self'; style-src 'self'` with this page (packages/server/src/http/csp.ts): an inline script or style in
 // it would be blocked, and the page would break in a browser although every other test passes.
 const html = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
 

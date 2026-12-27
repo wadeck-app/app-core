@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CSP_DIRECTIVES, CSP_POLICY, CSP_REPORT_PATH, registerCsp, resolveCspMode, type CspMode } from '../src/csp.js';
+import { CSP_DIRECTIVES, CSP_POLICY, CSP_REPORT_PATH, registerCsp, resolveCspMode, type CspMode } from '../src/http/csp.js';
 
 describe('resolveCspMode', () => {
   it('enforces when nothing is set', () => {

@@ -9,7 +9,7 @@ import { hasRegistryEntry, removeRegistryEntry, writeRegistryEntry, type Registr
 import { ManifestFileError, ModuleRequirementError, newChangeReport, type ChangeReport, type ModuleManager } from '../loader.js';
 import { ZodError } from 'zod';
 import { receivedPathHint } from '../util/pathHint.js';
-import { etagHook } from '../conditionalGet.js';
+import { etagHook } from '../http/conditionalGet.js';
 
 export interface ModulesRoutesOptions {
   modulesDir: string;

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { bodyEtag, etagMatches, fileVersion, parseIfNoneMatch, versionEtag } from '../src/conditionalGet.js';
+import { bodyEtag, etagMatches, fileVersion, parseIfNoneMatch, versionEtag } from '../src/http/conditionalGet.js';
 import { buildServer, type AppCoreServer } from '../src/server.js';
 
 describe('If-None-Match', () => {
@@ -199,7 +199,7 @@ describe('the GET routes of a module, on the real server', () => {
 
 describe('the pure part, usable without Node (the SDK exports createModuleContext to browser code)', () => {
   it('hashes a text to 22 URL-safe characters, the same every time', async () => {
-    const { hashText } = await import('../src/etagCore.js');
+    const { hashText } = await import('../src/http/etagCore.js');
     expect(hashText('a')).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(hashText('a')).toBe(hashText('a'));
     expect(hashText('a')).not.toBe(hashText('b'));

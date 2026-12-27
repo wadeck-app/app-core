@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildServer } from '../src/server.js';
-import { clientLogRoutes, MAX_MESSAGE_LENGTH, MAX_PER_MINUTE } from '../src/clientLog.js';
+import { clientLogRoutes, MAX_MESSAGE_LENGTH, MAX_PER_MINUTE } from '../src/http/clientLog.js';
 
 // An error the shell shows only in the browser console is gone once the tab is closed ("an error seen 3 h ago, no log to debug it"): the shell
 // reports its lib load failures and page render errors here, and they end up in the log of the server (`orch job app-core-dev logs`).

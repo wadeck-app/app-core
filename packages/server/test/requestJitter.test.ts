@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { jitterMaxFrom, registerRequestJitter } from '../src/requestJitter.js';
+import { jitterMaxFrom, registerRequestJitter } from '../src/http/requestJitter.js';
 
 describe('jitterMaxFrom', () => {
   it('is 500 ms by default and takes APP_CORE_REQUEST_JITTER_MAX_MS, 0 turning it off', () => {

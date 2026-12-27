@@ -42,7 +42,7 @@ If the bundled frontend is missing, `serve` exits 1 with a message instead of se
 
 ## Content-Security-Policy
 
-Every HTML response (the shell, and any HTML a module route answers) carries `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`; the source and the reason of each directive are in `packages/server/src/csp.ts`. A response that has its own policy keeps it and gets this one too.
+Every HTML response (the shell, and any HTML a module route answers) carries `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'`; the source and the reason of each directive are in `packages/server/src/http/csp.ts`. A response that has its own policy keeps it and gets this one too.
 
 - Blocked: inline scripts and styles (`<script>`, `<style>`, `style="..."`), `eval`, any other origin (images, fonts, fetch, WebSocket), `data:` and `blob:` URLs, framing, `<base>`, forms to other sites.
 - Allowed: files of this origin, which includes every module bundle under `/api/modules/<id>/_lib/`.

@@ -6,8 +6,8 @@ import fastifyStatic from '@fastify/static';
 import { modulesRoutes } from './routes/modules.js';
 import { slotsRoutes } from './routes/slots.js';
 import { modulesEventsRoutes } from './routes/modulesEvents.js';
-import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './requestGuard.js';
-import { jitterMaxFrom, registerRequestJitter } from './requestJitter.js';
+import { allowedHostSet, allowedHostsFrom, registerRequestGuard } from './http/requestGuard.js';
+import { jitterMaxFrom, registerRequestJitter } from './http/requestJitter.js';
 import { ensureCliToken } from './config/cliToken.js';
 import { createRegisterGuard, resolveRegisterProtection } from './auth/registerGuard.js';
 import { layerLegacySheet, libContentType, resolveLibRequest, warnLegacySheet, sharedVersionsFromBuildInfo, type SharedVersions } from './dslLib.js';
@@ -17,13 +17,13 @@ import { readInstance } from './config/instance.js';
 import { readRegistryEntries } from './registry.js';
 import { getErrorMessage } from './util/errors.js';
 import { orderByRequires, readRequiredIds } from './manifest/loadOrder.js';
-import { etagHook } from './conditionalGet.js';
-import { registerCsp, resolveCspMode, type CspMode } from './csp.js';
+import { etagHook } from './http/conditionalGet.js';
+import { registerCsp, resolveCspMode, type CspMode } from './http/csp.js';
 import { inventoryAbTests } from './abTestScan.js';
 import { authRoutes } from './auth/routes.js';
 import { refuseUnlessElevated } from './auth/guard.js';
 import { appUpdateRoutes, resolveUpdateOptions, type AppUpdateOptions } from './appUpdate.js';
-import { clientLogRoutes } from './clientLog.js';
+import { clientLogRoutes } from './http/clientLog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
