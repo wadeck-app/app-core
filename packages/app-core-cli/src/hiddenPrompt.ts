@@ -3,9 +3,9 @@
 export interface PromptInput {
   isTTY?: boolean;
   setRawMode?(mode: boolean): unknown;
-  on(event: 'data', listener: (chunk: Buffer | string) => void): unknown;
+  on(event: 'data', listener: (chunk: string | Buffer) => void): unknown;
   on(event: 'end' | 'close', listener: () => void): unknown;
-  removeListener(event: 'data', listener: (chunk: Buffer | string) => void): unknown;
+  removeListener(event: 'data', listener: (chunk: string | Buffer) => void): unknown;
   removeListener(event: 'end' | 'close', listener: () => void): unknown;
   resume(): unknown;
   pause(): unknown;
@@ -39,7 +39,7 @@ export function readHidden(question: string, input: PromptInput, output: { write
       settle();
     };
     const onClosed = (): void => finish(() => reject(new Error(STDIN_CLOSED)));
-    const onData = (chunk: Buffer | string): void => {
+    const onData = (chunk: string | Buffer): void => {
       for (const char of chunk.toString('utf8')) {
         if (escape === 'esc') {
           escape = char === '[' ? 'csi' : char === 'O' ? 'ss3' : 'none';

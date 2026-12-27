@@ -68,8 +68,11 @@ export function runData(args: string[], io: { stdout: { write(text: string): unk
       if (value === undefined || value.startsWith('--')) {
         return fail(`${arg} needs a value (prod or dev).`);
       }
-      if (arg === '--from') from = value;
-      else to = value;
+      if (arg === '--from') {
+        from = value;
+      } else {
+        to = value;
+      }
       i++;
     } else if (arg.startsWith('--')) {
       return fail(`unknown option ${arg}.`);

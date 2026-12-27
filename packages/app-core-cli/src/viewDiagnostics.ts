@@ -24,7 +24,7 @@ export interface ViewCheckContext {
   componentTypes?: Record<string, string>;
   // The icon names of the dsl-ui installed in the module, or why they could not be read (see loadIconCheck): in that case the icon props are not
   // judged, and a view that writes one says so.
-  icons?: IconCheck | string;
+  icons?: string | IconCheck;
 }
 
 export interface ViewProblem {
@@ -68,15 +68,20 @@ export interface OwnComponents {
   keys?: DslKeysManifest;
 }
 
+// A plain object: neither null nor an array.
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 // A view that writes an icon name (not an expression) in an icon prop of the manifest.
 function writesIcon(value: unknown, manifest: DslKeysManifest): boolean {
   if (Array.isArray(value)) {
     return value.some((item) => writesIcon(item, manifest));
   }
-  if (value === null || typeof value !== 'object') {
+  if (!isRecord(value)) {
     return false;
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   const type = record['$type'];
   const iconProps = typeof type === 'string' ? (manifest[type]?.iconProps ?? []) : [];
   const writtenHere = iconProps.some((prop) => {

@@ -4,24 +4,24 @@ import { readHidden, type PromptInput } from './hiddenPrompt.js';
 class FakeInput implements PromptInput {
   isTTY = true;
   raw: boolean[] = [];
-  private listener: ((chunk: Buffer | string) => void) | undefined;
+  private listener: ((chunk: string | Buffer) => void) | undefined;
   private closers: Array<() => void> = [];
   paused = true;
   setRawMode(mode: boolean): void {
     this.raw.push(mode);
   }
-  on(event: 'data', fn: (chunk: Buffer | string) => void): void;
+  on(event: 'data', fn: (chunk: string | Buffer) => void): void;
   on(event: 'end' | 'close', fn: () => void): void;
-  on(event: 'data' | 'end' | 'close', fn: ((chunk: Buffer | string) => void) | (() => void)): void {
+  on(event: 'data' | 'end' | 'close', fn: ((chunk: string | Buffer) => void) | (() => void)): void {
     if (event === 'data') {
-      this.listener = fn as (chunk: Buffer | string) => void;
+      this.listener = fn as (chunk: string | Buffer) => void;
     } else {
       this.closers.push(fn as () => void);
     }
   }
-  removeListener(event: 'data', fn: (chunk: Buffer | string) => void): void;
+  removeListener(event: 'data', fn: (chunk: string | Buffer) => void): void;
   removeListener(event: 'end' | 'close', fn: () => void): void;
-  removeListener(event: 'data' | 'end' | 'close', fn: ((chunk: Buffer | string) => void) | (() => void)): void {
+  removeListener(event: 'data' | 'end' | 'close', fn: ((chunk: string | Buffer) => void) | (() => void)): void {
     if (event === 'data') {
       if (this.listener === fn) {
         this.listener = undefined;

@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss, { type AtRule, type ChildNode, type Container, type Rule } from 'postcss';
+import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 
 export interface PruneResult {
   css: string;
@@ -58,7 +59,7 @@ export function pruneModuleSheet(moduleCss: string, shellCss: string, options: {
     try {
       return postcss.parse(css, { from });
     } catch (err) {
-      throw new Error(`Cannot read the stylesheet ${from}: ${err instanceof Error ? err.message : String(err)}. Fix its syntax, or delete it if it is not needed.`);
+      throw new Error(`Cannot read the stylesheet ${from}: ${getErrorMessage(err)}. Fix its syntax, or delete it if it is not needed.`);
     }
   };
   const shellKeys = new Set<string>();

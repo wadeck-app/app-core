@@ -99,7 +99,7 @@ describe('runServe', () => {
     try {
       const running = await runServe({ publicDir, update: { runningVersion: '2026.11.14-193-c7bfd3f7', packageDir, updaterDir, restart: () => undefined } });
       stop = running.stop;
-      const body = (await (await fetch(`${BASE}/api/app-update`)).json()) as Record<string, unknown>;
+      const body: Record<string, unknown> = await (await fetch(`${BASE}/api/app-update`)).json();
       expect(body).toMatchObject({ state: 'restart-needed', running: '2026.11.14-193-c7bfd3f7', installed: '2026.11.20-209-2f19765e', canRestart: true });
     } finally {
       fs.rmSync(updaterDir, { recursive: true, force: true });

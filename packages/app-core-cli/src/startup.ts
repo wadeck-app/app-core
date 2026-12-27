@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { PROFILE_DEFAULTS, resolveProfile } from '@wadeck-app/app-core-server/profile';
+import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 
 // Same surface as `machine startup enable | disable | status`: the name says it is about what starts at login.
 // The job id Orchestrator knows the installed server by. The repository's own dev job is "app-core-dev": another id.
@@ -91,7 +92,7 @@ const realRunner: OrchRunner = (args) => {
     process.platform === 'win32'
       ? spawnSync(process.env['ComSpec'] ?? 'cmd.exe', ['/d', '/s', '/c', `orch ${args.map((a) => (/[\s()]/.test(a) ? `"${a}"` : a)).join(' ')}`], { encoding: 'utf8', windowsVerbatimArguments: true })
       : spawnSync('orch', args, { encoding: 'utf8' });
-  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', ...(result.error === undefined ? {} : { spawnError: result.error.message }) };
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', ...(result.error === undefined ? {} : { spawnError: getErrorMessage(result.error) }) };
 };
 
 export interface StartupResult {
@@ -124,9 +125,15 @@ interface ShownJob {
 // is not compared: it is the user's (the repository's own job runs `npm run dev:all`), `enable` keeps it as it is.
 export function outdatedFields(job: ShownJob): string[] {
   const differing: string[] = [];
-  if (job.timeoutSeconds !== 0) differing.push(`timeout is ${job.timeoutSeconds === undefined ? 'not set (Orchestrator stops the job after 300 s)' : String(job.timeoutSeconds)}, expected 0 (no timeout)`);
-  if (job.maxConcurrency !== 1) differing.push(`max concurrency is ${job.maxConcurrency === undefined ? 'not set' : String(job.maxConcurrency)}, expected 1`);
-  if (job.liveness?.strategy !== 'portFile' || job.liveness.portFile !== PORT_FILE) differing.push(`liveness is not the portFile ${PORT_FILE}`);
+  if (job.timeoutSeconds !== 0) {
+    differing.push(`timeout is ${job.timeoutSeconds === undefined ? 'not set (Orchestrator stops the job after 300 s)' : String(job.timeoutSeconds)}, expected 0 (no timeout)`);
+  }
+  if (job.maxConcurrency !== 1) {
+    differing.push(`max concurrency is ${job.maxConcurrency === undefined ? 'not set' : String(job.maxConcurrency)}, expected 1`);
+  }
+  if (job.liveness?.strategy !== 'portFile' || job.liveness.portFile !== PORT_FILE) {
+    differing.push(`liveness is not the portFile ${PORT_FILE}`);
+  }
   return differing;
 }
 
@@ -145,7 +152,9 @@ type Target =
 function resolveTarget(explicitId: string | undefined, run: OrchRunner): Target {
   const args = ['list', '--json'];
   const listed = run(args);
-  if (listed.spawnError !== undefined || listed.status !== 0) return { ok: false, result: failure(args, listed) };
+  if (listed.spawnError !== undefined || listed.status !== 0) {
+    return { ok: false, result: failure(args, listed) };
+  }
   let jobs: ListedJob[];
   try {
     jobs = JSON.parse(listed.stdout) as ListedJob[];
@@ -180,13 +189,17 @@ function competing(target: Extract<Target, { ok: true }>): string {
 
 export function runStartup(options: StartupOptions, run: OrchRunner = realRunner): StartupResult {
   const target = resolveTarget(options.id, run);
-  if (!target.ok) return target.result;
+  if (!target.ok) {
+    return target.result;
+  }
   const { id } = target;
   const adoption = target.adopted ? `Using the job "${id}" that already starts the server (its command "${target.existing?.command}" is kept).\n` : '';
   if (options.action === 'enable') {
     const args = enableArguments(id, target.existing);
     const result = run(args);
-    if (result.spawnError !== undefined || result.status !== 0) return failure(args, result);
+    if (result.spawnError !== undefined || result.status !== 0) {
+      return failure(args, result);
+    }
     const said = `${result.stdout}${result.stderr}`.trim();
     const undo = target.existing !== undefined && target.existing.command !== COMMAND ? '' : '\nUndo with: app-core-cli startup disable';
     return {
@@ -205,7 +218,9 @@ export function runStartup(options: StartupOptions, run: OrchRunner = realRunner
     }
     const args = ['remove', id, '--if-exists'];
     const result = run(args);
-    if (result.spawnError !== undefined || result.status !== 0) return failure(args, result);
+    if (result.spawnError !== undefined || result.status !== 0) {
+      return failure(args, result);
+    }
     const said = `${result.stdout}${result.stderr}`.trim();
     return { exitCode: 0, message: `[ok] startup job "${id}": ${said === '' ? 'removed' : said}\nThe server no longer starts with Orchestrator; a running one is not stopped.` };
   }
@@ -214,7 +229,9 @@ export function runStartup(options: StartupOptions, run: OrchRunner = realRunner
   }
   const args = ['show', id, '--json'];
   const shown = run(args);
-  if (shown.spawnError !== undefined || shown.status !== 0) return failure(args, shown);
+  if (shown.spawnError !== undefined || shown.status !== 0) {
+    return failure(args, shown);
+  }
   let job: ShownJob;
   try {
     job = JSON.parse(shown.stdout) as ShownJob;

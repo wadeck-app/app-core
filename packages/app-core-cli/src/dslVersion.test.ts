@@ -44,7 +44,7 @@ describe('checkDslUiVersion: a module whose dsl-ui is newer than the shell fails
 
   it('names the build-info file of the copy that judged, and what to do when it is a project copy', () => {
     install(path.join(root, 'mod'), '2026.12.24-723-960b070c');
-    const file = 'C:/proj/node_modules/@wadeck-app/app-core-cli/dist/public/build-info.json';
+    const file = path.join(root, 'proj', 'node_modules', '@wadeck-app', 'app-core-cli', 'dist', 'public', 'build-info.json');
     const [issue] = checkDslUiVersion(path.join(root, 'mod'), '2026.12.23-714-ea62d9c9', file).issues;
     expect(issue?.problem).toContain(file);
     expect(issue?.fix).toContain('npm install @wadeck-app/app-core-cli@latest');

@@ -42,7 +42,7 @@ describe('packageModule: scenarios', () => {
     const built = fs.readFileSync(path.join(out, 'dsl-lib', 'scenarios.mjs'), 'utf8');
     expect(built).toContain('hello');
     expect(built).toMatch(/export\s*\{/);
-    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
     expect(manifest['scenarios']).toEqual({ entry: './dsl-lib/scenarios.mjs' });
     expect(manifest['dslLib']).toBeUndefined();
     expect(fs.existsSync(path.join(out, 'dsl-lib', 'entries.mjs'))).toBe(false);
@@ -52,7 +52,7 @@ describe('packageModule: scenarios', () => {
     const out = outDir();
     await packageModule({ moduleDir: module_(), outDir: out, version: '1.0.0' });
     expect(fs.existsSync(path.join(out, 'dsl-lib'))).toBe(false);
-    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
     expect(manifest['scenarios']).toBeUndefined();
   });
 

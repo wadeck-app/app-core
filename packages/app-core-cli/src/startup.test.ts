@@ -1,3 +1,5 @@
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { enableArguments, outdatedFields, parseStartupArgs, runStartup, type OrchRun, type OrchRunner } from './startup.js';
 
@@ -5,14 +7,16 @@ const ok = (stdout: string): OrchRun => ({ status: 0, stdout, stderr: '' });
 const PORT_FILE = '~/.config/app-core-dev/server.port.json';
 const ours = { id: 'app-core', type: 'startup', command: 'app-core-cli serve', timeoutSeconds: 0, maxConcurrency: 1, liveness: { strategy: 'portFile', portFile: PORT_FILE } };
 // The job that exists on the author's machine: the repository's own dev server.
-const dev = { ...ours, id: 'app-core-dev', command: 'npm run dev:all', cwd: 'C:/Workspace_Tooling/app-core', label: 'app-core (server+frontend dev)' };
+const dev = { ...ours, id: 'app-core-dev', command: 'npm run dev:all', cwd: path.join(os.tmpdir(), 'app-core'), label: 'app-core (server+frontend dev)' };
 
 // An orch that knows these jobs; every call is recorded, `ensure` and `remove` answer with `answer`.
 function orch(jobs: object[], answer = 'unchanged'): { run: OrchRunner; calls: string[][] } {
   const calls: string[][] = [];
   const run: OrchRunner = (args) => {
     calls.push(args);
-    if (args[0] === 'list') return ok(JSON.stringify(jobs));
+    if (args[0] === 'list') {
+      return ok(JSON.stringify(jobs));
+    }
     if (args[0] === 'show') {
       const found = jobs.find((j) => (j as { id: string }).id === args[1]);
       return found === undefined ? { status: 1, stdout: '', stderr: `Job not found: "${args[1]}"` } : ok(JSON.stringify(found));

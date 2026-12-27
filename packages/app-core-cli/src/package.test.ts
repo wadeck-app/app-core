@@ -253,7 +253,7 @@ describe('packageModule: output manifest and views', () => {
     const view = '$type: VerticalStack\nitems:\n  - $type: Card\n    children:\n      - $type: Badge\n        label: x\n';
     const failure = await packageModule({ moduleDir: module_({ 'src/dsl-views/home.yaml': view }), outDir: outDir(), version: '1.0.0' }).then(
       () => undefined,
-      (err: Error) => err.message,
+      getErrorMessage,
     );
     expect(failure).toContain('src/dsl-views/home.yaml');
     expect(failure).toContain('$.items[0]');
@@ -270,7 +270,7 @@ describe('packageModule: output manifest and views', () => {
       version: '1.0.0',
     }).then(
       () => undefined,
-      (err: Error) => err.message,
+      getErrorMessage,
     );
     expect(bad).toContain('extensionPoints[0] (inline view)');
     const fine = await packageModule({

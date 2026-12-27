@@ -403,6 +403,7 @@ async function main(): Promise<void> {
   }
 
   if (command === 'data') {
+    // violations-suppress: shared/no-out-of-repo-path `data` copies the per-user config folders (under the user's home) by design
     process.exitCode = runData([target, ...rest].filter((arg): arg is string => arg !== undefined), { stdout: process.stdout, stderr: process.stderr, homeDir: os.homedir() });
     return;
   }

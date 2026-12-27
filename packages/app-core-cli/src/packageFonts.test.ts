@@ -33,7 +33,7 @@ describe('packageModule: fonts', () => {
     await packageModule({ moduleDir: dir, outDir: out, version: '1.0.0' });
 
     expect(fs.readFileSync(path.join(out, 'dsl-lib', 'fonts', 'Inter.woff2'), 'utf8')).toBe('woff2-bytes');
-    const manifest = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(path.join(out, 'manifest.json'), 'utf8'));
     expect(manifest['fonts']).toEqual([{ family: 'Inter', weight: '100 900', style: 'normal', file: './dsl-lib/fonts/Inter.woff2' }]);
   });
 

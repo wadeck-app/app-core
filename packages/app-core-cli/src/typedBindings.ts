@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { buildPageTypesFile } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
+import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
 import { shellComponentTypes } from './componentTypes.js';
 
@@ -144,7 +145,7 @@ export function resolveModuleTsc(moduleDir: string): ModuleTsc {
   try {
     packageJson = createRequire(path.join(moduleDir, 'package.json')).resolve('typescript/package.json');
   } catch (err) {
-    return (err as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND' ? { notInstalled: true } : { error: `typescript cannot be resolved from ${moduleDir}: ${err instanceof Error ? err.message : String(err)}` };
+    return (err as NodeJS.ErrnoException).code === 'MODULE_NOT_FOUND' ? { notInstalled: true } : { error: `typescript cannot be resolved from ${moduleDir}: ${getErrorMessage(err)}` };
   }
   try {
     const bin = (JSON.parse(fs.readFileSync(packageJson, 'utf8')) as { bin?: string | Record<string, string> }).bin;
@@ -154,7 +155,7 @@ export function resolveModuleTsc(moduleDir: string): ModuleTsc {
     }
     return { tsc: path.resolve(path.dirname(packageJson), tsc) };
   } catch (err) {
-    return { error: `cannot read ${packageJson}: ${err instanceof Error ? err.message : String(err)}` };
+    return { error: `cannot read ${packageJson}: ${getErrorMessage(err)}` };
   }
 }
 
@@ -186,7 +187,7 @@ async function compileWithModuleTypescript(moduleDir: string, outDir: string, ge
   };
   const tsconfig = path.join(outDir, 'tsconfig.json');
   fs.writeFileSync(tsconfig, JSON.stringify(config, null, 2));
-  const run = await new Promise<{ code: number | string | null; output: string; failure?: string }>((resolve) => {
+  const run = await new Promise<{ code: string | number | null; output: string; failure?: string }>((resolve) => {
     execFile(process.execPath, [tsc, '-p', tsconfig, '--pretty', 'false'], { cwd: moduleDir, timeout: TSC_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, (error, stdout, stderr) => {
       const output = `${stdout}${stderr}`.trim();
       if (error === null) {
@@ -194,7 +195,7 @@ async function compileWithModuleTypescript(moduleDir: string, outDir: string, ge
       } else if ('killed' in error && error.killed === true) {
         resolve({ code: null, output, failure: `timed out after ${TSC_TIMEOUT_MS / 1000} s` });
       } else {
-        resolve({ code: (error as { code?: number | string }).code ?? null, output });
+        resolve({ code: (error as { code?: string | number }).code ?? null, output });
       }
     });
   });
@@ -256,7 +257,7 @@ function pageOf(generated: readonly string[], source: string): string | undefine
   }
   const at = generated.findIndex((l) => l.includes(`_source_${source} =`));
   for (let i = at; i >= 0; i--) {
-    const header = /^\/\/ ─── Page: (.+) ───$/.exec(generated[i]!);
+    const header = /^\/\/ \u2500{3} Page: (.+) \u2500{3}$/.exec(generated[i]!);
     if (header !== null) {
       return header[1];
     }

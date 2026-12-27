@@ -16,7 +16,7 @@ import { loadIconCheck } from './iconNames.js';
 import { checkDslUiImports } from './dslUiImports.js';
 import { unusedStylesheetWarning } from './unusedStylesheet.js';
 import { BINDING_CHECK_ERRORS_FROM, checkTypedBindings, DSL_TYPES_FILE, LEGACY_DSL_TYPES_FILE, LEGACY_DSL_TYPES_UNTIL } from './typedBindings.js';
-import { loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
+import { isRecord, loadViewCheckContext, viewProblems, type OwnComponents, type ViewCheckContext } from './viewDiagnostics.js';
 import { loadOwnKeys } from './libKnownKeys.js';
 import { dependencyLoader, type DependencyKeys } from './providerKeys.js';
 import { committedKeysProblem, generateOwnKeys, type OwnKeysResult } from './ownKeys.js';
@@ -422,10 +422,10 @@ function checkViewFile(moduleDir: string, viewValue: string, index: number, seen
   }
   try {
     const parsed = parseYaml(fs.readFileSync(abs, 'utf8'));
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    if (!isRecord(parsed)) {
       issues.push({ file: rel, problem: 'a view must be a YAML/JSON object (with a $type), got something else', fix: 'Start the file with `$type: <Component>`.' });
     } else {
-      for (const found of viewProblems(parsed as Record<string, unknown>, viewCheck, own, notes, { ...deps, view: rel })) {
+      for (const found of viewProblems(parsed, viewCheck, own, notes, { ...deps, view: rel })) {
         issues.push({ file: rel, ...found });
       }
     }
@@ -479,8 +479,8 @@ function checkManifest(moduleDir: string, issues: CheckIssue[], warnings: string
   manifest.extensionPoints.forEach((ep, index) => {
     if (ep.view.type === 'path') {
       checkViewFile(moduleDir, String(ep.view.value), index, seen, issues, viewCheck, warnings, own, deps);
-    } else if (typeof ep.view.value === 'object' && ep.view.value !== null && !Array.isArray(ep.view.value)) {
-      for (const found of viewProblems(ep.view.value as Record<string, unknown>, viewCheck, own, warnings, { ...deps, view: `manifest.json extensionPoints[${index}] (inline view)` })) {
+    } else if (isRecord(ep.view.value)) {
+      for (const found of viewProblems(ep.view.value, viewCheck, own, warnings, { ...deps, view: `manifest.json extensionPoints[${index}] (inline view)` })) {
         issues.push({ file: 'manifest.json', problem: `extensionPoints[${index}] (inline view): ${found.problem}`, fix: found.fix });
       }
     }

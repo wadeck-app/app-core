@@ -13,7 +13,7 @@ export interface IconCheck {
 const ICON_MODULE = path.join('dist', 'components', 'display', 'iconByName.js');
 
 // What the module offers, or why the icons cannot be checked: never an empty list standing for "nothing to check".
-export async function loadIconCheck(moduleDir: string): Promise<IconCheck | string> {
+export async function loadIconCheck(moduleDir: string): Promise<string | IconCheck> {
   const skipped = 'icon names are not checked';
   let packageJson: string;
   try {

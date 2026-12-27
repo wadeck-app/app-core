@@ -8,6 +8,7 @@ import * as path from 'node:path';
 import { killProcessTree, isProcessRunning } from '@wadeck-app/shared-updater';
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 import { portFilePath } from '@wadeck-app/app-core-server/portFile';
+import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 
 // Same shape as shared-updater's HealthCheckInput / HealthCheckResult (not exported by its index).
 export interface StagedHealthInput {
@@ -84,7 +85,7 @@ const REMOVE_BACKOFF_MS = [100, 200, 400, 800, 1_600, 2_000];
 
 function errorText(err: unknown): string {
   const code = (err as { code?: unknown } | null)?.code;
-  const message = err instanceof Error ? err.message : String(err);
+  const message = getErrorMessage(err);
   return typeof code === 'string' ? `${code}: ${message}` : message;
 }
 
@@ -295,7 +296,7 @@ async function checkCliVersion(deps: StagedHealthDeps, input: StagedHealthInput,
 // Attaches the child output to a failure (the failure keeps its step and module).
 function withTail(err: unknown, running: Running): unknown {
   if (err instanceof CheckFailure) {
-    return new CheckFailure(err.step, `${err.message}\n--- last ${TAIL_LINES} lines of the staged process output ---\n${running.output.tail() || '(no output)'}`, err.moduleId);
+    return new CheckFailure(err.step, `${getErrorMessage(err)}\n--- last ${TAIL_LINES} lines of the staged process output ---\n${running.output.tail() || '(no output)'}`, err.moduleId);
   }
   return err;
 }
@@ -340,7 +341,7 @@ class Http {
       const body = await response.text();
       return { status: response.status, contentType: response.headers.get('content-type') ?? '', body };
     } catch (err) {
-      throw new CheckFailure(step, `GET ${pathOrUrl} failed: ${err instanceof Error ? err.message : String(err)}`, moduleId);
+      throw new CheckFailure(step, `GET ${pathOrUrl} failed: ${getErrorMessage(err)}`, moduleId);
     }
   }
 }
@@ -382,7 +383,7 @@ function parseModulesAnswer(body: string, where: string): ModulesAnswer {
   try {
     parsed = JSON.parse(body);
   } catch (err) {
-    throw new CheckFailure('modules', `${where}: GET /api/modules is not JSON (${err instanceof Error ? err.message : String(err)}).`);
+    throw new CheckFailure('modules', `${where}: GET /api/modules is not JSON (${getErrorMessage(err)}).`);
   }
   const record = parsed as { modules?: unknown; failed?: unknown };
   if (!Array.isArray(record.modules) || !Array.isArray(record.failed)) {
@@ -434,7 +435,7 @@ async function readBaseline(deps: StagedHealthDeps, realConfigDir: string, deadl
     }
     return { answer: parseModulesAnswer(body, 'running server'), http, note: '' };
   } catch (err) {
-    return { note: `the running server on port ${file.port} could not be read (${err instanceof Error ? err.message : String(err)}): a module that fails to load in the stage fails the update` };
+    return { note: `the running server on port ${file.port} could not be read (${getErrorMessage(err)}): a module that fails to load in the stage fails the update` };
   }
 }
 
@@ -460,7 +461,7 @@ async function checkShell(http: Http, base: string): Promise<void> {
   try {
     JSON.parse(info.body);
   } catch (err) {
-    throw new CheckFailure('build-info', `GET /build-info.json is not JSON (${err instanceof Error ? err.message : String(err)}).`);
+    throw new CheckFailure('build-info', `GET /build-info.json is not JSON (${getErrorMessage(err)}).`);
   }
 }
 
@@ -549,7 +550,7 @@ async function checkBasePages(http: Http, mod: ListedModule, compare: Compare): 
     if (typeof sources !== 'object' || sources === null) {
       continue;
     }
-    for (const [sourceName, source] of Object.entries(sources as Record<string, unknown>)) {
+    for (const [sourceName, source] of Object.entries(sources)) {
       const url = urlOfReadableSource(source);
       if (url === undefined) {
         continue;
@@ -560,7 +561,7 @@ async function checkBasePages(http: Http, mod: ListedModule, compare: Compare): 
         const response = await http.get(url, 'pages', mod.id);
         answer = response.status >= 500 ? `answers ${response.status}` : undefined;
       } catch (err) {
-        answer = err instanceof CheckFailure ? err.message : String(err);
+        answer = err instanceof CheckFailure ? getErrorMessage(err) : String(err);
       }
       if (answer === undefined) {
         continue;
@@ -589,7 +590,7 @@ function urlOfReadableSource(source: unknown): string | undefined {
     return undefined;
   }
   if (typeof entry.params === 'object' && entry.params !== null) {
-    for (const value of Object.values(entry.params as Record<string, unknown>)) {
+    for (const value of Object.values(entry.params)) {
       if (typeof value === 'string' && /\$(?:route|urlParam)\b/.test(value)) {
         return undefined;
       }
@@ -608,7 +609,7 @@ async function askHealth(http: Http, mod: ListedModule, url: string): Promise<He
     response = await http.get(url, 'health', mod.id);
   } catch (err) {
     if (err instanceof CheckFailure) {
-      return { kind: 'failed', detail: err.message, failure: err, unhealthy: false };
+      return { kind: 'failed', detail: getErrorMessage(err), failure: err, unhealthy: false };
     }
     throw err;
   }
@@ -683,10 +684,10 @@ async function checkModule(deps: StagedHealthDeps, http: Http, mod: ListedModule
 function describeFailure(err: unknown, running: Running | undefined): string {
   if (err instanceof CheckFailure) {
     const where = err.moduleId === undefined ? `step "${err.step}"` : `step "${err.step}", module "${err.moduleId}"`;
-    const tail = running === undefined || err.message.includes('--- last ') ? '' : `\n--- last ${TAIL_LINES} lines of the staged server output ---\n${running.output.tail() || '(no output)'}`;
-    return `staged server check failed at ${where}: ${err.message}${tail}`;
+    const tail = running === undefined || getErrorMessage(err).includes('--- last ') ? '' : `\n--- last ${TAIL_LINES} lines of the staged server output ---\n${running.output.tail() || '(no output)'}`;
+    return `staged server check failed at ${where}: ${getErrorMessage(err)}${tail}`;
   }
-  const message = err instanceof Error ? (err.stack ?? err.message) : String(err);
+  const message = err instanceof Error ? (err.stack ?? getErrorMessage(err)) : String(err);
   const tail = running === undefined ? '' : `\n--- last ${TAIL_LINES} lines of the staged server output ---\n${running.output.tail() || '(no output)'}`;
   return `staged server check crashed: ${message}${tail}`;
 }

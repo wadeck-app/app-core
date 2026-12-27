@@ -11,6 +11,7 @@ import { BACKEND_ENTRY, checkModule, DSL_COMPONENTS_ENTRY, DSL_SCENARIOS_ENTRY, 
 import { LINK_USAGE, parseLinkValue, type Links } from './providers.js';
 import { LIB_KNOWN_KEYS_OUTPUT, mergedLibKnownKeys } from './libKnownKeys.js';
 import { generateOwnKeys } from './ownKeys.js';
+// violations-suppress: ts/no-deep-relative the shell's cssTiers.mjs is a sibling package file bundled by esbuild; no path alias exists in this package
 import { layerByTier } from '../../frontend-shell/cssTiers.mjs';
 import { loadShellSheet, pruneModuleSheet } from './sheetPrune.js';
 import { validateManifestFile } from './validate.js';
