@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { isRecord } from './isRecord.js';
+import { isRecord } from './util/isRecord.js';
 import type { LoadedModule } from './loader.js';
 
 // How many A/B tests the installed modules declare, over all their pages (the dock only shows those mounted on the current page).

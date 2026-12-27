@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { FastifyPluginAsync } from 'fastify';
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './util/errors.js';
 import { refuseUnlessElevated } from './auth/guard.js';
 import { resolveUpdaterDir } from './configDir.js';
 

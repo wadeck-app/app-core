@@ -15,7 +15,7 @@ import { ModuleManager } from './loader.js';
 import { resolveConfigDir, resolveModulesDir } from './configDir.js';
 import { readInstance } from './instance.js';
 import { readRegistryEntries } from './registry.js';
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './util/errors.js';
 import { orderByRequires, readRequiredIds } from './loadOrder.js';
 import { etagHook } from './conditionalGet.js';
 import { registerCsp, resolveCspMode, type CspMode } from './csp.js';

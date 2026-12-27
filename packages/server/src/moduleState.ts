@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './util/errors.js';
 import { MODULE_ID_PATTERN, MODULE_ID_RULE } from './moduleId.js';
 import { PROFILE_DEFAULTS } from './profile.js';
 

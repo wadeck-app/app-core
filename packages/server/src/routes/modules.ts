@@ -2,13 +2,13 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { checkerProblem } from '../checkerGate.js';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../util/errors.js';
 import { SharedVersionError } from '../dslLib.js';
 import { ManifestIdMismatchError, parseRegistrationPayload, parseUnregisterPayload, UnsupportedSourceTypeError } from '../manifest.js';
 import { hasRegistryEntry, removeRegistryEntry, writeRegistryEntry, type RegistryEntry } from '../registry.js';
 import { ManifestFileError, ModuleRequirementError, newChangeReport, type ChangeReport, type ModuleManager } from '../loader.js';
 import { ZodError } from 'zod';
-import { receivedPathHint } from '../pathHint.js';
+import { receivedPathHint } from '../util/pathHint.js';
 import { etagHook } from '../conditionalGet.js';
 
 export interface ModulesRoutesOptions {

@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { collectGarbage } from './collectGarbage.js';
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './util/errors.js';
 import {
   createModuleContext,
   type ModuleContext,
@@ -14,7 +14,7 @@ import {
   type ModuleTeardownReason,
 } from './moduleContext.js';
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
-import { resolveHookTimeoutMs, runWithTimeout } from './hookTimeout.js';
+import { resolveHookTimeoutMs, runWithTimeout } from './util/hookTimeout.js';
 import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from './manifest.js';
 import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from './dslLib.js';
 import { resolveView, resolveRawYaml } from './viewResolver.js';

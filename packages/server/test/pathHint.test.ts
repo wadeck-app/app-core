@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { buildServer } from '../src/server.js';
-import { msysToWindows, receivedPathHint } from '../src/pathHint.js';
+import { msysToWindows, receivedPathHint } from '../src/util/pathHint.js';
 
 describe('msysToWindows', () => {
   it('turns the Git Bash form of a drive path into the Windows form', () => {

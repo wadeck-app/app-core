@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { writeFileAtomic } from './atomicWrite.js';
 import { DEFAULT_LOCK_TIMEOUT_MS, withFileLock } from './fileLock.js';
-import { isRecord } from '../isRecord.js';
+import { isRecord } from '../util/isRecord.js';
 
 // Two kinds of token, both proving that the user typed the PIN:
 //  - the access token: a JWT (HS256, built here with node:crypto, no library) that lives 10 minutes and is sent as
