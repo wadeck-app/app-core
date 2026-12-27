@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { appRegistry } from './host/registry.js';
-import { fetcher } from './fetcher.js';
+import { fetcher } from './http/fetcher.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 
 // Real end-to-end test, not mocked: a real app-core server process (the actual

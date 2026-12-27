@@ -10,7 +10,7 @@ vi.mock('./useShellSettings.js', () => ({ useShellSettings: () => settings }));
 // The runner of the page shows what its fetcher answers.
 vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => {
   const original = await importOriginal<typeof import('@wadeck-app/dsl-renderer')>();
-  const { useFetcher: useFetcherInEffect } = await import('./fetcherContext.js');
+  const { useFetcher: useFetcherInEffect } = await import('./http/fetcherContext.js');
   return {
     ...original,
     GenericPageRunner: () => {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { CHOOSE_CANCELLED_MESSAGE, choosePin } from './elevation.js';
 import { ChangePinForm } from './ChangePinForm.js';
 import { lengthRule } from './pinStatus.js';

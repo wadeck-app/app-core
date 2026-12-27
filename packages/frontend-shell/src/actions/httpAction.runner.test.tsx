@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from '@wadeck-app/dsl-ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FetcherContext } from '../fetcherContext.js';
+import { FetcherContext } from '../http/fetcherContext.js';
 import { ModuleView } from '../ModuleView.js';
 import { ShellNotifier } from '../ShellNotifier.js';
 

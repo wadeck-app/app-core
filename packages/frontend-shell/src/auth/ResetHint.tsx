@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CopyButton } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { HintBlock } from './HintBlock.js';
 import { readPinStatus, type PinStatus } from './pinStatus.js';
 

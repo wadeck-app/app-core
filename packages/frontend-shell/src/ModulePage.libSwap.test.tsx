@@ -3,7 +3,7 @@ import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ModulePage } from './ModulePage.js';
-import { FetcherContext } from './fetcherContext.js';
+import { FetcherContext } from './http/fetcherContext.js';
 import { ModuleLibsProvider, useModuleLibs } from './host/useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
 

@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { GenericPageRunner, type LoadFailure } from '@wadeck-app/dsl-renderer';
 import { useRegistrySnapshot } from './host/useModuleLibs.js';
-import { useFetcher } from './fetcherContext.js';
+import { useFetcher } from './http/fetcherContext.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { useActionTypes } from './actions/useActionTypes.js';
 

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
 import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { FetcherContext } from './fetcherContext.js';
+import { FetcherContext } from './http/fetcherContext.js';
 import { createHttpSourceType } from './sources/httpSourceType.js';
 import { appRegistry } from './host/registry.js';
 import './NestedPage.js';

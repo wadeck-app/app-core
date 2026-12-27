@@ -20,7 +20,7 @@ import { AppFrame } from './AppFrame.js';
 import { StandaloneHome } from './StandaloneHome.js';
 import { ShellNotifier } from './ShellNotifier.js';
 import { ShellFreshness } from './useShellFreshness.js';
-import { ServerLinkNotice } from './ServerLinkNotice.js';
+import { ServerLinkNotice } from './http/ServerLinkNotice.js';
 import { AlertStack } from './alerts/AlertStack.js';
 import { modulePagePath } from './modulePaths.js';
 import { useModules } from './useModules.js';

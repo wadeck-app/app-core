@@ -1,5 +1,5 @@
 import { elevate } from '../auth/elevation.js';
-import { fetcher } from '../fetcher.js';
+import { fetcher } from '../http/fetcher.js';
 import { getActiveScenarioFetcher } from '../scenarios/activeScenario.js';
 
 declare global {

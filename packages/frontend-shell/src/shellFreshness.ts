@@ -1,4 +1,4 @@
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './http/errors.js';
 // A tab that stays open keeps the shell it loaded. This watches the build the server serves (/build-info.json) and, when it is not the one the tab runs,
 // applies the stale policy (`onStale`, `visibilityChanged`, `reloadGuarded`): the only part meant to change.
 

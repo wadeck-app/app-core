@@ -3,10 +3,10 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineScenarios } from '@wadeck-app/app-core-sdk/scenarios';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { useFetcher } from '../fetcherContext.js';
+import { useFetcher } from '../http/fetcherContext.js';
 import { ScenarioHost } from './ScenarioHost.js';
 import { useScenarioPanel } from './scenarioPanel.js';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 
 // What the control of the top bar would show and do, for the page under test.
 function PanelProbe(): React.ReactElement {

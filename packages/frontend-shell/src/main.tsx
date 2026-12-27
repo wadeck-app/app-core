@@ -13,7 +13,7 @@ import './theme/palettes.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.js';
-import { installRenderErrorReporting } from './clientReport.js';
+import { installRenderErrorReporting } from './http/clientReport.js';
 
 const root = document.getElementById('root');
 if (!root) {

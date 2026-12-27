@@ -7,7 +7,7 @@ import { ModulePage } from './ModulePage.js';
 import { ScenariosEnabledContext } from './scenarios/ScenariosEnabled.js';
 import type { LoadedModuleSummary } from './types.js';
 
-import { useFetcher as useFetcherInEffect } from './fetcherContext.js';
+import { useFetcher as useFetcherInEffect } from './http/fetcherContext.js';
 
 // The page runner of the test asks the fetcher it was given what the list is: the real one or the one of a scenario.
 vi.mock('@wadeck-app/dsl-renderer', async (importOriginal) => ({

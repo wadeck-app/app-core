@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRegistry, ComponentRegistryEntry } from '@wadeck-app/dsl-renderer';
 import { appRegistry, moduleComponentCount, registerModuleEntries, unregisterModuleEntries } from './registry.js';
-import { getErrorMessage } from '../errors.js';
-import { reportClientError } from '../clientReport.js';
+import { getErrorMessage } from '../http/errors.js';
+import { reportClientError } from '../http/clientReport.js';
 import { ensureSharedGlobals } from './sharedGlobals.js';
 import type { LoadedModuleSummary } from '../types.js';
 

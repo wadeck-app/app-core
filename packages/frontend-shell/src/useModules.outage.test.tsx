@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useModules } from './useModules.js';
-import { resetServerLink } from './serverLink.js';
+import { resetServerLink } from './http/serverLink.js';
 
 describe('useModules: an outage', () => {
   afterEach(() => {

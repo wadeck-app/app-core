@@ -1,5 +1,5 @@
 import { defineScenarios, type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 
 // What the browser does with an address: `import()` of the entry file the server announced (`scenariosUrl`). Replaced in tests.
 export type ScenarioImporter = (url: string) => Promise<unknown>;

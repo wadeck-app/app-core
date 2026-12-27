@@ -1,7 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { Badge, IconButton, ToastContext } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { ACCESS_TOKEN_KEY, clearAccessToken, onAccessTokenChange } from './accessToken.js';
 import { CANCELLED_MESSAGE, CHOOSE_CANCELLED_MESSAGE, choosePin, elevate } from './elevation.js';
 import { PinMenu } from './PinMenu.js';

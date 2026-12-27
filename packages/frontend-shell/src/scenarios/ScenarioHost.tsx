@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
 import { importScenarioEntry, loadScenarios, type ScenarioImporter } from './loadScenarios.js';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { ScenarioSession } from './ScenarioSession.js';
 
 export interface ScenarioHostProps {

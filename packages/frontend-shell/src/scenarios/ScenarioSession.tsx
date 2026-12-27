@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { compileRoutes, REAL_SCENARIO_ID, type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
-import { FetcherContext } from '../fetcherContext.js';
-import { fetcher as realFetcher } from '../fetcher.js';
+import { FetcherContext } from '../http/fetcherContext.js';
+import { fetcher as realFetcher } from '../http/fetcher.js';
 import { setActiveScenarioFetcher } from './activeScenario.js';
 import { installScenarioFetch } from './scenarioFetch.js';
 import { createScenarioFetcher } from './scenarioFetcher.js';

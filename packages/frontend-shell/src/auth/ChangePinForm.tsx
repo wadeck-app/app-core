@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { changePin } from './elevation.js';
 import { PinField, submitBlockedReason } from './PinField.js';
 import { useLockCountdown } from './useLockCountdown.js';

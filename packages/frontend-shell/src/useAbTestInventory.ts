@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getErrorMessage } from './errors.js';
+import { getErrorMessage } from './http/errors.js';
 
 // An extension point of a module (server/src/dsl/abTestScan.ts PointRef): what is needed to link to where it is shown.
 export interface PointRef {

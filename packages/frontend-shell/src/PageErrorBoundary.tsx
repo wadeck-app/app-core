@@ -1,7 +1,7 @@
 import React from 'react';
 import { ButtonAction } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from './errors.js';
-import { reportClientError, stackStart } from './clientReport.js';
+import { getErrorMessage } from './http/errors.js';
+import { reportClientError, stackStart } from './http/clientReport.js';
 
 interface Props {
   moduleId: string;

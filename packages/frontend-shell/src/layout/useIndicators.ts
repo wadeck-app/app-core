@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import type { CountSource } from '../types.js';
 import { readIndicator, type Indicator } from './indicator.js';
 

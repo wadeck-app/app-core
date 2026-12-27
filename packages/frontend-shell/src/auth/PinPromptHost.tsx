@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ButtonAction, Dialog } from '@wadeck-app/dsl-ui';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../http/errors.js';
 import { PinField, submitBlockedReason } from './PinField.js';
 import { setPinAsker, type PinAsker, type PinPromptMode, type PinVerdict } from './pinPrompt.js';
 import { lengthRule } from './pinStatus.js';

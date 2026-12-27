@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetServerLink } from '../serverLink.js';
+import { resetServerLink } from '../http/serverLink.js';
 import { InstanceBrand } from './InstanceBrand.js';
 import { InstanceProvider } from './useInstance.js';
 

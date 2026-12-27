@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UNREACHABLE_SERVER_MESSAGE } from '../errors.js';
+import { UNREACHABLE_SERVER_MESSAGE } from '../http/errors.js';
 import { ResetHint, usePinStatus } from './ResetHint.js';
 
 function Probe(): React.ReactElement {

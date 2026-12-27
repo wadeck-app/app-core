@@ -3,8 +3,8 @@ import { CircleArrowUp, Download, LoaderCircle, RefreshCwOff, TriangleAlert } fr
 import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
 import { readJson } from '../auth/readJson.js';
-import { getErrorMessage } from '../errors.js';
-import { fetcher } from '../fetcher.js';
+import { getErrorMessage } from '../http/errors.js';
+import { fetcher } from '../http/fetcher.js';
 
 // Cheap on the server (two small files, no network): the shell asks again every 5 minutes and when the window gets the focus.
 export const UPDATE_POLL_MS = 5 * 60 * 1000;

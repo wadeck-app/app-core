@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { FetcherContext } from '../fetcherContext.js';
+import { FetcherContext } from '../http/fetcherContext.js';
 import { ModuleView } from '../ModuleView.js';
 
 const yaml = `
