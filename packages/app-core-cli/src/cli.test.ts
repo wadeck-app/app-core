@@ -4,7 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as url from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { validateManifestFile } from './validate.js';
+import { validateManifestFile } from './common/validate.js';
 import { parseDevArgs, runDev } from './dev.js';
 import { BASE_MANIFEST, makeModule, removeModule } from './test-helpers/makeModule.js';
 

@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // `#<folder>/*.js` imports of package.json: the sources (condition "source"), not dist. Both keys: with only resolve.conditions, `#` imports resolve to dist and modules are duplicated.
+  resolve: { conditions: ['source'] },
+  ssr: { resolve: { conditions: ['source'] } },
   test: {
     // At most 4 test workers: more slows the whole desktop (user order, 2026-12-11).
     maxWorkers: 4,

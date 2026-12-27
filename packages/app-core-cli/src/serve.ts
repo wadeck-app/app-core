@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer, type RunningServer } from '@wadeck-app/app-core-server/start';
 import type { AppUpdateOptions } from '@wadeck-app/app-core-server/appUpdate';
-import { bundledPublicDir } from './bundledPublic.js';
+import { bundledPublicDir } from './common/bundledPublic.js';
 import { prepareStandalone, writeStandaloneRegistry } from './standalone.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

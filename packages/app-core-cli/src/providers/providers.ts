@@ -4,8 +4,8 @@ import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import type { ProviderInfo, ProviderLookup } from '@wadeck-app/app-core-server/contributions';
 import { tabGroupsOf } from '@wadeck-app/app-core-server/manifest';
 import type { Manifest } from '@wadeck-app/app-core-sdk';
-import { OUTPUT_DIR } from './outputDir.js';
-import { validateManifestFile } from './validate.js';
+import { OUTPUT_DIR } from '#common/outputDir.js';
+import { validateManifestFile } from '#common/validate.js';
 
 // Package name OR module id -> the folder of that package, used instead of looking the package up in node_modules.
 // For layouts where the dependency is not installed (a monorepo that does not link it, the repository's

@@ -13,7 +13,8 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "customConditions": ["source"]
   },
   "include": ["src/**/*"],
   "exclude": ["**/*.test.ts", "src/test-helpers", "dist", "node_modules"]

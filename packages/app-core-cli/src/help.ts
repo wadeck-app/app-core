@@ -4,8 +4,8 @@ import { INIT_USAGE } from './init.js';
 import { INSTALL_LOCAL_USAGE } from './installLocal.js';
 import { STANDALONE_HELP, STANDALONE_SUMMARY } from './helpStandalone.js';
 import { PIN_USAGE } from './pin.js';
-import { DATA_USAGE } from './dataCopy.js';
-import { LINK_USAGE } from './providers.js';
+import { DATA_USAGE } from './common/dataCopy.js';
+import { LINK_USAGE } from './providers/providers.js';
 import { STARTUP_USAGE } from './startup.js';
 
 interface CommandHelp {

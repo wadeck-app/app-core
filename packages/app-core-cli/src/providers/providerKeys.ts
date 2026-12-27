@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { DslKeysManifest } from '@wadeck-app/dsl-renderer/build/unknownKeys';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
-import { OUTPUT_DIR } from './outputDir.js';
+import { OUTPUT_DIR } from '#common/outputDir.js';
 import { locateProvider, type Links } from './providers.js';
 
 // Where `package` writes the known keys of the components a module brings (see package.ts, buildDslLib).

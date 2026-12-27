@@ -5,6 +5,11 @@
   "bin": {
     "app-core-cli": "./dist/cli.bundle.js"
   },
+  "imports": {
+    "#common/*.js": { "source": "./src/common/*.ts", "default": "./dist/common/*.js" },
+    "#providers/*.js": { "source": "./src/providers/*.ts", "default": "./dist/providers/*.js" },
+    "#test-helpers/*.js": { "source": "./src/test-helpers/*.ts" }
+  },
   "files": [
     "dist/cli.bundle.js",
     "dist/app-core-cli-updater.cjs",

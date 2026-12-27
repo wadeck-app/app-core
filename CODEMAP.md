@@ -40,3 +40,13 @@ Private `@wadeck-app/app-core-server`: the host (Fastify app, module loader). `e
 | Tests (mostly `buildServer` integration tests) | `test/` |
 
 Commands (from `packages/server`): `../../node_modules/.bin/tsc --build` (build), `../../node_modules/.bin/vitest run`, `../../node_modules/.bin/tsc --noEmit -p tsconfig.tests.json`.
+
+## app-core-cli (`packages/app-core-cli`)
+
+Published `@wadeck-app/app-core-cli`. `scripts/bundle.mjs` bundles `dist/cli.js` and `dist/updater-entry.js`; `bin` and `files` do not follow the folders. Cross-folder imports use `#<folder>/*.js` (package `imports`, condition `source` for tsc and vitest). Each folder under `src` has a README.
+
+| Concept | Path |
+|---|---|
+| Command dispatch, version define, updater entry | `src/cli.ts`, `src/cliVersion.ts`, `src/updater-entry.ts` |
+| Helpers shared by commands (output dir, manifest validation, bundled frontend lookup, hidden prompt, data copy) | `src/common/` |
+| `--link` providers and their keys | `src/providers/` |
