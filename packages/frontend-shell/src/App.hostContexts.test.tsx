@@ -1,8 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { HeaderActions, RouterContext, ThemeContext, UrlParamContext, type HostContext } from '@wadeck-app/dsl-ui';
-import { AbExperimentsContext } from '@wadeck-app/dsl-ui/dist/components/dev/AbExperiments.js';
-import { ToastContext } from '@wadeck-app/dsl-ui/dist/components/overlay/Toast.js';
+import { AbExperimentsContext, HeaderActions, RouterContext, ThemeContext, ToastContext, UrlParamContext, type HostContext } from '@wadeck-app/dsl-ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
 import { SHELL_HOST_CONTEXTS, providedHostContexts } from './hostContexts.js';
