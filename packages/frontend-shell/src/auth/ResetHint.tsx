@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CopyButton } from '@wadeck-app/dsl-ui/dist/components/controls/CopyButton.js';
 import { getErrorMessage } from '../errors.js';
+import { HintBlock } from './HintBlock.js';
 import { readPinStatus, type PinStatus } from './pinStatus.js';
 
 // The status of the PIN, read each time `active` turns true (a dialog opens): the minimum length and how to reset by hand.
@@ -34,11 +35,6 @@ export function usePinStatus(active: boolean): { status: PinStatus | undefined; 
 // one name alone is wider than the block. The <wbr> are empty: the text of the path stays whole (select, copy, search).
 function breakableAtSeparators(path: string): React.ReactNode[] {
   return path.split(/(?<=[\\/])/).flatMap((part, index) => (index === 0 ? [part] : [<wbr key={index} />, part]));
-}
-
-// A separated, small and muted block under a form, so the reset is findable but never competes with the main action.
-function HintBlock({ children }: { children: React.ReactNode }): React.ReactElement {
-  return <div className="mt-4 min-w-0 space-y-1.5 border-t border-border pt-3 text-xs leading-relaxed text-muted">{children}</div>;
 }
 
 // "Forgot the PIN?": what to delete in the file system to start again, with the real paths (select-all: one click selects a path).

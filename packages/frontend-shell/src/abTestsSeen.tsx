@@ -16,6 +16,10 @@ export interface SeenTest {
 
 export type SeenTests = Record<string, SeenTest>;
 
+function isSeenTest(value: unknown): value is SeenTest {
+  return typeof value === 'object' && value !== null && 'label' in value && typeof value.label === 'string' && 'paths' in value && Array.isArray(value.paths);
+}
+
 export function readSeen(): SeenTests {
   let raw: string | null;
   try {
@@ -32,11 +36,7 @@ export function readSeen(): SeenTests {
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       throw new Error('expected an object');
     }
-    return Object.fromEntries(
-      Object.entries(parsed as Record<string, unknown>).filter(
-        (entry): entry is [string, SeenTest] => typeof entry[1] === 'object' && entry[1] !== null && typeof (entry[1] as SeenTest).label === 'string' && Array.isArray((entry[1] as SeenTest).paths),
-      ),
-    );
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, SeenTest] => isSeenTest(entry[1])));
   } catch (err) {
     console.warn(`[ab-tests] "${SEEN_KEY}" in localStorage is not usable (${String(err)}). Where the tests were seen is not shown; it is rebuilt as you visit pages.`);
     return {};

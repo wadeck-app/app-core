@@ -1,3 +1,4 @@
+import { getErrorMessage } from './errors.js';
 // A tab that stays open keeps the shell it loaded. This watches the build the server serves (/build-info.json) and, when it is not the one the tab runs,
 // applies the stale policy (`onStale`, `visibilityChanged`, `reloadGuarded`): the only part meant to change.
 
@@ -79,7 +80,7 @@ export function createFreshness(deps: FreshnessDeps): Freshness {
     } catch (err) {
       if (!warned) {
         warned = true;
-        console.warn(`[app-core] cannot tell whether the shell is up to date (GET ${BUILD_INFO_URL}): ${err instanceof Error ? err.message : String(err)}`);
+        console.warn(`[app-core] cannot tell whether the shell is up to date (GET ${BUILD_INFO_URL}): ${getErrorMessage(err)}`);
       }
     }
   }

@@ -1,3 +1,4 @@
+import { getErrorMessage } from './errors.js';
 // A failure the shell shows only in the browser console (a lib that did not load, a component that failed to render) leaves no trace once the tab is
 // closed. It is told to the server (POST /api/client-log), whose log survives: `orch job app-core-dev logs`, or the terminal of `serve`.
 export type ClientReportKind = 'lib-load' | 'render';
@@ -23,7 +24,7 @@ export function reportClientError(kind: ClientReportKind, message: string, modul
   const body = JSON.stringify({ kind, ...(module === undefined ? {} : { module }), message });
   // Best effort: reporting must never break the page it reports about, but its own failure is said (once, in the console).
   void fetch('/api/client-log', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch((err: unknown) => {
-    console.warn(`[shell] could not report a ${kind} failure to the server (POST /api/client-log): ${err instanceof Error ? err.message : String(err)}`);
+    console.warn(`[shell] could not report a ${kind} failure to the server (POST /api/client-log): ${getErrorMessage(err)}`);
   });
 }
 

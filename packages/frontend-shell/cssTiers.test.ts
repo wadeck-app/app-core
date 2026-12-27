@@ -64,7 +64,7 @@ describe('tiersPlugin', () => {
       const out = await postcss([tiersPlugin()]).process(root, { from: file });
       return postcss.parse(out.css).nodes.filter((n): n is postcss.AtRule => n.type === 'atrule' && n.nodes !== undefined).map((n) => n.params);
     };
-    expect(await layersOf('C:\\app\\node_modules\\@wadeck-app\\dsl-ui\\dist\\styles.css')).toEqual(['tw-base.lib']);
+    expect(await layersOf(['C:', 'app', 'node_modules', '@wadeck-app', 'dsl-ui', 'dist', 'styles.css'].join('\\'))).toEqual(['tw-base.lib']);
     expect(await layersOf('/app/src/index.css')).toEqual(['tw-base']);
   });
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearAccessToken, storeAccessToken } from './auth/accessToken.js';
 import { fetcher } from './fetcher.js';
+import { getErrorMessage } from './errors.js';
 
 const answer = (body: string | null, init: ResponseInit): void => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(body, init)));
@@ -29,22 +30,22 @@ describe('fetcher', () => {
   it('says the status, the route and the likely cause for an empty 500 (a dev proxy whose target is down)', async () => {
     answer('', { status: 500, statusText: 'Internal Server Error', headers: { 'content-type': 'text/plain' } });
     const err = await rejection('POST /api/modules/task/tasks');
-    expect(err.message).toContain('POST /api/modules/task/tasks answered 500 Internal Server Error with no JSON body');
-    expect(err.message).toContain('may be restarting or down');
+    expect(getErrorMessage(err)).toContain('POST /api/modules/task/tasks answered 500 Internal Server Error with no JSON body');
+    expect(getErrorMessage(err)).toContain('may be restarting or down');
     expect(err.status).toBe(500);
   });
 
   it('says the same for a plain-text error body, not a cryptic JSON parse error', async () => {
     answer('Bad Gateway', { status: 500, headers: { 'content-type': 'text/plain' } });
     const err = await rejection('GET /api/modules/task/tasks');
-    expect(err.message).toContain('answered 500');
-    expect(err.message).not.toContain('Unexpected');
+    expect(getErrorMessage(err)).toContain('answered 500');
+    expect(getErrorMessage(err)).not.toContain('Unexpected');
   });
 
   it('keeps the message the module gave in a JSON error', async () => {
     answer('{"error":"task 7 not found"}', { status: 404, headers: { 'content-type': 'application/json' } });
     const err = await rejection('GET /api/modules/task/tasks/7');
-    expect(err.message).toBe('task 7 not found');
+    expect(getErrorMessage(err)).toBe('task 7 not found');
     expect(err.status).toBe(404);
     answer('{"message":"bad input"}', { status: 400 });
     expect((await rejection('POST /api/modules/task/tasks')).message).toBe('bad input');
@@ -53,7 +54,7 @@ describe('fetcher', () => {
   it('refuses a successful answer that is not JSON (an HTML page for an API route), saying so', async () => {
     answer('<!doctype html><html></html>', { status: 200, headers: { 'content-type': 'text/html' } });
     const err = await rejection('GET /api/modules/nowhere/x');
-    expect(err.message).toContain('answered 200 but not with JSON (content-type "text/html")');
+    expect(getErrorMessage(err)).toContain('answered 200 but not with JSON (content-type "text/html")');
   });
 });
 
@@ -81,8 +82,8 @@ describe('fetcher: the access token goes to this origin only', () => {
     const spy = vi.fn(async () => new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }));
     vi.stubGlobal('fetch', spy);
     const err = await rejection(`GET ${path}`);
-    expect(err.message).toMatch(/another origin/);
-    expect(err.message).toMatch(/\/api\//);
+    expect(getErrorMessage(err)).toMatch(/another origin/);
+    expect(getErrorMessage(err)).toMatch(/\/api\//);
     expect(spy).not.toHaveBeenCalled();
   });
 

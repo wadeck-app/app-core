@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The real rule of the server: a change of it breaks the fixtures below instead of leaving them stale.
@@ -7,7 +9,7 @@ import { PinMenu } from './PinMenu.js';
 import { setPinAsker, type PinAsker } from './pinPrompt.js';
 import { settle } from '../testSettle.js';
 
-const HINT = { files: ['C:\\Users\\me\\.config\\app-core\\auth.json'], instruction: 'Delete this file (no restart needed), then choose a new PIN.' };
+const HINT = { files: [join(tmpdir(), 'config', 'app-core', 'auth.json')], instruction: 'Delete this file (no restart needed), then choose a new PIN.' };
 const json = (status: number, body: unknown): Response => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 describe('PinMenu', () => {

@@ -1,22 +1,21 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { CalendarClock, Undo2 } from 'lucide-react';
-import { ButtonAction, AUTO_LOCALE, DEFAULT_DATE_SETTINGS, LOCAL_TIME_ZONE, createDateFormatter, type DateSettings } from '@wadeck-app/dsl-ui';
+import { ButtonAction, AUTO_LOCALE, DEFAULT_DATE_SETTINGS, LOCAL_TIME_ZONE } from '@wadeck-app/dsl-ui';
 import { TopBarPopover } from '../layout/TopBarPopover.js';
+import { Choice } from './DateChoice.js';
 import { useDateSettingsControl } from './DateFormatContext.js';
-
-const SELECT = 'rounded border border-border bg-surface px-1.5 py-1 text-xs text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50';
-const LABEL = 'flex items-center justify-between gap-3 text-sm text-content';
+import { Preview } from './DatePreview.js';
 
 // Each language is named in itself, so it can be found whatever the current one is.
 const LOCALES: Array<[string, string]> = [
   ['en-GB', 'English (UK): 24/10/2026, 24h'],
   ['en-US', 'English (US): 10/24/2026, 12h'],
-  ['fr-FR', 'Français (France)'],
+  ['fr-FR', 'Fran\u00e7ais (France)'],
   ['de-DE', 'Deutsch (Deutschland)'],
-  ['es-ES', 'Español (España)'],
+  ['es-ES', 'Espa\u00f1ol (Espa\u00f1a)'],
   ['it-IT', 'Italiano (Italia)'],
   ['nl-NL', 'Nederlands (Nederland)'],
-  ['pt-PT', 'Português (Portugal)'],
+  ['pt-PT', 'Portugu\u00eas (Portugal)'],
   [AUTO_LOCALE, 'The language of the browser'],
 ];
 
@@ -30,49 +29,6 @@ function timeZoneOptions(current: string): Array<[string, string]> {
   ];
   const known = new Set([LOCAL_TIME_ZONE, 'UTC', ...named]);
   return [...shortcuts, ...(known.has(current) ? [] : ([[current, current]] as Array<[string, string]>)), ...named.filter((z) => z !== 'UTC').map((z): [string, string] => [z, z])];
-}
-
-function Choice<K extends keyof DateSettings>({ label, field, options, disabled = false }: { label: string; field: K; options: Array<[DateSettings[K], string]>; disabled?: boolean }): React.ReactElement {
-  const { settings, update } = useDateSettingsControl();
-  return (
-    <label className={LABEL}>
-      {label}
-      <select className={SELECT} value={settings[field]} disabled={disabled} onChange={(e) => update({ [field]: e.target.value } as Partial<DateSettings>)}>
-        {options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-// What the settings do, shown on the current moment and on one a few minutes ago, with the formatter they build.
-function Preview({ settings }: { settings: DateSettings }): React.ReactElement {
-  const formatter = useMemo(() => createDateFormatter(settings), [settings]);
-  const now = Date.now();
-  const ago = now - 5 * 60_000;
-  const rows: Array<[string, string]> = [
-    ['Short', formatter.format(now, 'short')],
-    ['Medium', formatter.format(now, 'medium')],
-    ['Long', formatter.format(now, 'long')],
-    ['Date only', formatter.format(now, 'medium', 'date')],
-    ['Time only', formatter.format(now, 'medium', 'time')],
-    ['Relative', formatter.relative(ago, now)],
-    ['Exact (tooltip)', formatter.exact(now)],
-    ['Week', formatter.weekdays().join(' ')],
-  ];
-  return (
-    <dl aria-label="Preview" className="mt-3 grid grid-cols-[8rem_1fr] gap-x-3 gap-y-1 rounded border border-border bg-bg p-3 text-xs">
-      {rows.map(([name, text]) => (
-        <React.Fragment key={name}>
-          <dt className="text-muted">{name}</dt>
-          <dd className="font-mono text-content">{text}</dd>
-        </React.Fragment>
-      ))}
-    </dl>
-  );
 }
 
 // The date and time settings of the user: a popover under its button of the top bar, like the other controls there (theme, versions, PIN), applied everywhere at once and kept in this browser.

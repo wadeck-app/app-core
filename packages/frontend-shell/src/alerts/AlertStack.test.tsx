@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-// The SDK's source, as a module of the page would run it (the shell and the SDK meet on the window only).
-import { dismissAlert, pushAlert, useAlert } from '../../../app-core-sdk/src/alerts.js';
+// The SDK's built bundle, as a module of the page would run it (the shell and the SDK meet on the window only).
+import { dismissAlert, pushAlert, useAlert } from '@wadeck-app/app-core-sdk/alerts';
 import { ALERT_STORE } from './alert.js';
 import { AlertStack } from './AlertStack.js';
 import { CLOSED_ALERTS_KEY } from './closedAlerts.js';

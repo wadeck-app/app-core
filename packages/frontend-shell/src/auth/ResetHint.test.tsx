@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,7 +34,7 @@ describe('ResetHint when the server does not answer', () => {
 
 describe('ResetHint with the reset file', () => {
   it('offers a copy action for the path to delete', () => {
-    const file = 'C:\\config\\dir\\the-pin-file.json';
+    const file = join(tmpdir(), 'config', 'dir', 'the-pin-file.json');
     render(<ResetHint status={{ resetHint: { files: [file], instruction: 'Delete this file.' } } as never} error={undefined} />);
     expect(screen.getByRole('button', { name: 'Copy the path' })).toBeInTheDocument();
   });

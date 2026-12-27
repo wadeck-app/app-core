@@ -1,10 +1,15 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstanceBrand } from './InstanceBrand.js';
 import { InstanceControl } from './InstanceControl.js';
 import { InstanceTitle } from './InstanceTitle.js';
 import { SETTINGS_KEY } from './instanceSettings.js';
-import { InstanceNotice, InstanceProvider } from './useInstance.js';
+import { InstanceNotice } from './InstanceNotice.js';
+import { InstanceProvider } from './useInstance.js';
+
+const INSTANCE_FILE = join(tmpdir(), 'cfg', 'instance.json');
 
 const answer = (status: number, body: unknown): void => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -57,10 +62,10 @@ describe('the defaults of instance.json', () => {
   });
 
   it('still show the refusal of a bad file, naming file and key', async () => {
-    answer(422, { error: 'invalid-instance', message: 'C:/cfg/instance.json: "color" must be a hex color, got "red"' });
+    answer(422, { error: 'invalid-instance', message: `${INSTANCE_FILE}: "color" must be a hex color, got "red"` });
     mount();
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('C:/cfg/instance.json');
+    expect(alert).toHaveTextContent(INSTANCE_FILE);
     expect(alert).toHaveTextContent('"color"');
   });
 

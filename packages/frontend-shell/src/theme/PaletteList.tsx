@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 import { Radio } from '@wadeck-app/dsl-ui';
 import { PALETTES, usePalette, type PaletteMode } from './palettes.js';
 
@@ -21,7 +22,7 @@ export function PaletteList({ mode }: { mode: PaletteMode }): React.ReactElement
             </span>
           </span>
           <span className="flex-1">{p.label}</span>
-          <span aria-hidden="true" className="w-3 text-primary">{p.id === current ? '✓' : ''}</span>
+          <span aria-hidden="true" className="w-3 text-primary">{p.id === current ? <Check className="size-3" aria-hidden="true" /> : null}</span>
         </label>
       ))}
     </div>

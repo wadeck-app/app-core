@@ -69,8 +69,11 @@ function readPositions(): Record<string, Place> {
     if (raw === null) {
       return {};
     }
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return Object.fromEntries(Object.entries(parsed).filter(([, value]) => isPlace(value))) as Record<string, Place>;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) {
+      throw new Error('expected an object');
+    }
+    return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, Place] => isPlace(entry[1])));
   } catch (err) {
     // A broken value or a blocked storage must not break the dashboard, but the user has to know why the layout is gone.
     console.warn(`[dashboard] cannot read "${POSITIONS_KEY}" from localStorage: ${String(err)}. Using the default layout.`);

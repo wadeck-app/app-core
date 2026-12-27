@@ -1,4 +1,5 @@
 import { defineScenarios, type ScenarioDefinition } from '@wadeck-app/app-core-sdk/scenarios';
+import { getErrorMessage } from '../errors.js';
 
 // What the browser does with an address: `import()` of the entry file the server announced (`scenariosUrl`). Replaced in tests.
 export type ScenarioImporter = (url: string) => Promise<unknown>;
@@ -11,7 +12,7 @@ export async function loadScenarios(moduleId: string, url: string, importer: Sce
   try {
     loaded = await importer(url);
   } catch (err) {
-    throw new Error(`The scenarios of module "${moduleId}" could not be loaded from ${url}: ${err instanceof Error ? err.message : String(err)}. Package the module again (app-core-cli package) and register it.`);
+    throw new Error(`The scenarios of module "${moduleId}" could not be loaded from ${url}: ${getErrorMessage(err)}. Package the module again (app-core-cli package) and register it.`);
   }
   const list: unknown = typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'default') : undefined;
   if (!Array.isArray(list)) {
@@ -20,6 +21,6 @@ export async function loadScenarios(moduleId: string, url: string, importer: Sce
   try {
     return defineScenarios(list as ScenarioDefinition[]);
   } catch (err) {
-    throw new Error(`The scenarios of module "${moduleId}" are not valid: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(`The scenarios of module "${moduleId}" are not valid: ${getErrorMessage(err)}`);
   }
 }

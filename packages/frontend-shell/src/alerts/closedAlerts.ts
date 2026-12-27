@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../errors.js';
 // A notice the user closed stays closed in this tab: its id is kept in sessionStorage, so a module that pushes the same id again (after a reload, or on
 // its next poll) does not bring it back. A new event needs a new id.
 export const CLOSED_ALERTS_KEY = 'app-core.alerts.closed';
@@ -26,7 +27,7 @@ function read(): string[] {
     }
     return parsed.filter((id): id is string => typeof id === 'string');
   } catch (error) {
-    warnOnce(error instanceof Error ? error.message : String(error));
+    warnOnce(getErrorMessage(error));
     return [];
   }
 }
@@ -41,6 +42,6 @@ export function rememberClosedAlert(id: string): void {
   try {
     sessionStorage.setItem(CLOSED_ALERTS_KEY, JSON.stringify(ids.slice(-CLOSED_ALERTS_MAX)));
   } catch (error) {
-    warnOnce(error instanceof Error ? error.message : String(error));
+    warnOnce(getErrorMessage(error));
   }
 }

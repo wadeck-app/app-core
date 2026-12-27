@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // The real rule of the server: a change of it breaks the fixtures below instead of leaving them stale.
@@ -221,7 +223,7 @@ describe('PinPromptHost', () => {
   });
 
   describe('with the status of the server (reset hint, minimum)', () => {
-    const HINT = { files: ['C:\\Users\\me\\.config\\app-core\\auth.json'], instruction: 'Delete this file (no restart needed), then choose a new PIN.' };
+    const HINT = { files: [join(tmpdir(), 'config', 'app-core', 'auth.json')], instruction: 'Delete this file (no restart needed), then choose a new PIN.' };
     beforeEach(() => {
       vi.stubGlobal(
         'fetch',

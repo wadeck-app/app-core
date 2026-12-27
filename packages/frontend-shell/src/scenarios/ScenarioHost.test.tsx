@@ -6,6 +6,7 @@ import { ButtonAction } from '@wadeck-app/dsl-ui';
 import { useFetcher } from '../fetcherContext.js';
 import { ScenarioHost } from './ScenarioHost.js';
 import { useScenarioPanel } from './scenarioPanel.js';
+import { getErrorMessage } from '../errors.js';
 
 // What the control of the top bar would show and do, for the page under test.
 function PanelProbe(): React.ReactElement {
@@ -25,7 +26,7 @@ function Page(): React.ReactElement {
   React.useEffect(() => {
     void Promise.resolve(fetcher('GET /api/modules/m/items')).then(
       (data) => setText(JSON.stringify(data)),
-      (err: Error) => setText(`failed: ${err.message}`),
+      (err: Error) => setText(`failed: ${getErrorMessage(err)}`),
     );
   }, [fetcher]);
   return <p>{text}</p>;

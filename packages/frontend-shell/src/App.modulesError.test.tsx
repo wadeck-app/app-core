@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.js';
 
-const state = vi.hoisted(() => ({ value: { error: undefined as unknown, data: undefined as unknown } }));
+const state = vi.hoisted((): { value: { error: unknown; data: unknown } } => ({ value: { error: undefined, data: undefined } }));
 vi.mock('./useModules.js', () => ({ useModules: () => state.value }));
 
 describe('App (the module list cannot be fetched)', () => {

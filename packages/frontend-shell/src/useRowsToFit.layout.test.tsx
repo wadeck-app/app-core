@@ -41,7 +41,7 @@ afterEach(() => {
     if (original) {
       Object.defineProperty(HTMLElement.prototype, key, original);
     } else {
-      delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key];
+      Reflect.deleteProperty(HTMLElement.prototype, key);
     }
   }
   vi.restoreAllMocks();

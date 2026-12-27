@@ -14,9 +14,10 @@ import { Dashboard } from './Dashboard.js';
 import { ModuleIndex } from './ModuleIndex.js';
 import { ModulePage } from './ModulePage.js';
 import { NotFound } from './NotFound.js';
-import { useShellSettings, type ShellSettings } from './useShellSettings.js';
+import { useShellSettings } from './useShellSettings.js';
 import { DateSettingsProvider } from './dates/DateFormatContext.js';
-import { OverlayWidgets } from './OverlayWidgets.js';
+import { AppFrame } from './AppFrame.js';
+import { StandaloneHome } from './StandaloneHome.js';
 import { ShellNotifier } from './ShellNotifier.js';
 import { ShellFreshness } from './useShellFreshness.js';
 import { ServerLinkNotice } from './ServerLinkNotice.js';
@@ -26,44 +27,14 @@ import { useModules } from './useModules.js';
 import { ModuleLibsProvider, useModuleLibs } from './useModuleLibs.js';
 import { UnknownComponentHost } from './UnknownComponentHost.js';
 import { useModuleFonts } from './moduleFonts.js';
-import { AppLayout } from './layout/AppLayout.js';
-import { InstanceNotice, InstanceProvider } from './instance/useInstance.js';
+import { InstanceNotice } from './instance/InstanceNotice.js';
+import { InstanceProvider } from './instance/useInstance.js';
 import { InstanceTitle } from './instance/InstanceTitle.js';
-import { navModulesFor } from './layout/navModel.js';
 import type { FailedModuleSummary, LoadedModuleSummary } from './types.js';
 // Registers the NestedPage node served for a contribution that runs its own sources (NestedPage.tsx).
 import './NestedPage.js';
 
 const NO_MODULES: LoadedModuleSummary[] = [];
-
-// Navigation chrome around the page content. No A/B test is open right now; to start one, render the dev-only `AbDock`
-// here with the test (see the A/B testing rule in the project CLAUDE.md).
-function AppFrame({ modules, failed, standalone, children }: { modules: LoadedModuleSummary[]; failed: FailedModuleSummary[]; standalone: ShellSettings['standalone']; children: React.ReactNode }): React.ReactElement {
-  return (
-    <>
-      <AppLayout modules={modules} navModules={navModulesFor(modules)} failed={failed} standalone={standalone ?? undefined}>
-        {children}
-      </AppLayout>
-      <OverlayWidgets modules={modules} />
-    </>
-  );
-}
-
-// "/" of a standalone application: the first page the module adds to the menu. Said clearly when there is none.
-function StandaloneHome({ modules, moduleId, loaded }: { modules: LoadedModuleSummary[]; moduleId: string; loaded: boolean }): React.ReactElement {
-  const first = navModulesFor(modules).find((m) => m.id === moduleId)?.pages[0];
-  if (first !== undefined) {
-    return <Navigate to={first.routePath} replace />;
-  }
-  if (!loaded) {
-    return <p className="p-4 text-muted">Loading...</p>;
-  }
-  return (
-    <p role="alert" className="p-4 text-danger">
-      This application is the module "{moduleId}" but it adds no page to the menu (or it is not loaded: see the errors above). Add a page with "slot": "nav" to its manifest, or fix the module.
-    </p>
-  );
-}
 
 export default function App(): React.ReactElement {
   const { data, error } = useModules();

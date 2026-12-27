@@ -57,7 +57,9 @@ function capsAround(text: string): string[] {
   const caps: string[] = [];
   for (let el: HTMLElement | null = screen.getByText(text); el !== null; el = el.parentElement) {
     const cap = [...el.classList].find((c) => c.startsWith('max-w-'));
-    if (cap !== undefined) caps.push(cap);
+    if (cap !== undefined) {
+      caps.push(cap);
+    }
   }
   return caps;
 }

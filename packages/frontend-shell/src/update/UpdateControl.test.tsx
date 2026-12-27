@@ -1,9 +1,12 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setPinAsker } from '../auth/pinPrompt.js';
 import { UpdateControl, UPDATE_POLL_MS } from './UpdateControl.js';
 
-const OLD = '2026.11.14-193-c7bfd3f7';
+const LOG_FILE = join(tmpdir(), 'cfg', 'logs', '2026-11-20.ndjson');
+const OLD ='2026.11.14-193-c7bfd3f7';
 const NEW = '2026.11.20-209-2f19765e';
 
 type Answer = Record<string, unknown>;
@@ -56,7 +59,7 @@ describe('UpdateControl', () => {
   });
 
   it('is orange and gives the message, the step and the log file when the update failed', async () => {
-    current = answer({ state: 'update-failed', latest: NEW, status: 'failed', failure: { message: 'module "project" does not load', step: 'staged', logFile: 'C:/cfg/logs/2026-11-20.ndjson' } });
+    current = answer({ state: 'update-failed', latest: NEW, status: 'failed', failure: { message: 'module "project" does not load', step: 'staged', logFile: LOG_FILE } });
     render(<UpdateControl />);
     const trigger = await screen.findByRole('button', { name: /app-core update/i });
     expect(trigger.innerHTML).toContain('text-warning-text');
@@ -64,7 +67,7 @@ describe('UpdateControl', () => {
     expect(await screen.findByText(`The update to ${NEW} failed`)).toBeInTheDocument();
     expect(screen.getByText('module "project" does not load')).toBeInTheDocument();
     expect(screen.getByText('staged')).toBeInTheDocument();
-    expect(screen.getByText('C:/cfg/logs/2026-11-20.ndjson')).toBeInTheDocument();
+    expect(screen.getByText(LOG_FILE)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Restart now' })).toBeNull();
   });
 
