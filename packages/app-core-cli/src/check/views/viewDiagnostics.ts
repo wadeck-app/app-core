@@ -133,9 +133,9 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
   const manifest = own?.keys === undefined ? { ...MANIFEST, ...providerKeys } : { ...MANIFEST, ...providerKeys, ...own.keys };
   const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
-    // The source types the shell registers (ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
+    // The source types the shell registers (modules/ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
     sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf } },
-    // The action types the shell registers (ModuleView.tsx): descriptors only.
+    // The action types the shell registers (modules/ModuleView.tsx): descriptors only.
     actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
     skipType: (type) => {
       if (type.includes(':')) {
