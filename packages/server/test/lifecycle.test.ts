@@ -311,7 +311,7 @@ describe('failure handling', () => {
     expect(fs.existsSync(path.join(configDir, 'state', 'hooked.json'))).toBe(false);
   });
 
-  it('a setup that throws on update: teardown ran, the old instance is not restored, no orphan route, state keeps the last good version', async () => {
+  it('a setup that throws on update: teardown ran, the old instance is put back, no orphan route, state keeps the last good version', async () => {
     const manager = new ModuleManager({ configDir });
     await manager.loadFromEntry(writeModule({ teardown: hook('teardown'), migrate: hook('migrate') }));
 
@@ -321,30 +321,30 @@ describe('failure handling', () => {
       migrate: hook('migrate'),
       backend: `export default function (ctx) { ${mark('setup:2.0.0')} ctx.registerRoute('GET', '/ping', (req, reply) => reply.send({})); throw new Error('v2 setup exploded'); }\n`,
     });
-    await expect(manager.loadFromEntry(entry)).rejects.toThrow(/setup .*failed: v2 setup exploded\. The previous version \(1\.0\.0\) was already torn down and is not restored/);
+    await expect(manager.loadFromEntry(entry)).rejects.toThrow(/setup .*failed: v2 setup exploded\. Version 1\.0\.0 was put back and runs again/);
 
-    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0', 'migrate:2.0.0', 'setup:2.0.0']);
-    expect(manager.get('hooked')).toBeUndefined();
-    expect(routeAnswers(manager)).toBe(false);
+    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0', 'migrate:2.0.0', 'setup:2.0.0', 'setup:1.0.0']);
+    expect(manager.get('hooked')?.manifest.version).toBe('1.0.0');
+    expect(routeAnswers(manager)).toBe(true);
     expect(manager.listFailed().map((f) => f.id)).toEqual(['hooked']);
     expect(stateOf()).toEqual({ version: '1.0.0' });
   });
 
-  it('a migrate that throws: the new setup does not run, the module is failed, state is unchanged and the next load migrates again', async () => {
+  it('a migrate that throws: the new setup does not run, the old version is put back, state is unchanged and the next load migrates again', async () => {
     const manager = new ModuleManager({ configDir });
     await manager.loadFromEntry(writeModule({ teardown: hook('teardown') }));
 
     const broken = writeModule({ version: '2.0.0', teardown: hook('teardown'), migrate: "export default function () { throw new Error('migrate exploded'); }\n" });
-    await expect(manager.loadFromEntry(broken)).rejects.toThrow(/migrate \(.*\) from 1\.0\.0 to 2\.0\.0 failed: migrate exploded\. The previous version \(1\.0\.0\) was already torn down.*safe to run twice/s);
+    await expect(manager.loadFromEntry(broken)).rejects.toThrow(/migrate \(.*\) from 1\.0\.0 to 2\.0\.0 failed: migrate exploded\. Version 1\.0\.0 was put back.*safe to run twice/s);
 
-    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0']);
-    expect(manager.get('hooked')).toBeUndefined();
-    expect(routeAnswers(manager)).toBe(false);
+    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0', 'setup:1.0.0']);
+    expect(manager.get('hooked')?.manifest.version).toBe('1.0.0');
+    expect(routeAnswers(manager)).toBe(true);
     expect(stateOf()).toEqual({ version: '1.0.0' });
 
     const fixed = writeModule({ version: '2.0.0', migrate: hook('migrate') });
     await manager.loadFromEntry(fixed);
-    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0', 'migrate:2.0.0', 'setup:2.0.0']);
+    expect(log()).toEqual(['setup:1.0.0', 'teardown:1.0.0', 'setup:1.0.0', 'teardown:1.0.0', 'migrate:2.0.0', 'setup:2.0.0']);
     expect(manager.listFailed()).toEqual([]);
     expect(stateOf()).toEqual({ version: '2.0.0' });
     await manager.shutdown();
@@ -399,13 +399,13 @@ describe('failure handling', () => {
       expect(warnings[0]).toMatch(/module "hooked": teardown of version 1\.0\.0 failed.*timed out after 300 ms.*cannot be cancelled.*APP_CORE_HOOK_TIMEOUT_MS/);
     });
 
-    it('a hanging migrate fails the module with the hook name and the timeout', async () => {
+    it('a hanging migrate is reported with the hook name and the timeout, and the old version is put back', async () => {
       const manager = new ModuleManager({ configDir, hookTimeoutMs: 300 });
       await manager.loadFromEntry(writeModule({}));
 
       await expect(manager.loadFromEntry(writeModule({ version: '2.0.0', migrate: hang }))).rejects.toThrow(/module "hooked": migrate .*failed: timed out after 300 ms/);
 
-      expect(manager.get('hooked')).toBeUndefined();
+      expect(manager.get('hooked')?.manifest.version).toBe('1.0.0');
       expect(stateOf()).toEqual({ version: '1.0.0' });
     });
 

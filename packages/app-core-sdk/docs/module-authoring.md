@@ -217,7 +217,8 @@ What a rejected registration leaves behind (`retained` in the answer, with a sen
 | A required module is missing or does not fit, module not running | kept; the module is `failed` (cause `requirement`) and loads by itself when the requirement is met | `true` |
 | Refused before anything changed (invalid manifest, id mismatch, missing file, bad dsl-lib) | a new module leaves none; an existing one keeps its entry and its running version | `false` |
 | An update of a running module that needs a missing module | unchanged; the running version keeps serving | `false` |
-| The old version was torn down and the new one did not start (migrate/setup threw) | kept; the module is `failed` (cause `error`), not retried automatically | `true` |
+| An update failed after teardown and the previous version was put back ([rollback](#failed-update-rollback)) | unchanged; the previous version runs, the failure is listed with `stillRunning` | `false` |
+| An update failed after teardown and nothing could be put back | kept; the module is `failed` (cause `error`), not retried automatically | `true` |
 
 Use `/api/modules/update` instead of `/register` once the module is already known, to push a new
 version live with no app-core restart (the backend is reloaded when its file changed, even under an
@@ -237,7 +238,7 @@ Publish `dist-module` as a folder, not a zip: an npm tarball is already an archi
 - **Source module** (has `src/`): `check` runs first and fails with its normal messages, then the same pipeline as `package` writes `<module-dir>/dist-module` with version `0.0.0-dev` (always this version, printed) and registers it.
 - **Built module** (a `dist-module` folder or its `manifest.json`): registered as is; `--watch` is refused. A manifest that is neither (no `backendEntryPath`, no `src/`) is an error telling you to run `package`.
 - **Dependencies**: each id in `requires` is resolved to a built package the way `check` finds providers (a `package.json` dependency in `node_modules` whose `dist-module/manifest.json` has that id; `--link <package>=<folder>` overrides it), recursively from each dependency's own folder, each id once (first location wins). Their `dist-module` manifests are registered; the server loads them in `requires` order. Nothing starts when an id has no built package (the error names the id, who requires it, where it looked, and says install / build / `--link`), when a dependency is only a source module (build it yourself: `dev` never packages modules you do not develop), or on a require cycle (the error shows the cycle).
-- **`--watch`**: `src/` and `manifest.json` of the module under development are watched (`fs.watch` recursive, 200 ms debounce; where recursive watch is unavailable, or with `--poll`, mtimes are polled every 500 ms and the banner says so). Each change runs `check` + `package` and pushes the result through the server's own `POST /api/modules/update`; one line per rebuild: `ok` with its duration, or the full error. A failed rebuild exits nothing: the previous version keeps serving (if the update fails after the old version's teardown, the server message says the module is failed until the next good build). Rebuilds run one at a time; changes during a rebuild queue exactly one more. Dependencies are not watched: rebuild one and restart `dev`.
+- **`--watch`**: `src/` and `manifest.json` of the module under development are watched (`fs.watch` recursive, 200 ms debounce; where recursive watch is unavailable, or with `--poll`, mtimes are polled every 500 ms and the banner says so). Each change runs `check` + `package` and pushes the result through the server's own `POST /api/modules/update`; one line per rebuild: `ok` with its duration, or the full error. A failed rebuild exits nothing: the previous version keeps serving (if the update fails after the old version's teardown, the server [puts it back](#failed-update-rollback), or says why it could not). Rebuilds run one at a time; changes during a rebuild queue exactly one more. Dependencies are not watched: rebuild one and restart `dev`.
 - **Open pages follow the rebuild.** The server pushes "the list of modules changed" on `GET /api/events/modules` (Server-Sent Events, event `modules`, no data); the dashboard fetches `GET /api/modules` at once and swaps the module's components in place (the old ones stay until the new bundle is imported, no reload, no "component not found"). The dashboard's poll (2 s, doubling to 60 s when nothing changes) stays as the fallback, and a browser without `EventSource` says so in the console and polls only.
 - **A restart of app-core is ridden out.** The shell retries a `GET`/`HEAD` that fails with a network error or 502/503/504 (about 10 s in all: 250 ms growing to 3 s, jittered), so a module does not retry its reads itself; the page keeps its last module list and registered components meanwhile, and a "Reconnecting to app-core..." notice shows after 1.5 s. When the budget is spent the original error reaches the page. Writes (`POST`, `PUT`, `PATCH`, `DELETE`) are never retried: an answer lost on the way may mean the write was applied, so the user decides.
 - **Open tabs follow an app-core update.** Each shell bundle carries its build id (`builtAt` of `/build-info.json`); every 60 s while visible and when the tab becomes visible, it fetches that file (no cache). A different id means the tab is stale: a hidden tab reloads at once, a visible one shows "app-core was updated: reload to use the new version" with a Reload button and reloads when it next goes hidden. Never twice within 30 s; a reload that does not change the id is logged once with `console.error`. The dev server (5173) has no id and checks nothing (`shellFreshness.ts`).
@@ -417,11 +418,41 @@ export default async function teardown(ctx: ModuleTeardownContext<MyInstance>) {
   3. `migrate` of the new instance;
   4. setup (the default export of the backend);
   5. the new version is persisted.
-- A failure at step 3 or 4 puts the module in `failed` with the reason. **There is no rollback**: the old instance was torn down and is not restored. Everything the new setup registered before failing (routes, timers, listeners) is disposed. `migrate` runs again on the next load until it succeeds, so write it to be safe to run twice.
+- A failure at step 3, 4 or 5 of an update [rolls back](#failed-update-rollback); on a first load the module is `failed`. `migrate` runs again on the next load until it succeeds, so write it to be safe to run twice.
 - Import, setup and each hook have a timeout: 30 s, or `APP_CORE_HOOK_TIMEOUT_MS` (positive integer in ms; anything else stops app-core at startup). A timed-out step is reported as an error naming the module and the hook, but a JavaScript promise cannot be cancelled: the code keeps running in the background.
 - Teardown errors and timeouts are written to stderr (module id, hook, message) and never stop the unload or the update.
 - Shutdown tears modules down level by level: the modules nobody requires first, all of one level at the same time, each under its own timeout, then the modules they required. Two slow hooks of one level take about the longer one, not the sum.
 - Loads, unloads and unregisters of one id are serialized.
+
+#### Failed update rollback
+
+When `migrate`, setup or persisting the version fails while a previous version was running:
+
+- Routes, timers and listeners of the failed attempt are disposed. Anything it opened without `ctx` (servers, raw timers, child processes) is not.
+- `dataDir` is restored to its state after the old `teardown`. The persisted version does not change.
+- The old setup function, still in memory, runs again. Module files are not read again.
+- Dependents stay loaded; held requests go to the previous version.
+
+Write for it:
+
+- Open resources inside setup, not at the top level of the backend: top-level variables keep what `teardown` left in them (a closed database stays closed).
+- Data outside `dataDir` (other folders, databases, remote services) is not restored.
+
+| Case | Result |
+|---|---|
+| `dataDir` cannot be copied (locked file, full disk) | Update refused, the running version is untouched. If it only fails after `teardown`, the previous version is set up again on its untouched data. |
+| The old setup fails too | Module `failed`; the error gives both failures and the data folders. |
+| `dataDir` shared through `data-links.json`, or itself a link | No rollback: module `failed`, the error says why. |
+| A step timed out | Rolled back, but the step cannot be cancelled and may still write: the backup is kept. |
+| Both builds use the same folder | Backend rolls back; front-end files (components, stylesheet, fonts, scenarios) are those on disk. A restart loads the build on disk. Versioned folders avoid both. |
+
+Backups are in `<config dir>/module-rollback/<id>/`:
+
+- `*-before-update`: data from before an update. Removed on success or clean rollback.
+- `*-failed-update`: data a failed update had changed. Never deleted by app-core.
+- Limit: 5 folders per module. Then updates are refused until you delete some.
+
+Each update copies `dataDir` twice and blocks the server while it does: keep caches and large files elsewhere.
 
 ### Live data in a view (`$sources`)
 

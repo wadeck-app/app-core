@@ -64,6 +64,13 @@ describe('a module that reloads keeps answering', () => {
     baseUrl = `http://127.0.0.1:${address.port}`;
   }
 
+  // The previous version cannot be set up again either, so the reload ends with nothing running.
+  const breakRollback = (): void => {
+    app.manager.get('slow')!.setup = () => {
+      throw new Error('v1 cannot start again');
+    };
+  };
+
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-reload-'));
   });
@@ -104,6 +111,7 @@ describe('a module that reloads keeps answering', () => {
     expect((await register()).status).toBe(200);
 
     writeTestModule(dir, 'slow', { version: '2.0.0', backend: backend('v2', 300, true) });
+    breakRollback();
     const reload = register();
     await new Promise((resolve) => setTimeout(resolve, 100));
     const during = await fetch(`${baseUrl}/api/modules/slow/who`);
@@ -122,6 +130,7 @@ describe('a module that reloads keeps answering', () => {
     manifest = writeTestModule(dir, 'slow', { version: '1.0.0', backend: backend('v1', 0) });
     expect((await register()).status).toBe(200);
     writeTestModule(dir, 'slow', { version: '2.0.0', backend: backend('v2', 300, true) });
+    breakRollback();
     const reload = register();
     await new Promise((resolve) => setTimeout(resolve, 100));
     const lib = await fetch(`${baseUrl}/api/modules/slow/_lib/x.js`);

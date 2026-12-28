@@ -166,6 +166,10 @@ describe('registration outcome: retained or not', () => {
       const manifest = write('m');
       await post('register', 'm', manifest);
       write('m', { version: '2.0.0', backend: "export default function () { throw new Error('boom'); }\n" });
+      // The previous version cannot be set up again either.
+      app.manager.get('m')!.setup = () => {
+        throw new Error('boom again');
+      };
 
       const res = await post('update', 'm', manifest);
 

@@ -244,11 +244,15 @@ describe('cascade and auto-recovery between a provider and its dependents', () =
       expect(app.manager.get('a')?.manifest.version).toBe('1.0.0');
     });
 
-    it('an update that fails after the old provider was torn down fails its dependents ("failed"), a fixed update recovers them', async () => {
+    it('an update that fails and cannot be rolled back fails its dependents ("failed"), a fixed update recovers them', async () => {
       const { a } = await providerAndContributor();
       resetModuleLog();
 
       write('a', { version: '1.1.0', expose: SLOT, backend: "export default function () { throw new Error('boom'); }\n" });
+      // The previous version cannot be set up again either.
+      app.manager.get('a')!.setup = () => {
+        throw new Error('boom again');
+      };
       const res = await post('update', 'a', a);
 
       expect(res.status).toBe(500);

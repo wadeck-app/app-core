@@ -14,7 +14,8 @@ import {
   type ModuleTeardownReason,
 } from './moduleContext.js';
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
-import { resolveHookTimeoutMs, runWithTimeout } from '../util/hookTimeout.js';
+import { resolveHookTimeoutMs, runWithTimeout, StepTimeoutError } from '../util/hookTimeout.js';
+import { assertRoomToKeep, discardSnapshot, restoreData, takeSnapshot, whyNotRestorable } from './dataRollback.js';
 import { ManifestIdMismatchError, parseManifest, tabContributionsOf, tabGroupsOf, type Manifest } from '../manifest/manifest.js';
 import { checkSharedRanges, resolveDslLib, resolveFonts, resolveScenarios, SharedVersionError, type DslLibUrls, type FontUrl, type SharedVersions } from '../dsl/dslLib.js';
 import { resolveView, resolveRawYaml } from '../dsl/viewResolver.js';
@@ -51,6 +52,25 @@ export class ManifestFileError extends Error {
 // An error message ending in exactly one period, to be followed by more sentences.
 function sentence(err: unknown): string {
   return getErrorMessage(err).replace(/\.?$/, '.');
+}
+
+// Where a load got to when it failed. applied: the running instance was torn down. restored: it was put back.
+interface LoadProgress {
+  applied: boolean;
+  restored: boolean;
+}
+
+// A migrate or setup that failed: what failed, and what to do about it ('' when the message says it).
+class StepError extends Error {
+  readonly timedOut: boolean;
+  constructor(
+    message: string,
+    readonly fix: string,
+    cause: unknown,
+  ) {
+    super(message);
+    this.timedOut = cause instanceof StepTimeoutError;
+  }
 }
 
 function describeDefault(value: unknown): string {
@@ -99,6 +119,8 @@ export interface LoadedModule {
   dataDir: string;
   // What migrate receives; its teardown gets the same fields plus the reason and `instance`.
   hookContext: ModuleHookContext;
+  // The loaded default export of the backend, kept to set this version up again if an update of it fails.
+  setup: ImportedFunction;
   // What the backend's default export (setup) returned, handed to teardown as `instance`.
   instance: unknown;
   teardown?: ModuleTeardownHook;
@@ -154,8 +176,9 @@ export interface ChangeReport {
   recovered: string[];
   // Set when the change itself did not succeed. requirement: a required module is missing or does not fit.
   // rejected: refused by the checks that run before anything is replaced (the running version, if any, keeps serving).
-  // failed: the running version was already torn down and the new one did not start.
-  failure?: 'requirement' | 'rejected' | 'failed';
+  // rolled-back: the running version was torn down, the new one did not start, and the previous one was put back and runs.
+  // failed: the running version was already torn down and nothing runs now.
+  failure?: 'requirement' | 'rejected' | 'rolled-back' | 'failed';
 }
 
 export function newChangeReport(): ChangeReport {
@@ -324,7 +347,7 @@ export class ModuleManager {
 
   // One load attempt, inside the id's lock; records or clears the failure.
   private async attempt(entry: RegistryEntry, report: ChangeReport): Promise<LoadedModule> {
-    const progress = { applied: false };
+    const progress: LoadProgress = { applied: false, restored: false };
     try {
       const loaded = await this.load(entry, progress);
       this.failed.delete(entry.id);
@@ -337,14 +360,15 @@ export class ModuleManager {
       this.changed();
       return loaded;
     } catch (err) {
-      this.reloads.end(entry.id, getErrorMessage(err));
+      // Rolled back: the requests held for this module go to the previous version.
+      this.reloads.end(entry.id, progress.restored ? undefined : getErrorMessage(err));
       const requirement = err instanceof ModuleRequirementError;
       const shared = err instanceof SharedVersionError;
       this.recordFailure(entry, getErrorMessage(err), requirement ? 'requirement' : shared ? 'shared' : 'error');
       if (shared) {
         this.sharedAtFailure.set(entry.id, this.options.sharedSource?.());
       }
-      report.failure = progress.applied ? 'failed' : requirement ? 'requirement' : 'rejected';
+      report.failure = progress.restored ? 'rolled-back' : progress.applied ? 'failed' : requirement ? 'requirement' : 'rejected';
       throw err;
     }
   }
@@ -425,9 +449,9 @@ export class ModuleManager {
   //
   // Order: pre-checks and imports (no side effects: a failure keeps the running instance serving), then
   // teardown + dispose of the old instance, migrate of the new one (only for a known, different previous
-  // version), setup, and finally the persisted version. A failure after the teardown leaves the module
-  // failed: the old instance is not restored. `progress.applied` tells the caller which side of that line a failure was on.
-  private async load(entry: RegistryEntry, progress: { applied: boolean }): Promise<LoadedModule> {
+  // version), setup, and finally the persisted version. A failure after the teardown puts the previous
+  // instance and its data back (see rollBack). `progress` tells the caller which side of that line a failure was on.
+  private async load(entry: RegistryEntry, progress: LoadProgress): Promise<LoadedModule> {
     const registeredPath = entry.source.path;
     let manifestPath = registeredPath;
     let staleError: string | undefined;
@@ -516,43 +540,71 @@ export class ModuleManager {
       fs.mkdirSync(dataDir, { recursive: true });
       const hookContext: ModuleHookContext = { id: entry.id, version: manifest.version, previousVersion, dataDir };
 
-      progress.applied = true;
       const existing = this.loaded.get(entry.id);
+      const notRestorable = existing === undefined ? undefined : whyNotRestorable(this.options.configDir, entry.id, dataDir);
+      // Taken while the previous version still runs: a data folder that cannot be copied refuses the update without stopping it.
+      let snapshot = existing === undefined || notRestorable !== undefined ? undefined : this.backUp(existing);
+
+      progress.applied = true;
       if (existing) {
         // Ended by attempt(), whatever the outcome.
         this.reloads.begin(entry.id, existing);
         await this.stopInstance(existing, 'update');
       }
-      const afterTeardown = existing === undefined ? '' : ` The previous version (${existing.manifest.version}) was already torn down and is not restored.`;
 
-      if (migrate !== undefined && previousVersion !== null && previousVersion !== manifest.version) {
-        try {
-          await runWithTimeout(`module "${entry.id}": migrate`, this.hookTimeoutMs, () => (migrate as ModuleLifecycleHook)(hookContext));
-        } catch (err) {
-          throw new Error(
-            `module "${entry.id}": migrate (${lifecycle?.migrate}) from ${previousVersion} to ${manifest.version} failed: ${sentence(err)}${afterTeardown} ` +
-              'The module is failed. Fix the hook (it runs again on every load until it succeeds, so it must be safe to run twice), then register the module again.',
-          );
-        }
-      }
-
-      const moduleContext = createModuleContext(entry.id, this.routeRegistry, dataDir, { fileVersion });
+      let moduleContext: ModuleContext | undefined;
       let instance: unknown;
       try {
-        instance = await runWithTimeout(`module "${entry.id}": setup`, this.hookTimeoutMs, () => (setup as (ctx: ModuleContext) => unknown)(moduleContext));
-      } catch (err) {
-        // Routes, timers and listeners registered before the failure must not outlive it.
-        moduleContext.dispose();
-        throw new Error(
-          `module "${entry.id}": setup (default export of ${manifest.backendEntryPath}) failed: ${sentence(err)}${afterTeardown} ` +
-            'The module is failed and nothing it registered is left behind. Fix the backend, then register the module again.',
-        );
-      }
-      try {
+        // Taken again: the teardown may have written the state the previous version must get back.
+        if (snapshot !== undefined) {
+          const early = snapshot;
+          snapshot = undefined;
+          try {
+            snapshot = takeSnapshot(this.options.configDir, entry.id, dataDir);
+          } catch (err) {
+            throw new StepError(`module "${entry.id}": ${sentence(err)}`, '', err);
+          } finally {
+            discardSnapshot(early, (m) => this.warn(m));
+          }
+        }
+
+        if (migrate !== undefined && previousVersion !== null && previousVersion !== manifest.version) {
+          try {
+            await runWithTimeout(`module "${entry.id}": migrate`, this.hookTimeoutMs, () => (migrate as ModuleLifecycleHook)(hookContext));
+          } catch (err) {
+            throw new StepError(
+              `module "${entry.id}": migrate (${lifecycle?.migrate}) from ${previousVersion} to ${manifest.version} failed: ${sentence(err)}`,
+              'Fix the hook (it runs again on every load until it succeeds, so it must be safe to run twice), then register the module again.',
+              err,
+            );
+          }
+        }
+
+        const context = createModuleContext(entry.id, this.routeRegistry, dataDir, { fileVersion });
+        moduleContext = context;
+        try {
+          instance = await runWithTimeout(`module "${entry.id}": setup`, this.hookTimeoutMs, () => (setup as (ctx: ModuleContext) => unknown)(context));
+        } catch (err) {
+          throw new StepError(`module "${entry.id}": setup (default export of ${manifest.backendEntryPath}) failed: ${sentence(err)}`, 'Fix the backend, then register the module again.', err);
+        }
         writeLoadedVersion(this.options.configDir, entry.id, manifest.version);
       } catch (err) {
-        moduleContext.dispose();
-        throw err;
+        // Routes, timers and listeners registered before the failure must not outlive it.
+        moduleContext?.dispose();
+        const step = err instanceof StepError ? err : new StepError(sentence(err), '', err);
+        const fix = step.fix === '' ? '' : ` ${step.fix}`;
+        if (existing === undefined) {
+          throw new Error(`${step.message} The module is failed and nothing it registered is left behind.${fix}`);
+        }
+        if (notRestorable !== undefined) {
+          throw new Error(`${step.message} The previous version (${existing.manifest.version}) was already torn down and is not restored: ${notRestorable}. The module is failed.${fix}`);
+        }
+        const outcome = await this.rollBack(existing, snapshot, step, manifestDir);
+        progress.restored = outcome.restored;
+        throw new Error(`${step.message} ${outcome.text}${fix}`);
+      }
+      if (snapshot !== undefined) {
+        discardSnapshot(snapshot, (m) => this.warn(m));
       }
 
       const loadedModule: LoadedModule = {
@@ -568,6 +620,7 @@ export class ModuleManager {
         ...(fonts === undefined ? {} : { fonts }),
         dataDir,
         hookContext,
+        setup,
         instance,
         teardown: teardown as ModuleTeardownHook | undefined,
         release: releaseAll,
@@ -586,6 +639,68 @@ export class ModuleManager {
       releaseAll();
       throw err;
     }
+  }
+
+  private warn(message: string): void {
+    (this.options.onWarning ?? writeWarning)(message);
+  }
+
+  // Before an update replaces `existing`: a first copy of its data, or a refusal that leaves it running.
+  private backUp(existing: LoadedModule): string {
+    try {
+      assertRoomToKeep(this.options.configDir, existing.id);
+      return takeSnapshot(this.options.configDir, existing.id, existing.dataDir);
+    } catch (err) {
+      throw new Error(`module "${existing.id}": the update was not started and version ${existing.manifest.version} keeps running: ${sentence(err)}`);
+    }
+  }
+
+  // After an update of `previous` failed: restores its data from `snapshot` (undefined when the data was not touched) and sets
+  // the same loaded code up again. Never throws: `text` says what happened and where the data is.
+  private async rollBack(previous: LoadedModule, snapshot: string | undefined, failure: StepError, newManifestDir: string): Promise<{ restored: boolean; text: string }> {
+    const { id, dataDir } = previous;
+    const version = previous.manifest.version;
+    let context: ModuleContext | undefined;
+    let failedData: string | undefined;
+    let dataRestored = false;
+    try {
+      if (snapshot !== undefined) {
+        failedData = restoreData(this.options.configDir, id, dataDir, snapshot).failedData;
+        dataRestored = true;
+      }
+      const restoredContext = createModuleContext(id, this.routeRegistry, dataDir, { fileVersion });
+      context = restoredContext;
+      const instance = await runWithTimeout(`module "${id}": setup of the previous version`, this.hookTimeoutMs, () => (previous.setup as (ctx: ModuleContext) => unknown)(restoredContext));
+      this.loaded.set(id, { ...previous, moduleContext: restoredContext, instance, held: [] });
+      this.changed();
+    } catch (err) {
+      context?.dispose();
+      let where = `The data is in ${dataDir}.`;
+      // A restore that failed says itself where each set of data is.
+      if (snapshot !== undefined) {
+        const left = failedData === undefined ? '' : ` What the failed update left is in ${failedData}.`;
+        where = dataRestored ? `The data from before the update is in ${snapshot} (and was restored to ${dataDir}).${left}` : '';
+      }
+      return { restored: false, text: `Putting version ${version} back failed too: ${sentence(err)} The module is failed. ${where}`.trimEnd() };
+    }
+
+    const notes = [`Version ${version} was put back and runs again (same loaded code set up again: state kept at the top level of its backend, outside setup, was not reset).`];
+    if (snapshot === undefined) {
+      notes.push('Its data was not touched.');
+    } else {
+      notes.push(failedData === undefined ? 'The failed update had not changed its data.' : `Its data was restored; what the failed update left is kept in ${failedData}.`);
+      if (failure.timedOut) {
+        notes.push(`The timed-out step may still be running and write into the restored data: a copy from before the update is kept in ${snapshot}.`);
+      } else {
+        discardSnapshot(snapshot, (m) => this.warn(m));
+      }
+    }
+    if (!fs.existsSync(previous.manifestDir)) {
+      notes.push(`The folder of version ${version}, ${previous.manifestDir}, is gone: its front-end files cannot be served until a good build is registered.`);
+    } else if (path.resolve(previous.manifestDir) === path.resolve(newManifestDir)) {
+      notes.push(`Both builds use the folder ${previous.manifestDir}: the front-end files served from it (components, stylesheet, fonts, scenarios) are the ones on disk now, possibly the new ones.`);
+    }
+    return { restored: true, text: notes.join(' ') };
   }
 
   // After a successful load: keeps a copy of the folder of the manifest (unless the same version is there), or, when the module runs from the
