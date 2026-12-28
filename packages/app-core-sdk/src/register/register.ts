@@ -377,12 +377,12 @@ export function describeRegistration(outcome: RegistrationOutcome | Unregistrati
     case 'skipped':
       return `app-core: module "${id}" not registered, ${outcome.reason}`;
     case 'refused': {
-      const kept = outcome.retained === true ? ' The previous version of the module keeps running.' : '';
+      // What runs now is said by app-core in the reason: `retained` only tells that the registration was kept, not that a version runs.
       const fix =
         outcome.code === 'shared-version-mismatch'
           ? " This module's components do not match the versions of the shared packages that app-core's shell provides: rebuild the module's dsl-lib against them, or update app-core's shell, and register again. Registering the same files again changes nothing."
           : ' Fix what it names, then register again.';
-      return `app-core: refused module "${id}" (HTTP ${outcome.httpStatus}): ${outcome.reason}.${kept}${fix} app-core was on port ${outcome.port}.`;
+      return `app-core: refused module "${id}" (HTTP ${outcome.httpStatus}): ${outcome.reason.replace(/\.$/, '')}.${fix} app-core was on port ${outcome.port}.`;
     }
     case 'unregistered':
       return `app-core: module "${id}" removed (app-core on port ${outcome.port})${outcome.note === undefined ? '' : `. ${outcome.note}`}`;

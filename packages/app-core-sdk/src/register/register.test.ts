@@ -225,18 +225,19 @@ describe('app-core module registration from a daemon', () => {
       expect(outcome).toMatchObject({ status: 'refused', httpStatus: 422, code: 'shared-version-mismatch', retained: true });
     });
 
-    it('says, in the log line of such a refusal, that the old version keeps running and what to rebuild', () => {
+    it('repeats, in the log line of such a refusal, what app-core said runs and says what to rebuild', () => {
       const line = describeRegistration(
-        { status: 'refused', port: 4850, httpStatus: 422, reason: 'built for react "^18" but the shell provides 19.3.0', code: 'shared-version-mismatch', retained: true },
+        { status: 'refused', port: 4850, httpStatus: 422, reason: 'built for react "^18" but the shell provides 19.3.0\nThe registration was not kept: version 1.0.0 of "flow-chart" keeps serving and its registry entry is unchanged.', code: 'shared-version-mismatch', retained: false },
         'flow-chart',
       );
-      expect(line).toContain('The previous version of the module keeps running.');
+      expect(line).toContain('version 1.0.0 of "flow-chart" keeps serving');
+      expect(line).not.toContain('unchanged..');
       expect(line).toContain("rebuild the module's dsl-lib");
       expect(line).toContain('Registering the same files again changes nothing.');
     });
 
-    it('does not claim the old version runs when app-core did not say so', () => {
-      expect(describeRegistration({ status: 'refused', port: 4850, httpStatus: 400, reason: 'bad id' }, 'queue')).not.toContain('keeps running');
+    it('does not claim a version runs for a registration app-core kept: the module is then failed', () => {
+      expect(describeRegistration({ status: 'refused', port: 4850, httpStatus: 500, reason: 'setup failed', retained: true }, 'queue')).not.toContain('keeps running');
     });
 
     it('reports a refusal whose body is not JSON, or empty, without losing the status', async () => {
