@@ -8,6 +8,7 @@ The life of a module at run time: registered, loaded, served, reloaded, kept whe
 - `moduleState.ts`: per-module state folder under the config dir (`./moduleState`).
 - `dataRollback.ts`: snapshots of a module's `dataDir`, to put the previous version back when an update fails.
 - `moduleCache.ts`: the copy of the last good load, used when a registered path is gone.
+- `moduleBuild.ts`: the build of a module (`<version>#<n>`), kept in `<configDir>/state/builds/`.
 - `registry.ts`: the registry files `<configDir>/modules/<id>.json` (`./registry`).
 - `reloadGate.ts`: holds requests to a module while it reloads, 503 after a bound.
 - `commonJsBackend.ts`: loads a CommonJS backend so an update can let go of the previous copy.

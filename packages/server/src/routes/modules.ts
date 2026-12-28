@@ -200,6 +200,8 @@ export async function modulesRoutes(server: FastifyInstance, opts: ModulesRoutes
         id: m.id,
         ...(reloading ? { reloading: true } : {}),
         version: m.manifest.version,
+        // What the shell compares to know a page is stale (moduleBuild.ts).
+        build: m.build,
         extensionPoints: m.resolvedViews.map((view, index) => (inactive.has(index) ? { ...view, inactive: inactive.get(index)?.reason } : view)),
         ...(warnings.length === 0 ? {} : { warnings }),
         // What the module needs (hard), can do without (optional) and offers (the names of its slots): for the modules page.

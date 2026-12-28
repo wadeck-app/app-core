@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GripVertical } from 'lucide-react';
 import { Dialog } from '@wadeck-app/dsl-ui';
 import { ModuleView } from '../modules/ModuleView.js';
+import { FreshView } from '../modules/FreshView.js';
 import { ModuleLibGate } from '../host/useModuleLibs.js';
 import { WidgetFrame } from './WidgetFrame.js';
 import { WidgetToolbar } from './WidgetToolbar.js';
@@ -14,6 +15,7 @@ export interface DashboardWidget {
   moduleTitle: string;
   label: string | undefined;
   rawYaml: string;
+  build?: string;
   width: number | undefined;
   height: number | undefined;
 }
@@ -104,7 +106,9 @@ export function WidgetCell({ widget, layout, place, onSize, tick, moduleHref, on
   );
   const view = (
     <ModuleLibGate moduleId={widget.moduleId}>
-      <ModuleView key={`${nonce}-${tick}`} rawYaml={widget.rawYaml} />
+      <FreshView key={`${nonce}-${tick}`} moduleId={widget.moduleId} build={widget.build} rawYaml={widget.rawYaml}>
+        {(rawYaml, build) => <ModuleView key={build} rawYaml={rawYaml} />}
+      </FreshView>
     </ModuleLibGate>
   );
 

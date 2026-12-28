@@ -1,6 +1,7 @@
 import { usePolling } from '../http/usePolling.js';
 import { setModuleCsrfRoutes } from '../http/csrf.js';
 import { fetchWithRetry } from '../http/fetchRetry.js';
+import { onOtherModuleBuild, setModuleBuilds } from '../http/moduleBuild.js';
 import type { ModulesResponse } from './types.js';
 
 async function fetchModules(): Promise<ModulesResponse> {
@@ -12,6 +13,7 @@ async function fetchModules(): Promise<ModulesResponse> {
   const modules = (await res.json()) as ModulesResponse;
   // The fetcher needs the csrf routes before the first write of a page, and a module update can change them.
   setModuleCsrfRoutes(modules.modules);
+  setModuleBuilds(modules.modules);
   return modules;
 }
 
@@ -68,6 +70,12 @@ export function subscribeToModuleChanges(refresh: () => void, create: (url: stri
 
 const REOPEN_AFTER_MS = 3000;
 
+// The two reasons to read the list at once: the server says it changed, or a module answered with a build the list does not have.
+function subscribeToUpdates(refresh: () => void): () => void {
+  const stops = [subscribeToModuleChanges(refresh), onOtherModuleBuild(refresh)];
+  return () => stops.forEach((stop) => stop());
+}
+
 export function useModules(): { data: ModulesResponse | undefined; error: unknown } {
-  return usePolling<ModulesResponse>({ fetchFn: fetchModules, isEqual, subscribe: subscribeToModuleChanges });
+  return usePolling<ModulesResponse>({ fetchFn: fetchModules, isEqual, subscribe: subscribeToUpdates });
 }

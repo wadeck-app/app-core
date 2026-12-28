@@ -29,7 +29,7 @@ export function setModuleCsrfRoutes(modules: ReadonlyArray<{ id: string; csrf?: 
 }
 
 // The module a path of this app belongs to: /api/modules/<id>/...
-function moduleOfPath(path: string): string | undefined {
+export function moduleOfPath(path: string): string | undefined {
   return /^\/api\/modules\/([^/?#]+)(?:[/?#]|$)/.exec(path)?.[1];
 }
 

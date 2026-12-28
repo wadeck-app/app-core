@@ -28,6 +28,7 @@ import { clientLogRoutes } from './http/clientLog.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import { reloadRefusal } from './modules/reloadGate.js';
+import { MODULE_BUILD_HEADER } from './modules/moduleBuild.js';
 
 export interface BuildServerOptions {
   // How long a request to a module that is reloading waits for the reload to end (ms); default RELOAD_WAIT_MS (reloadGate.ts).
@@ -256,6 +257,21 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
     const found = manager.routeRegistry.find(id, req.method, `/${wildcard}`);
     if (!found) {
       return reply.code(404).send({ error: 'not-found' });
+    }
+    // The build that answers (absent while a previous version is being put back), and the refusal of a write made for another one.
+    // A client that does not send the header is not concerned.
+    const build = manager.get(id)?.build;
+    if (build !== undefined) {
+      reply.header(MODULE_BUILD_HEADER, build);
+      const sent = req.headers[MODULE_BUILD_HEADER];
+      if (sent !== undefined && sent !== build && found.effect !== 'read' && req.method !== 'GET' && req.method !== 'HEAD') {
+        return reply.code(409).send({
+          error: 'module-stale',
+          message: `Nothing was done: module "${id}" was updated (now ${build}) after this page loaded it. Reload the view, check your input, then do it again.`,
+          module: id,
+          build,
+        });
+      }
     }
     // A route declared `sensitive` is dispatched only with the access token the PIN unlocks (auth/guard.ts).
     if (found.effect === 'sensitive') {

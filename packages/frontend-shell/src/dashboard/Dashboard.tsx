@@ -41,7 +41,7 @@ export function Dashboard({ modules }: DashboardProps): React.ReactElement {
   const widgets: DashboardWidget[] = modules.flatMap((m) =>
     m.extensionPoints
       .filter((ep) => ep.kind === 'widget' && ep.slot === 'dashboard')
-      .map((ep, i) => ({ moduleId: m.id, moduleTitle: m.title ?? titleFromId(m.id), key: `${m.id}-${i}`, label: ep.label, rawYaml: ep.rawYaml, width: ep.width, height: ep.height })),
+      .map((ep, i) => ({ moduleId: m.id, moduleTitle: m.title ?? titleFromId(m.id), key: `${m.id}-${i}`, label: ep.label, rawYaml: ep.rawYaml, build: m.build, width: ep.width, height: ep.height })),
   );
   const moduleHref = useMemo(() => new Map(navModulesFor(modules).map((m) => [m.id, m.pages[0]?.routePath])), [modules]);
 

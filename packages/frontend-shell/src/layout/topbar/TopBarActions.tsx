@@ -20,7 +20,7 @@ export function TopBarActions({ modules, failed = [] }: { modules: LoadedModuleS
     <>
       {widgetsFor(modules, 'navbar').map((w) => (
         <span key={w.key} className="flex items-center" data-module-widget="navbar" data-module-id={w.moduleId}>
-          <ModuleWidget moduleId={w.moduleId} rawYaml={w.rawYaml} slot="navbar" />
+          <ModuleWidget moduleId={w.moduleId} rawYaml={w.rawYaml} build={w.build} slot="navbar" />
         </span>
       ))}
       <UpdateControl />

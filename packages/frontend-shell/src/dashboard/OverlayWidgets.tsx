@@ -8,7 +8,7 @@ export function OverlayWidgets({ modules }: { modules: LoadedModuleSummary[] }):
     <>
       {widgetsFor(modules, 'overlay').map((w) => (
         <div key={w.key} className="contents" data-module-widget="overlay" data-module-id={w.moduleId}>
-          <ModuleWidget moduleId={w.moduleId} rawYaml={w.rawYaml} slot="overlay" />
+          <ModuleWidget moduleId={w.moduleId} rawYaml={w.rawYaml} build={w.build} slot="overlay" />
         </div>
       ))}
     </>

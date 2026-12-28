@@ -1,7 +1,8 @@
 import type { Fetcher } from '@wadeck-app/app-core-sdk/host-types';
 import { getAccessToken } from '../auth/session/accessToken.js';
 import { choosePin, elevate } from '../auth/session/elevation.js';
-import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, refusalCode, refusalMessage } from './csrf.js';
+import { csrfHeaderFor, dropCsrfToken, isCsrfInvalid, moduleOfPath, refusalCode, refusalMessage } from './csrf.js';
+import { moduleBuildHeader, noteAnswerBuild } from './moduleBuild.js';
 import { fetchWithRetry } from './fetchRetry.js';
 
 // What the user reads when the answer has no usable body: where it came from, the status, and the usual cause. A dev proxy (Vite on
@@ -40,6 +41,9 @@ export const fetcher: Fetcher = async (
   if (!sameOrigin && !/^[a-z][a-z0-9+.-]*:/i.test(path)) {
     throw new Error(`Refused ${method} ${JSON.stringify(path)}: it would be sent to another origin than ${window.location.origin}, and the PIN session must not leave this app. Use a path of this app such as /api/modules/<id>/...`);
   }
+  const moduleId = sameOrigin ? moduleOfPath(path) : undefined;
+  // Read once for the call: a request repeated (PIN, CSRF) after an update is still the one the user made before it, and is refused, not replayed.
+  const build = readOnly ? undefined : moduleBuildHeader(moduleId);
   const send = async (): Promise<{ res: Response; text: string; data: unknown; parsed: boolean }> => {
     const token = sameOrigin ? getAccessToken() : undefined;
     // The CSRF token of a module that declares a csrf route (csrf.ts); an explicit header of the caller still wins.
@@ -51,10 +55,12 @@ export const fetcher: Fetcher = async (
         ...(payload !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token !== undefined ? { Authorization: `Bearer ${token}` } : {}),
         ...csrf,
+        ...build,
         ...extraHeaders,
       },
       body: payload !== undefined ? JSON.stringify(payload) : undefined,
     });
+    noteAnswerBuild(moduleId, res);
     if (res.status === 204) {
       return { res, text: '', data: undefined, parsed: false };
     }

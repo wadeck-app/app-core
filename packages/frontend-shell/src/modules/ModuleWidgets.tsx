@@ -2,6 +2,7 @@ import React from 'react';
 import { getErrorMessage } from '../http/errors.js';
 import { reportClientError, stackStart } from '../http/clientReport.js';
 import { ModuleView } from './ModuleView.js';
+import { FreshView } from './FreshView.js';
 import { ModuleLibGate } from '../host/useModuleLibs.js';
 import type { LoadedModuleSummary } from './types.js';
 
@@ -11,6 +12,7 @@ export interface ShellWidget {
   moduleId: string;
   key: string;
   rawYaml: string;
+  build: string | undefined;
 }
 
 // Widgets of one shell slot, ordered by `order` ascending (none last), then by module list order.
@@ -19,11 +21,11 @@ export function widgetsFor(modules: LoadedModuleSummary[], slot: ShellWidgetSlot
     .flatMap((m) =>
       m.extensionPoints
         .filter((ep) => ep.kind === 'widget' && ep.slot === slot)
-        .map((ep, i) => ({ moduleId: m.id, key: `${m.id}-${slot}-${i}`, rawYaml: ep.rawYaml, order: ep.order })),
+        .map((ep, i) => ({ moduleId: m.id, key: `${m.id}-${slot}-${i}`, rawYaml: ep.rawYaml, build: m.build, order: ep.order })),
     )
     .map((w, position) => ({ ...w, position }))
     .sort((a, b) => (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY) || a.position - b.position)
-    .map(({ moduleId, key, rawYaml }) => ({ moduleId, key, rawYaml }));
+    .map(({ moduleId, key, rawYaml, build }) => ({ moduleId, key, rawYaml, build }));
 }
 
 interface BoundaryProps {
@@ -69,12 +71,16 @@ class WidgetErrorBoundary extends React.Component<BoundaryProps, { message?: str
 
 // Renders one widget view like a dashboard widget (ModuleView: shared registry and fetcher), once its
 // module's components are ready. A failure of the lib itself is already reported by the shell banner.
-export function ModuleWidget({ moduleId, rawYaml, slot }: { moduleId: string; rawYaml: string; slot: ShellWidgetSlot }): React.ReactElement {
+export function ModuleWidget({ moduleId, rawYaml, build, slot }: { moduleId: string; rawYaml: string; build?: string; slot: ShellWidgetSlot }): React.ReactElement {
   return (
     <ModuleLibGate moduleId={moduleId} quiet>
-      <WidgetErrorBoundary key={rawYaml} moduleId={moduleId} slot={slot}>
-        <ModuleView rawYaml={rawYaml} />
-      </WidgetErrorBoundary>
+      <FreshView moduleId={moduleId} build={build} rawYaml={rawYaml} compact>
+        {(shownYaml, shownBuild) => (
+          <WidgetErrorBoundary key={`${shownBuild}:${shownYaml}`} moduleId={moduleId} slot={slot}>
+            <ModuleView rawYaml={shownYaml} />
+          </WidgetErrorBoundary>
+        )}
+      </FreshView>
     </ModuleLibGate>
   );
 }

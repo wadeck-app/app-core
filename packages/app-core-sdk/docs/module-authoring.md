@@ -454,6 +454,18 @@ Backups are in `<config dir>/module-rollback/<id>/`:
 
 Each update copies `dataDir` twice and blocks the server while it does: keep caches and large files elsewhere.
 
+### Module build and stale pages
+
+`GET /api/modules` gives each module a `build`, `<version>#<n>`. `n` grows when a load finds another manifest, backend entry, lifecycle hook or view; the same files (restart, daemon registering again) keep it. Files the backend requires by itself are not compared: ship a bundle.
+
+| On a new build | Behaviour |
+|---|---|
+| Page or widget nobody typed in | runs again, sources included |
+| Page or widget typed in | stays, with a notice and "Reload view" |
+| Write carrying the previous build | 409 `module-stale`, handler not run, never replayed |
+
+The build travels in the header `x-app-core-module-build` (answers of module routes; writes of the shell). A caller that does not send it (CLI, daemon, plain `fetch`) is never refused. Reads and routes declared `effect: 'read'` are never refused.
+
 ### Live data in a view (`$sources`)
 
 A view can fetch live data from a route your own backend registered:

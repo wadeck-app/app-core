@@ -1,7 +1,8 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { PageContent } from '@wadeck-app/dsl-ui';
 import { ModuleView } from './ModuleView.js';
+import { FreshView } from './FreshView.js';
 import { NotFound } from '../app/NotFound.js';
 import { PageErrorBoundary } from '../app/PageErrorBoundary.js';
 import { ModuleLibGate, modulesUsedBy } from '../host/useModuleLibs.js';
@@ -24,6 +25,7 @@ export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]
   const { moduleId: paramModuleId, index } = useParams<{ moduleId: string; index: string }>();
   const moduleId = target?.moduleId ?? paramModuleId;
   const scenariosEnabled = useScenariosEnabled();
+  const { pathname } = useLocation();
   const mod = modules.find((m) => m.id === moduleId);
   const ep =
     target === undefined
@@ -41,23 +43,30 @@ export function ModulePage({ modules, target }: { modules: LoadedModuleSummary[]
   // absent): the frame then adds no cap of its own, or a `maxWidth: full` view would still stop at the frame's "xl". Any other root has
   // no width of its own and keeps the default frame.
   const viewDecidesWidth = ep.view?.['$type'] === 'PageContent';
-  const view = <ModuleView rawYaml={ep.rawYaml} />;
   return (
     <ModuleLibGate moduleId={mod.id} uses={modulesUsedBy(ep.rawYaml)}>
       <PageContent maxWidth={viewDecidesWidth ? 'full' : undefined} sections={
           // A page that throws shows its error here, and the menu and the top bar stay (see PageErrorBoundary).
-          <PageErrorBoundary key={pageKey} moduleId={mod.id} pageLabel={ep.label ?? ep.path ?? `#${index}`}>
-            {
-              // The mock backends of the module run the page instead of the real one, only in development or with `--scenarios`.
-              scenariosEnabled && mod.scenariosUrl !== undefined ? (
-                <ScenarioHost moduleId={mod.id} scenariosUrl={mod.scenariosUrl} pagePath={ep.path ?? `/nav/${index}`}>
-                  {view}
-                </ScenarioHost>
-              ) : (
-                view
-              )
-            }
-          </PageErrorBoundary>
+          // Keyed by the address: another page or entity starts untouched.
+          <FreshView key={`${pageKey}:${pathname}`} moduleId={mod.id} build={mod.build} rawYaml={ep.rawYaml}>
+            {(rawYaml, build) => {
+              const view = <ModuleView rawYaml={rawYaml} />;
+              return (
+                <PageErrorBoundary key={`${pageKey}:${build}`} moduleId={mod.id} pageLabel={ep.label ?? ep.path ?? `#${index}`}>
+                  {
+                    // The mock backends of the module run the page instead of the real one, only in development or with `--scenarios`.
+                    scenariosEnabled && mod.scenariosUrl !== undefined ? (
+                      <ScenarioHost moduleId={mod.id} scenariosUrl={mod.scenariosUrl} pagePath={ep.path ?? `/nav/${index}`}>
+                        {view}
+                      </ScenarioHost>
+                    ) : (
+                      view
+                    )
+                  }
+                </PageErrorBoundary>
+              );
+            }}
+          </FreshView>
         }
       />
     </ModuleLibGate>

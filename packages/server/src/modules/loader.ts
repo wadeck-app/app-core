@@ -13,6 +13,7 @@ import {
   type ModuleTeardownHook,
   type ModuleTeardownReason,
 } from './moduleContext.js';
+import { buildId, hashModule, nextBuildRecord, readBuildRecord, writeBuildRecord } from './moduleBuild.js';
 import { clearModuleState, readPreviousVersion, resolveDataDir, writeLoadedVersion } from './moduleState.js';
 import { resolveHookTimeoutMs, runWithTimeout, StepTimeoutError } from '../util/hookTimeout.js';
 import { assertRoomToKeep, discardSnapshot, restoreData, takeSnapshot, whyNotRestorable } from './dataRollback.js';
@@ -105,6 +106,8 @@ export interface LoadedModule {
   manifestDir: string;
   // The manifest file registered for this module (may no longer exist when `staleError` is set).
   source: string;
+  // "<version>#<n>" (moduleBuild.ts): changes when the loaded files do.
+  build: string;
   // Set when the registered manifest is gone and this instance runs from the kept copy (manifestDir is inside it); the missing-file error.
   staleError?: string;
   moduleContext: ModuleContext;
@@ -504,6 +507,7 @@ export class ModuleManager {
     // Read before anything is replaced: a corrupt state file must not cost the running instance.
     const previousVersion = readPreviousVersion(this.options.configDir, entry.id);
     const lifecycle = manifest.lifecycle;
+    const previousBuild = readBuildRecord(this.options.configDir, entry.id);
     // Every copy loaded below is let go of if this load fails, and when the instance is torn down: an update must not add a
     // copy of the module to the memory of the server.
     const releases: Array<() => void> = [];
@@ -536,6 +540,9 @@ export class ModuleManager {
     }
 
     try {
+      const declared = [manifest.backendEntryPath, lifecycle?.migrate, lifecycle?.teardown].filter((file): file is string => file !== undefined);
+      const hash = hashModule(raw, declared.map((file) => path.resolve(manifestDir, file)), resolvedViews.map((v) => v.rawYaml));
+      const buildRecord = nextBuildRecord(previousBuild, hash);
       const dataDir = resolveDataDir(this.options.configDir, entry.id);
       fs.mkdirSync(dataDir, { recursive: true });
       const hookContext: ModuleHookContext = { id: entry.id, version: manifest.version, previousVersion, dataDir };
@@ -588,6 +595,7 @@ export class ModuleManager {
           throw new StepError(`module "${entry.id}": setup (default export of ${manifest.backendEntryPath}) failed: ${sentence(err)}`, 'Fix the backend, then register the module again.', err);
         }
         writeLoadedVersion(this.options.configDir, entry.id, manifest.version);
+        writeBuildRecord(this.options.configDir, entry.id, buildRecord);
       } catch (err) {
         // Routes, timers and listeners registered before the failure must not outlive it.
         moduleContext?.dispose();
@@ -611,6 +619,7 @@ export class ModuleManager {
         id: entry.id,
         manifest,
         manifestDir,
+        build: buildId(manifest.version, buildRecord),
         source: registeredPath,
         ...(staleError === undefined ? {} : { staleError }),
         moduleContext,

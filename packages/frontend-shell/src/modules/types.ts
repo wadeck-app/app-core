@@ -58,6 +58,8 @@ export interface ModuleFont {
 export interface LoadedModuleSummary {
   id: string;
   version: string;
+  // "<version>#<n>": changes when the server loads other files for the module (see http/moduleBuild.ts).
+  build?: string;
   extensionPoints: ResolvedExtensionPoint[];
   dslLib?: ModuleDslLib;
   // From the manifest's `csrf`: the route of the module that answers { header, token } (see csrf.ts).
