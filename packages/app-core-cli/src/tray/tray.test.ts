@@ -22,6 +22,7 @@ afterEach(() => {
 
 const base: TrayState = {
   mode: 'prod',
+  port: 4850,
   version: '2026.10.23-10',
   dslVersion: 'dsl-ui 2026.10.24-137',
   update: 'idle',
@@ -56,7 +57,7 @@ describe('tray menu', () => {
     expect(menu.items.map((entry) => entry.id)).toEqual([
       'header', 'check-update', 'dsl-version', 'config-dir', 'sep1', 'status', 'sep2', 'open', 'open-logs', 'sep3', 'restart', 'quit',
     ]);
-    expect(item(menu, 'header')).toMatchObject({ title: 'app-core (prod) [node:111 tray:222]', enabled: false });
+    expect(item(menu, 'header')).toMatchObject({ title: 'app-core (prod) :4850 [node:111 tray:222]', enabled: false });
     expect(item(menu, 'config-dir')?.title).toBe('Config: /home/u/.config/app-core');
     expect(item(menu, 'status')?.title).toBe('app-core is running');
   });
@@ -115,13 +116,23 @@ describe('tray menu', () => {
     expect(item(menu, 'dsl-version')).toMatchObject({ title: 'dsl-ui 2026.10.24-137', enabled: false });
   });
 
+  it('gives the port in the tooltip', () => {
+    expect(buildMenuSnapshot({ ...base, port: 4860 }).tooltip).toBe('app-core (prod) :4860');
+  });
+
+  it('labels both ports when the API listens apart from the page the user opens', () => {
+    const menu = buildMenuSnapshot({ ...base, mode: 'dev', port: 5173, apiPort: 4860 });
+    expect(menu.tooltip).toBe('app-core (dev) UI :5173, API :4860');
+    expect(item(menu, 'header')?.title).toBe('app-core (dev) UI :5173, API :4860 [node:111 tray:222]');
+  });
+
   it('shows Restart only where the owner can restart the server', () => {
     expect(ids(buildMenuSnapshot(base))).toContain('restart');
     expect(ids(buildMenuSnapshot({ ...base, canRestart: false }))).not.toContain('restart');
   });
 
   it('leaves the tray PID out until it is known', () => {
-    expect(item(buildMenuSnapshot({ ...base, trayPid: null }), 'header')?.title).toBe('app-core (prod) [node:111]');
+    expect(item(buildMenuSnapshot({ ...base, trayPid: null }), 'header')?.title).toBe('app-core (prod) :4850 [node:111]');
   });
 
   // The Go tray's pipe corrupts on non-ASCII text (lesson from wdrive's systray2).
@@ -239,7 +250,7 @@ describe('TrayCompanion', () => {
     await settle();
     await settle();
     expect(fake.sent.map((msg) => msg.type)).toEqual(['init']);
-    expect(item(fake.lastMenu(), 'header')?.title).toBe('app-core (prod) [node:' + process.pid + ' tray:222]');
+    expect(item(fake.lastMenu(), 'header')?.title).toBe('app-core (prod) :4850 [node:' + process.pid + ' tray:222]');
     await companion.stop();
     expect(fake.killed).toBe(true);
   });

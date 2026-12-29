@@ -446,7 +446,13 @@ async function main(): Promise<void> {
       return;
     }
     const quit = (): void => process.exit(0);
-    const tray = await startTray({ mode: 'dev', version: build.builtLabel, dslVersion: build.dslLabel, cliConfigDir: configDir, pkgName: PKG_NAME, updaterPath: '', getUrl: () => url, onQuit: quit });
+    const apiPort = valueOf('--api-port');
+    if (apiPort !== undefined && !/^[1-9][0-9]*$/.test(apiPort)) {
+      console.error(`app-core-cli tray: --api-port needs a port number, got "${apiPort}", e.g. --api-port 4860.`);
+      process.exitCode = 1;
+      return;
+    }
+    const tray = await startTray({ mode: 'dev', ...(apiPort === undefined ? {} : { apiPort: Number(apiPort) }), version: build.builtLabel, dslVersion: build.dslLabel, cliConfigDir: configDir, pkgName: PKG_NAME, updaterPath: '', getUrl: () => url, onQuit: quit });
     if (!tray.ok) {
       console.error(`app-core-cli tray failed: ${tray.reason}`);
       process.exitCode = 1;

@@ -183,7 +183,7 @@ const cliBundle = resolve(root, 'packages/app-core-cli/dist/cli.bundle.js');
 if (!existsSync(cliBundle)) {
   console.warn(`[dev-all] WARNING: no tray icon: ${cliBundle} not found. Build it with: npm run build --workspace=packages/app-core-cli`);
 } else {
-  const tray = spawn(process.execPath, [cliBundle, 'tray', '--url', `http://localhost:${services.find((s) => s.name === 'frontend').port}/`], {
+  const tray = spawn(process.execPath, [cliBundle, 'tray', '--url', `http://localhost:${services.find((s) => s.name === 'frontend').port}/`, '--api-port', String(FRONT_PORT)], {
     cwd: root,
     env: childEnv,
     stdio: ['ignore', 'pipe', 'pipe'],

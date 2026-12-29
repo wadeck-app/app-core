@@ -12,6 +12,7 @@ const MAX_RESTARTS = 5;
 
 export interface TrayCompanionOptions {
   mode: TrayState['mode'];
+  apiPort?: number;
   version: string;
   /** Shown under the version; null when the build did not say. */
   dslVersion: string | null;
@@ -41,6 +42,14 @@ export interface TrayCompanionOptions {
 
 // The trailing git hash and the dev marker are display-only: without stripping them a dev build would report an update
 // forever (its version never equals the published one).
+function portOf(url: string): number {
+  const port = Number(new URL(url).port);
+  if (!Number.isInteger(port) || port <= 0) {
+    throw new Error(`[tray] the address "${url}" names no port: the tray shows the port the server listens on. Pass a URL such as http://127.0.0.1:4860/.`);
+  }
+  return port;
+}
+
 function normalizeVersion(version: string): string {
   return version.replace(/-local-dev$/, '').replace(/-[0-9a-f]{6,8}$/, '');
 }
@@ -55,6 +64,8 @@ export class TrayCompanion {
   constructor(private readonly opts: TrayCompanionOptions) {
     this.state = {
       mode: opts.mode,
+      port: portOf(opts.getUrl()),
+      ...(opts.apiPort === undefined ? {} : { apiPort: opts.apiPort }),
       version: opts.version,
       dslVersion: opts.dslVersion,
       update: 'idle',

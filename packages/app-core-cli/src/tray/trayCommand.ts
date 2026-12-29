@@ -8,6 +8,8 @@ import { trayToRun, trayUnavailableMessage } from './trayBinary.js';
 
 export interface StartTrayOptions {
   mode: TrayCompanionOptions['mode'];
+  /** Given when the API listens apart from the address the user opens (dev:all). */
+  apiPort?: number;
   version: string;
   /** "dsl-ui 2026.10.24-137": the dsl packages the shell was built with, shown under the version. */
   dslVersion: string | null;
@@ -115,6 +117,7 @@ export async function startTray(options: StartTrayOptions): Promise<StartTrayRes
     version: options.version,
     dslVersion: options.dslVersion,
     mode: options.mode,
+    apiPort: options.apiPort,
     binaryPath,
     getUrl: options.getUrl,
     openUrl,

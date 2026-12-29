@@ -11,6 +11,10 @@ export type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'available' | 'u
 export interface TrayState {
   /** `dev`: a server run from sources or by `app-core-cli dev` (blue). `prod`: `app-core-cli serve` (green). */
   mode: 'dev' | 'prod';
+  /** The address "Open app-core" goes to is on this port (the one actually bound). */
+  port: number;
+  /** Set when the API listens apart from what the user opens (dev:all: Vite in front). */
+  apiPort?: number;
   /** The published version (prod), or "dev build <date>" (dev: a checkout builds as 0.0.1, the date tells which build it is). */
   version: string;
   /** The dsl packages of the build, on a line of their own under the version. */
@@ -64,11 +68,15 @@ function iconState(state: TrayState): IconState {
   return state.update === 'idle' || state.update === 'up-to-date' ? state.mode : 'info';
 }
 
+function portsText(state: TrayState): string {
+  return state.apiPort === undefined ? `:${state.port}` : `UI :${state.port}, API :${state.apiPort}`;
+}
+
 export function buildMenuSnapshot(state: TrayState): MenuSnapshot {
   const busy = state.update === 'checking' || state.update === 'updating';
   const pids = state.trayPid === null ? `node:${state.nodePid}` : `node:${state.nodePid} tray:${state.trayPid}`;
   const items: MenuItemSnapshot[] = [
-    { id: 'header', type: 'normal', title: `app-core (${state.mode}) [${pids}]`, enabled: false },
+    { id: 'header', type: 'normal', title: `app-core (${state.mode}) ${portsText(state)} [${pids}]`, enabled: false },
     { id: 'check-update', type: 'normal', title: versionTitle(state), enabled: state.mode === 'prod' && state.noUpdate !== true && !busy },
     ...(state.dslVersion === null ? [] : [{ id: 'dsl-version', type: 'normal' as const, title: state.dslVersion, enabled: false }]),
     { id: 'config-dir', type: 'normal', title: `Config: ${state.configDir}`, enabled: false },
@@ -93,7 +101,7 @@ export function buildMenuSnapshot(state: TrayState): MenuSnapshot {
   return {
     icon: TRAY_ICONS[iconState(state)],
     isTemplateIcon: false,
-    tooltip: state.update === 'available' ? `app-core (${state.mode}) - update available` : `app-core (${state.mode})`,
+    tooltip: `app-core (${state.mode}) ${portsText(state)}${state.update === 'available' ? ' - update available' : ''}`,
     items,
   };
 }
