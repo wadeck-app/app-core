@@ -3,6 +3,8 @@ import { GenericPageRunner, type LoadFailure } from '@wadeck-app/dsl-renderer';
 import { useRegistrySnapshot } from '../host/useModuleLibs.js';
 import { useFetcher } from '../http/fetcherContext.js';
 import { createHttpSourceType } from '../sources/httpSourceType.js';
+import { createSseSourceType } from '../sources/sseSourceType.js';
+import { fetcher as realFetcher } from '../http/fetcher.js';
 import { useActionTypes } from '../actions/useActionTypes.js';
 
 // A page that reads the error of a source itself (`$ctx.$sourceErrors.<source>`, to show its own inline notice) gets no second, generic
@@ -29,7 +31,14 @@ export function ModuleView({ rawYaml }: { rawYaml: string }): React.ReactElement
   const registry = useRegistrySnapshot();
   const shouldNotifyLoadFailure = useCallback((failure: LoadFailure) => !pageReadsSourceError(rawYaml, failure.source), [rawYaml]);
   // One `http` source type per fetcher in effect: a scenario's fetcher serves the sources of its page, and the type keeps its cache and warnings per fetcher.
-  const sourceTypes = useMemo(() => ({ http: createHttpSourceType(fetcher) }), [fetcher]);
+  // Another fetcher is a scenario's: it cannot mock an event stream, and the real one must not show through.
+  const sourceTypes = useMemo(
+    () => ({
+      http: createHttpSourceType(fetcher),
+      sse: createSseSourceType(fetcher === realFetcher ? {} : { unavailable: 'a scenario cannot mock an event stream, leave the scenario to see it.' }),
+    }),
+    [fetcher],
+  );
   // Same for the action types (`http`, `get`, `navigate`): they send through the fetcher in effect and navigate with the shell router.
   const actionTypes = useActionTypes();
   return <GenericPageRunner yamlText={rawYaml} registry={registry} shouldNotifyLoadFailure={shouldNotifyLoadFailure} sourceTypes={sourceTypes} actionTypes={actionTypes} />;

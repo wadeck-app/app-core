@@ -42,15 +42,21 @@ function pathMessage(key: string, url: string): string {
   return `"{${key}?}" in "${url}": an optional placeholder is only allowed as the value of a query parameter (?name={${key}?}); a path segment cannot be left out. Write {${key}} or move it to the query.`;
 }
 
+/** Why `url` is refused for an optional placeholder in its path, undefined when it has none. */
+export function optionalPlaceholderProblem(url: string): string | undefined {
+  const bad = optionalInPath(url);
+  return bad === undefined ? undefined : pathMessage(bad, url);
+}
+
 /**
  * The request url of a source: `{key}` (required, encoded) filled from `params`, `{key?}` as a query value (the whole pair is dropped when the value is
  * absent or empty), the params no placeholder used appended as a query string (empty ones skipped).
  * `{ ok: false, missing }` when required placeholders have no value: the caller decides (error or skip). Throws on `{key?}` in the path.
  */
 export function buildHttpUrl(url: string, params: Readonly<Record<string, string>>): BuiltUrl {
-  const bad = optionalInPath(url);
+  const bad = optionalPlaceholderProblem(url);
   if (bad !== undefined) {
-    throw new Error(pathMessage(bad, url));
+    throw new Error(bad);
   }
   const present = (key: string): boolean => params[key] !== undefined && params[key] !== '';
   const used = new Set<string>();

@@ -1,6 +1,6 @@
 # Using the typed sources and actions outside the shell
 
-`@wadeck-app/app-core-sdk/host-types` is the browser subpath holding the `$type: http` source and the `http` / `get` / `navigate` action types the shell runs. A standalone page (no shell) imports them instead of copying them; the shell and `app-core-cli check` use the same code.
+`@wadeck-app/app-core-sdk/host-types` is the browser subpath holding the `$type: http` source, the `$type: sse` source (`createSseSourceType()`, needs no fetcher; keys in `module-authoring.md`) and the `http` / `get` / `navigate` action types the shell runs. A standalone page (no shell) imports them instead of copying them; the shell and `app-core-cli check` use the same code.
 
 `@wadeck-app/dsl-renderer` is needed for its types only (optional peer dependency); the subpath has no React and no router import.
 

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import { buildPageTypesFile } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
-import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
+import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, SSE_SOURCE_KEYS, sseSourceTypeOf, validateHttpSource, validateSseSource } from '@wadeck-app/app-core-sdk/host-types';
 import { shellComponentTypes } from '../views/componentTypes.js';
 
 // Until this day the findings of the typed binding check are warnings; from it they fail `check` (decision D-binding-check).
@@ -44,7 +44,7 @@ export async function checkTypedBindings(
     const responseImports = new Map<string, string[]>();
     const legacyUsed = new Set<string>();
     const result = await buildPageTypesFile(moduleDir, {
-      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports, legacyUsed) } },
+      sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf(moduleDir, notJudged, responseImports, legacyUsed) }, sse: { specKeys: SSE_SOURCE_KEYS, validate: validateSseSource, typeOf: sseSourceTypeOf } },
       actionTypes: { http: HTTP_ACTION, get: getActionFor(moduleDir, notJudged, responseImports, legacyUsed), navigate: NAVIGATE_ACTION },
       componentTypes: shellComponentTypes(shellComponents, own === undefined ? undefined : { id: own.id, dir: moduleDir }),
       pages: viewFiles,

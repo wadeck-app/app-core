@@ -9,7 +9,7 @@ import { findInPublic } from '#common/bundledPublic.js';
 import { OUTPUT_DIR } from '#common/outputDir.js';
 import { typesByModule, type DependencyKeys } from '#providers/providerKeys.js';
 // The same descriptors the shell runs (one source: the SDK's host-types subpath).
-import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, httpSourceTypeOf, validateHttpSource } from '@wadeck-app/app-core-sdk/host-types';
+import { GET_ACTION, HTTP_ACTION, HTTP_SOURCE_KEYS, NAVIGATE_ACTION, SSE_SOURCE_KEYS, httpSourceTypeOf, sseSourceTypeOf, validateHttpSource, validateSseSource } from '@wadeck-app/app-core-sdk/host-types';
 
 // What `check` compiles the views of a module against: the known keys of dsl-ui's components (bundled with this CLI, so it is the dsl-ui of the shell
 // this CLI serves) and the host contexts that shell provides (`providedContexts` of its build-info.json).
@@ -134,7 +134,7 @@ export function viewProblems(doc: Record<string, unknown>, context: ViewCheckCon
   const diagnostics = findUnknownKeys(doc, manifest, {
     providedContexts: context.providedContexts,
     // The source types the shell registers (modules/ModuleView.tsx): descriptors only, a `$type: http` entry is checked like the shell would.
-    sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf } },
+    sourceTypes: { http: { specKeys: HTTP_SOURCE_KEYS, validate: validateHttpSource, typeOf: httpSourceTypeOf }, sse: { specKeys: SSE_SOURCE_KEYS, validate: validateSseSource, typeOf: sseSourceTypeOf } },
     // The action types the shell registers (modules/ModuleView.tsx): descriptors only.
     actionTypes: { http: HTTP_ACTION, get: GET_ACTION, navigate: NAVIGATE_ACTION },
     skipType: (type) => {

@@ -515,6 +515,33 @@ $sources:
 - `pollWhen` is not supported by this type: drop it or keep that source in the legacy form.
 - The `$sources.x.poll` note below on reloading every source applies to the legacy form only; here each source polls alone.
 
+#### Sources with `$type: sse`
+
+A live stream of lines (server-sent events), for a log pane. Needs a shell that has this type.
+
+```yaml
+$sources:
+  log:
+    $type: sse
+    url: /api/modules/my-module/logs/{jobId}/stream?run={run?}
+    params: { jobId: $params.id, run: $state.run }
+    resetEvent: run-changed
+```
+
+The data is `{ lines: string[], connected: boolean, generation: number }`, typed by `check` without `response`.
+
+| Key | Meaning |
+|---|---|
+| `url` | Required, placeholders as for `http`. New params close the stream and start over. |
+| `resetEvent` | Name of a server event that empties `lines` (a new run starts). |
+| `strictParams` | As for `http`. |
+
+- Each message is one line; terminal colour codes are removed.
+- `generation` changes each time `lines` starts over: use it to follow the tail again.
+- While disconnected, `connected` is false and the lines stay. On reconnect they start over, unless the server sends event ids (`id:`) and so resumes.
+- The browser sends no `Authorization` header on a stream: a `sensitive` route cannot be read.
+- A scenario cannot mock a stream: the source fails there with that message.
+
 #### Actions and queries with `$type: http` / `get` / `navigate`
 
 An `$actions` entry written with `$type: http` (a write) and a `$queries` entry written with `$type: get` (a read) send through the shell's fetcher and are checked by `check`. An entry without `$type` keeps working unchanged. The lifecycle keys (`confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `resultKey`, `requestKey`, `reloadSources`, `clear`) belong to dsl-renderer and work as before.
