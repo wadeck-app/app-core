@@ -103,9 +103,10 @@ npm publish                                            # ships dist-module only
 
 ### `install-local`
 
-`app-core-cli install-local <module-dir> [--version <v>] [--revert] [--link <package>=<folder>]...` packages the working tree as `package` does (`<module-dir>/dist-module`, `checked` record included) and registers that manifest in the running app-core, which reloads the module; open pages follow at once.
+`app-core-cli install-local <module-dir> [--version <v>] [--watch [--poll]] [--revert] [--link <package>=<folder>]...` packages the working tree as `package` does (`<module-dir>/dist-module`, `checked` record included) and registers that manifest in the running app-core, which reloads the module; open pages follow at once.
 
 - Version: `--version`, else `BUNDLE_VERSION`, else `0.0.0-local.<UTC yyyyMMddHHmmss>`.
+- `--watch`: stays in the foreground and installs again on each change of `src/` or `manifest.json` (not of dependencies); open pages reload the module. A failed rebuild keeps the previous version. When the module daemon registers its installed path again, the local build is registered again, with a warning. Ctrl+C leaves the local build registered; `--revert` (from another terminal) goes back and ends the watch.
 - It replaces the registered path of the id until the module's daemon registers its installed path again (its next start); that also goes back.
 - The path it replaced is saved in `<config dir>/local-installs/<id>.json`; a second install keeps the first (published) path. `--revert` registers it again (or unregisters the id when there was none) and deletes the record; it takes no `--version`.
 - Needs a running app-core (`app-core-cli serve`): without it, or when the registration is refused or unconfirmed, the exit code is non-zero and the output says why. A packaging failure registers nothing.

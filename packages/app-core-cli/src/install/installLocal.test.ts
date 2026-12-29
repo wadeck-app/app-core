@@ -315,3 +315,61 @@ describe('install-local: the lib it builds for the dev app-core', () => {
     // The prod target refuses a local build once dev comes first, so the strip is shown through the option of the packager (package.devLib.test.ts).
   });
 });
+
+describe('install-local --watch', () => {
+  const until = async (done: () => boolean): Promise<void> => {
+    for (let i = 0; i < 1000 && !done(); i++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(done()).toBe(true);
+  };
+
+  it('installs again on a source change and after another registration of the id, and ends on --revert', async () => {
+    const publishedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'app-core-cli-published-'));
+    dirs.push(publishedDir);
+    const published = path.join(publishedDir, 'manifest.json');
+    fs.writeFileSync(published, '{}');
+    const s = await setup({ published });
+    let out = '';
+    let err = '';
+    const controller = new AbortController();
+    const running = runInstallLocal([s.moduleDir, '--watch'], {
+      env: s.env,
+      stdout: { write: (t) => (out += t) },
+      stderr: { write: (t) => (err += t) },
+      signal: controller.signal,
+      watchTiming: { debounceMs: 20, registryCheckMs: 50 },
+    });
+    const local = path.resolve(s.moduleDir, 'dist-module', 'manifest.json');
+    try {
+      await until(() => out.includes('Ctrl+C to stop'));
+      expect(fake?.posts).toHaveLength(1);
+
+      const manifest = path.join(s.moduleDir, 'manifest.json');
+      fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8') + '\n');
+      await until(() => fake?.posts.length === 2);
+
+      // What a module daemon does at its start.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      fs.writeFileSync(path.join(s.configDir, 'modules', 'tiny.json'), JSON.stringify({ id: 'tiny', source: { type: 'file', path: published } }));
+      await until(() => registeredPath(s) === local);
+      expect(err).toContain('registered again from another path');
+      expect(readRecord(s)['previousManifestPath']).toBe(published);
+
+      const reverted = await run([s.moduleDir, '--revert'], s.env);
+      expect(reverted.code).toBe(0);
+      expect(await running).toBe(0);
+      expect(out).toContain('watch stopped');
+      expect(registeredPath(s)).toBe(published);
+    } finally {
+      controller.abort();
+      await running;
+    }
+  }, 60_000);
+
+  it('refuses --poll alone and --watch with --revert', async () => {
+    const s = await setup();
+    expect((await run([s.moduleDir, '--poll'], s.env)).err).toContain('add --watch');
+    expect((await run([s.moduleDir, '--watch', '--revert'], s.env)).err).toContain('contradict');
+  });
+});

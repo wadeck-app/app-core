@@ -5,10 +5,11 @@ import { resolveProfile, type Profile } from '@wadeck-app/app-core-server/profil
 import { resolveConfigDir } from '@wadeck-app/app-core-server/configDir';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
 import { MODULE_ID_PATTERN } from '@wadeck-app/app-core-server/moduleId';
+import { watchAndInstall } from '#install/installWatch.js';
 import { DEFAULT_OUT_DIR, packageModule } from '#package/package.js';
 import { LINK_USAGE, parseLinkValue, type Links } from '#providers/providers.js';
 
-export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--profile dev|prod] [--version <v>] [--revert] [${LINK_USAGE}]...`;
+export const INSTALL_LOCAL_USAGE = `app-core-cli install-local <module-dir> [--profile dev|prod] [--version <v>] [--watch [--poll]] [--revert] [${LINK_USAGE}]...`;
 
 // The cutover to "dev first" (a work in progress goes to the dev app-core, prod only gets published builds): done 2026-12-20, jobs app-core-dev / app-core-prod of the orchestrator.
 // One switch, reversible: set it back to false (prod then accepts local installs again).
@@ -30,12 +31,17 @@ export interface InstallLocalDeps {
   now?: () => Date;
   // Overrides DEV_FIRST (tests).
   devFirst?: boolean;
+  // Ends --watch; without it Ctrl+C does.
+  signal?: AbortSignal;
+  watchTiming?: { debounceMs: number; registryCheckMs: number };
 }
 
 interface Parsed {
   moduleDir: string;
   version: string | undefined;
   revert: boolean;
+  watch: boolean;
+  poll: boolean;
   profile?: string;
   links?: Links;
 }
@@ -44,12 +50,18 @@ function parseArgs(args: string[]): Parsed {
   let moduleDir: string | undefined;
   let version: string | undefined;
   let revert = false;
+  let watch = false;
+  let poll = false;
   let profile: string | undefined;
   let links: Links | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] as string;
     if (arg === '--revert') {
       revert = true;
+    } else if (arg === '--watch') {
+      watch = true;
+    } else if (arg === '--poll') {
+      poll = true;
     } else if (arg === '--version') {
       version = args[++i];
       if (version === undefined || version.startsWith('--') || version.trim() === '') {
@@ -77,7 +89,13 @@ function parseArgs(args: string[]): Parsed {
   if (revert && (version !== undefined || links !== undefined)) {
     throw new Error('--revert goes back to the previous registration and builds nothing: do not combine it with --version or --link. Run the install and the revert as two commands.');
   }
-  return { moduleDir, version, revert, ...(profile === undefined ? {} : { profile }), ...(links === undefined ? {} : { links }) };
+  if (poll && !watch) {
+    throw new Error('--poll only changes how --watch sees changes: add --watch or remove --poll.');
+  }
+  if (revert && watch) {
+    throw new Error('--revert and --watch contradict each other: run one of them.');
+  }
+  return { moduleDir, version, revert, watch, poll, ...(profile === undefined ? {} : { profile }), ...(links === undefined ? {} : { links }) };
 }
 
 // The id of the module comes from its source manifest, as `package` takes it.
@@ -177,10 +195,54 @@ export async function runInstallLocal(args: string[], deps: InstallLocalDeps): P
     const profiled = { ...env, APP_CORE_PROFILE: profile };
     const configDir = resolveConfigDir(profiled);
     stdout.write(`target: ${profile} (config ${configDir}, port ${resolveAppCorePort(profiled)})\n`);
-    return parsed.revert ? await revert(id, configDir, profiled, deps, fail) : await install(parsed, moduleDir, id, configDir, profiled, deps, fail);
+    if (parsed.revert) {
+      return await revert(id, configDir, profiled, deps, fail);
+    }
+    const installOnce = (): Promise<number> => install(parsed, moduleDir, id, configDir, profiled, deps, fail);
+    let installed = false;
+    const installAndNote = async (): Promise<number> => {
+      const result = await installOnce();
+      installed ||= readRecord(configDir, id) !== undefined;
+      return result;
+    };
+    const code = await installAndNote();
+    // Without a config dir there is no app-core to watch for; any other failure is what the next change can fix.
+    if (!parsed.watch || !fs.existsSync(configDir)) {
+      return code;
+    }
+    await watchAndInstall({
+      moduleDir,
+      poll: parsed.poll,
+      install: installAndNote,
+      registration: () => (installed ? registrationState(configDir, id) : 'local'),
+      revertCommand: `app-core-cli install-local ${parsed.moduleDir} --revert`,
+      stdout,
+      stderr: deps.stderr,
+      signal: deps.signal ?? interruptSignal(),
+      ...deps.watchTiming,
+    });
+    return 0;
   } catch (err) {
     return fail(getErrorMessage(err));
   }
+}
+
+// No record after an install: --revert removed it.
+function registrationState(configDir: string, id: string): 'local' | 'other' | 'reverted' {
+  const record = readRecord(configDir, id);
+  if (record === undefined) {
+    return 'reverted';
+  }
+  const current = readRegisteredPath(configDir, id);
+  // Nothing registered: app-core has not applied it yet, there is nothing to take back.
+  return current === undefined || samePath(current, record.localManifestPath) ? 'local' : 'other';
+}
+
+function interruptSignal(): AbortSignal {
+  const controller = new AbortController();
+  process.once('SIGINT', () => controller.abort());
+  process.once('SIGTERM', () => controller.abort());
+  return controller.signal;
 }
 
 async function install(

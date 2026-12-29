@@ -34,7 +34,7 @@ const COMMANDS: Record<string, CommandHelp> = {
   'install-local': {
     usage: INSTALL_LOCAL_USAGE,
     summary:
-      'Packages the module (as package does, into <module-dir>/dist-module) and registers that working tree in the RUNNING app-core, replacing the path it served for that id (version: --version, else BUNDLE_VERSION, else 0.0.0-local.<UTC timestamp>). The replaced path is kept in <config dir>/local-installs/<id>.json; --revert registers it again (or unregisters the id when there was none). The module daemon registers its installed path again at its next start, which also goes back. Needs a running app-core (app-core-cli serve).',
+      'Packages the module (as package does, into <module-dir>/dist-module) and registers that working tree in the RUNNING app-core, replacing the path it served for that id (version: --version, else BUNDLE_VERSION, else 0.0.0-local.<UTC timestamp>). The replaced path is kept in <config dir>/local-installs/<id>.json; --revert registers it again (or unregisters the id when there was none). The module daemon registers its installed path again at its next start, which also goes back. --watch then stays in the foreground, installs again on each change of src/ or manifest.json (--poll: read mtimes instead) and registers the local build again when the id is registered from another path; --revert ends it. Needs a running app-core (app-core-cli serve).',
   },
   dev: {
     usage: DEV_USAGE,
