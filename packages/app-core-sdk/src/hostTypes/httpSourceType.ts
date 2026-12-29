@@ -70,6 +70,9 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
       const ttl = typeof spec['cache'] === 'string' ? parseDurationMs(spec['cache']) : undefined;
       let cancelled = false;
       let sequence = 0;
+      // The newest request answered. An answer is dropped only when a newer one is already shown: dropping it because a newer request merely started
+      // would show nothing, ever, when each request lasts longer than `poll`.
+      let applied = 0;
       const load = (polled: boolean): void => {
         const mine = ++sequence;
         if (!polled && ttl !== undefined) {
@@ -89,9 +92,10 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
         // `async` so that a fetcher that throws before returning a promise is a failure like any other.
         void (async () => fetcher(url, undefined, undefined, undefined))().then(
           (data) => {
-            if (cancelled || mine !== sequence) {
+            if (cancelled || mine < applied) {
               return;
             }
+            applied = mine;
             if (!polled && ttl !== undefined) {
               cache.set(url, { data, at: Date.now(), ttl });
             }
@@ -103,7 +107,8 @@ export function createHttpSourceType(fetcher: Fetcher): SourceType {
             emit.data(data);
           },
           (error: unknown) => {
-            if (!cancelled && mine === sequence) {
+            if (!cancelled && mine >= applied) {
+              applied = mine;
               emit.error(error);
             }
           },

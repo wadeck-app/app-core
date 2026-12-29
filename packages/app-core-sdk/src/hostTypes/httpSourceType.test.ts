@@ -146,6 +146,16 @@ describe('createHttpSourceType: subscribe', () => {
     expect(calls.filter((c) => c.kind === 'data')).toEqual([{ kind: 'data', value: 'new' }]);
   });
 
+  it('shows a failure that arrives after a newer tick started (requests slower than poll)', async () => {
+    const { fetcher, pending } = controlledFetcher();
+    const { calls, emit } = recorder();
+    createHttpSourceType(fetcher).subscribe({ url: '/api/slow', poll: '5s' }, {}, emit);
+    vi.advanceTimersByTime(5000);
+    pending[0]!.reject(new Error('daemon down'));
+    await flush();
+    expect(calls.filter((c) => c.kind === 'error')).toHaveLength(1);
+  });
+
   it('polls on the interval and stops at cancel', () => {
     const { fetcher, pending } = controlledFetcher();
     const { emit } = recorder();

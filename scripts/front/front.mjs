@@ -49,7 +49,7 @@ export async function createFront({ port, upstreamPort, host = '127.0.0.1', wait
       return;
     }
     const text = JSON.stringify(body);
-    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(text), 'retry-after': '2', connection: 'close' });
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'content-length': Buffer.byteLength(text), 'retry-after': '2', 'x-app-core-unavailable': '1', connection: 'close' });
     res.end(text);
   }
 

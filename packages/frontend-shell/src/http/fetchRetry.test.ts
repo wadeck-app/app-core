@@ -37,6 +37,23 @@ describe('fetcher: rides out a restart of app-core', () => {
     expect(f).toHaveBeenCalledTimes(3);
   });
 
+  it("hands a module's own JSON 503 to the page at once", async () => {
+    const f = vi.fn(async () => json({ error: 'daemon-not-running', message: 'daemon is not running' }, 503));
+    vi.stubGlobal('fetch', f);
+    await expect(fetcher('GET /api/modules/a/x')).rejects.toMatchObject({ status: 503, message: 'daemon is not running' });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(getServerLink()).toBe('ok');
+  });
+
+  it('retries a JSON 503 that app-core marks as its own', async () => {
+    const marked = new Response('{"error":"app-core is restarting"}', { status: 503, headers: { 'content-type': 'application/json', 'x-app-core-unavailable': '1' } });
+    const f = vi.fn().mockResolvedValueOnce(marked).mockResolvedValueOnce(json([1]));
+    vi.stubGlobal('fetch', f);
+    const p = fetcher('GET /api/modules/a/x');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await p).toEqual([1]);
+  });
+
   it('never retries a POST, a 404 or a 500', async () => {
     const f = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
     vi.stubGlobal('fetch', f);

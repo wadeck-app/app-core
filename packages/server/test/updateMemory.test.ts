@@ -115,5 +115,6 @@ describe('updating a module does not keep the previous copy of its backend (comp
     expect(result.lastHeld[0]).toContain('is an ES module: Node cannot unload it');
     expect(result.lastHeld[0]).toContain('backend.mjs');
     expect(result.lastHeld[0]).toContain('app-core-cli package writes api-backend/backend.cjs');
-  });
+    // A real Node child too (7.8 s with the other test files beside it).
+  }, 30_000);
 });

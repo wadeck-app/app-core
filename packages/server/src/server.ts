@@ -213,8 +213,13 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
   server.get('/api/modules/:id/_lib/*', async (req, reply) => {
     const params = req.params as Record<string, string>;
     // A module being reloaded: wait for the new version (503 naming the reason when it did not start).
-    const refusal = reloadRefusal(params['id'] ?? '', await manager.awaitReload(params['id'] ?? ''));
+    const outcome = await manager.awaitReload(params['id'] ?? '');
+    const refusal = reloadRefusal(params['id'] ?? '', outcome);
     if (refusal !== undefined) {
+      // Only a wait that ran out is worth asking again (see frontend-shell/src/http/fetchRetry.ts); a version that did not start is shown.
+      if (outcome.status === 'timeout') {
+        reply.header('x-app-core-unavailable', '1');
+      }
       return reply.code(503).send(refusal);
     }
     const mod = manager.get(params['id'] ?? '');
@@ -250,8 +255,12 @@ export async function buildServer(opts: BuildServerOptions = {}): Promise<AppCor
     const wildcard = req.params['*'] ?? '';
     // A module being reloaded: wait for the new version (503 naming the reason when it did not start); a module that is not
     // registered at all is still a 404 below.
-    const refusal = reloadRefusal(id, await manager.awaitReload(id));
+    const outcome = await manager.awaitReload(id);
+    const refusal = reloadRefusal(id, outcome);
     if (refusal !== undefined) {
+      if (outcome.status === 'timeout') {
+        reply.header('x-app-core-unavailable', '1');
+      }
       return reply.code(503).send(refusal);
     }
     const found = manager.routeRegistry.find(id, req.method, `/${wildcard}`);

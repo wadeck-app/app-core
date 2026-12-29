@@ -98,6 +98,8 @@ describe('front: upstream down', () => {
     expect(res.status).toBe(503);
     expect(res.headers['content-type']).toContain('application/json');
     expect(res.headers['retry-after']).toBeDefined();
+    // The shell retries a JSON 503 only with this header (frontend-shell/src/http/fetchRetry.ts).
+    expect(res.headers['x-app-core-unavailable']).toBe('1');
     const body = JSON.parse(res.text);
     expect(body.reason).toBe('ECONNREFUSED');
     expect(body.error).toMatch(/restarting/i);

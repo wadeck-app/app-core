@@ -4,7 +4,7 @@ Stable public address of `dev:all`: `scripts/front/front.mjs` listens on 4850 an
 
 | Case | Behaviour |
 | --- | --- |
-| Upstream refuses the connection | Request held, retried every 100 ms for 15 s, body untouched (nothing was sent). Then `503` JSON `{ error, reason }` saying app-core is restarting. |
+| Upstream refuses the connection | Request held, retried every 100 ms for 15 s, body untouched (nothing was sent). Then `503` JSON `{ error, reason }` saying app-core is restarting, marked `x-app-core-unavailable` so the shell retries it. |
 | Upstream reset after receiving the request | `GET`/`HEAD`/`OPTIONS`: sent again (until the 15 s are over). Other methods: `502` JSON, never replayed (a write may have been applied). |
 | SSE, upstream drops | Client stream is ended, not cut: `EventSource` reconnects and that request is held. |
 | WebSocket upgrade | Raw tunnel; held while the upstream refuses (then `503` on the socket); closed both ways when either side drops. An open socket is not kept across a restart. |
