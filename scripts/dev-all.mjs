@@ -71,7 +71,7 @@ const services = [
     bin: resolve(root, 'node_modules/tsx/dist/cli.mjs'),
     args: ['watch', ...watchExcludes(), 'src/index.ts'],
     // The A/B dock and the scenarios are on for the server of dev:all (the one the user looks at): a variant or a data scenario shows on the real page, in the real shell.
-    env: { ...installedCli.env, APP_CORE_AB_TESTS: '1', APP_CORE_SCENARIOS: '1', APP_CORE_PORT: String(serverPort) },
+    env: { ...installedCli.env, APP_CORE_AB_TESTS: '1', APP_CORE_SCENARIOS: '1', APP_CORE_PORT: String(serverPort), APP_CORE_PUBLIC_PORT: String(FRONT_PORT) },
   },
   {
     name: 'frontend',

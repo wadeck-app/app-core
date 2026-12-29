@@ -1,6 +1,6 @@
 import { buildServer, type BuildServerOptions } from './server.js';
 import { MIN_CHECKER_CLI } from './checker/checkerGate.js';
-import { resolvePort } from './config/port.js';
+import { parsePortEnv, resolvePort } from './config/port.js';
 import { removePortFile, writePortFile } from './config/portFile.js';
 
 export interface RunningServer {
@@ -19,7 +19,8 @@ export async function startServer(opts: BuildServerOptions & { port?: number } =
   // Port 0 asks the system for a free port: the port file and the caller need the one really bound, never 0.
   const address = server.server.address();
   const port = typeof address === 'object' && address !== null ? address.port : requested;
-  writePortFile(port, opts.configDir);
+  // Behind a front (dev:all), clients go through the front, which holds their requests while this server restarts: the file names its port.
+  writePortFile(parsePortEnv(process.env, 'APP_CORE_PUBLIC_PORT') ?? port, opts.configDir);
   return {
     port,
     stop: async () => {
