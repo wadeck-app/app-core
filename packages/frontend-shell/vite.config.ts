@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { entriesGeneratorUrl, restartOnDslUpdate } from './viteRestartOnDslUpdate';
 import { providedHostContexts } from './src/host/hostContexts';
 import { lastGood } from './viteLastGood';
+import { cachedEntriesGenerator } from './viteEntriesCache.mjs';
 
 // Phase 1c: wires the real @wadeck-app/dsl-renderer entriesGenerator (the actual
 // working precedent is orchestrator/packages/orch-app's vite.config.ts, not
@@ -44,7 +45,8 @@ export default defineConfig(async ({ command }) => {
       // The host contexts this shell provides (src/host/hostContexts.ts), next to the build: scripts/build-info.mjs moves them into build-info.json.
       { name: 'app-core-host-contexts', generateBundle() { this.emitFile({ type: 'asset', fileName: HOST_CONTEXTS_FILE, source: JSON.stringify(providedHostContexts()) }); } },
       { name: 'app-core-shell-build-id', generateBundle() { this.emitFile({ type: 'asset', fileName: SHELL_BUILD_ID_FILE, source: JSON.stringify(shellBuildId) }); } },
-      entriesGenerator(), restartOnDslUpdate({ root, lockfile: fileURLToPath(new URL('../../package-lock.json', import.meta.url)) })],
+      // Dev server only: skipped when nothing it is made from changed (viteEntriesCache.mjs); a build always generates.
+      command === 'serve' ? cachedEntriesGenerator(entriesGenerator(), { repoRoot: root }) : entriesGenerator(), restartOnDslUpdate({ root, lockfile: fileURLToPath(new URL('../../package-lock.json', import.meta.url)) })],
     build: {
       outDir: 'dist',
       emptyOutDir: true,

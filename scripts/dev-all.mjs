@@ -77,7 +77,8 @@ const services = [
     name: 'frontend',
     port: 5173,
     cwd: resolve(root, 'packages/frontend-shell'),
-    bin: resolve(root, 'node_modules/vite/bin/vite.js'),
+    // Holds the port with a "starting" page while the component registry is prepared, then runs Vite.
+    bin: resolve(root, 'scripts/dev-frontend.mjs'),
     // strictPort: fail instead of silently moving to 5174 (the API proxy and docs assume 5173).
     // force: Vite reused a stale pre-bundled dsl-ui after a dependency upgrade and the page broke;
     // re-optimizing on every start trades a few seconds for never serving outdated dependencies.
@@ -258,6 +259,6 @@ if (!shuttingDown) {
     console.error(`[dev-all] WARNING: ${[...pending].join(', ')} not listening after ${READY_TIMEOUT_MS / 1000} s; check the [${[...pending][0]}] lines above.`);
   } else {
     const portOf = (name) => services.find((s) => s.name === name).port;
-    console.log(`[dev-all] ready: app http://localhost:${portOf('frontend')}/  api http://127.0.0.1:${FRONT_PORT}/ (server behind the front: ${portOf('server')})`);
+    console.log(`[dev-all] ready: app http://localhost:${portOf('frontend')}/ (a "starting" page until Vite is up)  api http://127.0.0.1:${FRONT_PORT}/ (server behind the front: ${portOf('server')})`);
   }
 }
