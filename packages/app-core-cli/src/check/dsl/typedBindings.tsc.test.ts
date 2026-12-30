@@ -8,9 +8,9 @@ import { makeModule, removeModule } from '#test-helpers/makeModule.js';
 // The shell's type of a real dsl-ui component, as the generated entries of the shell give it (`Progress.value` and `Progress.max` are `number | undefined`).
 // Written here, not read from public/build-info.json: that file only exists after `npm run build:full`, which CI does not run before the tests.
 const SHELL = {
-  Progress: "import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps",
+  Progress: "import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps",
   DataTable: "import('@wadeck-app/dsl-ui/dist/components/table/DataTable.js').DataTableProps<Record<string, unknown>>",
-  Badge: "import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps",
+  Badge: "import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps",
 };
 
 const DSL_TYPES = 'export interface Stats { count: number; label: string; rows: string[]; items: Item[] }\nexport interface Item { id: string }\n';

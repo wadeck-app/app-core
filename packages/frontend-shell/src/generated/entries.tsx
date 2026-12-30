@@ -6,42 +6,6 @@ import type { ComponentRegistryEntry, RegistryRenderProps } from '@wadeck-app/ds
 import { useFormContext } from '@wadeck-app/dsl-ui'
 import { LazyBoundary } from '@wadeck-app/dsl-renderer'
 import { AbTest } from '@wadeck-app/dsl-ui/dist/components/dev/AbTest.js'
-import { AlertCard } from '@wadeck-app/dsl-ui/dist/components/display/AlertCard.js'
-import { Avatar } from '@wadeck-app/dsl-ui/dist/components/display/Avatar.js'
-import { Badge } from '@wadeck-app/dsl-ui/dist/components/display/Badge.js'
-import { Banner } from '@wadeck-app/dsl-ui/dist/components/display/Banner.js'
-const ChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').then(m => ({ default: m.Chart })))
-const Chart = (props: React.ComponentProps<typeof ChartLazy>) => <LazyBoundary><ChartLazy {...props} /></LazyBoundary>
-import { CodeBlock } from '@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js'
-import { DateText } from '@wadeck-app/dsl-ui/dist/components/display/DateText.js'
-import { FetchSpinner } from '@wadeck-app/dsl-ui/dist/components/display/FetchSpinner.js'
-import { FigureRow } from '@wadeck-app/dsl-ui/dist/components/display/FigureRow.js'
-import { HighlightedText } from '@wadeck-app/dsl-ui/dist/components/display/HighlightedText.js'
-import { Icon } from '@wadeck-app/dsl-ui/dist/components/display/Icon.js'
-import { Image } from '@wadeck-app/dsl-ui/dist/components/display/Image.js'
-import { ImageGallery } from '@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js'
-import { JsonViewer } from '@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js'
-import { KeyValueList } from '@wadeck-app/dsl-ui/dist/components/display/KeyValueList.js'
-import { LogPane } from '@wadeck-app/dsl-ui/dist/components/display/LogPane.js'
-const MarkdownLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').then(m => ({ default: m.Markdown })))
-const Markdown = (props: React.ComponentProps<typeof MarkdownLazy>) => <LazyBoundary><MarkdownLazy {...props} /></LazyBoundary>
-import { Notice } from '@wadeck-app/dsl-ui/dist/components/display/Notice.js'
-import { NoticeRow } from '@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js'
-import { NoticeList } from '@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js'
-import { PageHeader } from '@wadeck-app/dsl-ui/dist/components/display/PageHeader.js'
-import { Progress } from '@wadeck-app/dsl-ui/dist/components/display/Progress.js'
-import { RelativeDate } from '@wadeck-app/dsl-ui/dist/components/display/RelativeDate.js'
-import { Skeleton } from '@wadeck-app/dsl-ui/dist/components/display/Skeleton.js'
-import { SparklineView } from '@wadeck-app/dsl-ui/dist/components/display/SparklineView.js'
-import { Spinner } from '@wadeck-app/dsl-ui/dist/components/display/Spinner.js'
-import { Tag } from '@wadeck-app/dsl-ui/dist/components/display/Tag.js'
-import { Text } from '@wadeck-app/dsl-ui/dist/components/display/Text.js'
-import { ThresholdValue } from '@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js'
-const TimeBrushLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').then(m => ({ default: m.TimeBrush })))
-const TimeBrush = (props: React.ComponentProps<typeof TimeBrushLazy>) => <LazyBoundary><TimeBrushLazy {...props} /></LazyBoundary>
-const TimeSeriesChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').then(m => ({ default: m.TimeSeriesChart })))
-const TimeSeriesChart = (props: React.ComponentProps<typeof TimeSeriesChartLazy>) => <LazyBoundary><TimeSeriesChartLazy {...props} /></LazyBoundary>
-import { VerticalTimeline } from '@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js'
 import { Form } from '@wadeck-app/dsl-ui/dist/components/form/Form.js'
 import { FormMessages } from '@wadeck-app/dsl-ui/dist/components/form/FormMessages.js'
 import { UnsavedBadge } from '@wadeck-app/dsl-ui/dist/components/form/UnsavedBadge.js'
@@ -95,6 +59,42 @@ import { LiveToggle } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/
 import { Radio } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/Radio.js'
 import { RadioGroup } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/RadioGroup.js'
 import { Switch } from '@wadeck-app/dsl-ui/dist/components/controls/toggles/Switch.js'
+const ChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').then(m => ({ default: m.Chart })))
+const Chart = (props: React.ComponentProps<typeof ChartLazy>) => <LazyBoundary><ChartLazy {...props} /></LazyBoundary>
+import { SparklineView } from '@wadeck-app/dsl-ui/dist/components/display/charts/SparklineView.js'
+import { AlertCard } from '@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js'
+import { Banner } from '@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js'
+import { FetchSpinner } from '@wadeck-app/dsl-ui/dist/components/display/feedback/FetchSpinner.js'
+import { Notice } from '@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js'
+import { NoticeRow } from '@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js'
+import { NoticeList } from '@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js'
+import { Progress } from '@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js'
+import { Skeleton } from '@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js'
+import { Spinner } from '@wadeck-app/dsl-ui/dist/components/display/feedback/Spinner.js'
+import { PageHeader } from '@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js'
+import { Icon } from '@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js'
+import { Avatar } from '@wadeck-app/dsl-ui/dist/components/display/images/Avatar.js'
+import { Image } from '@wadeck-app/dsl-ui/dist/components/display/images/Image.js'
+import { ImageGallery } from '@wadeck-app/dsl-ui/dist/components/display/images/ImageGallery.js'
+import { Badge } from '@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js'
+import { FigureRow } from '@wadeck-app/dsl-ui/dist/components/display/labels/FigureRow.js'
+import { Tag } from '@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js'
+import { ThresholdValue } from '@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js'
+import { VerticalTimeline } from '@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js'
+import { CodeBlock } from '@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js'
+import { DateText } from '@wadeck-app/dsl-ui/dist/components/display/text/DateText.js'
+import { HighlightedText } from '@wadeck-app/dsl-ui/dist/components/display/text/HighlightedText.js'
+import { JsonViewer } from '@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js'
+import { KeyValueList } from '@wadeck-app/dsl-ui/dist/components/display/text/KeyValueList.js'
+import { LogPane } from '@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js'
+const MarkdownLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').then(m => ({ default: m.Markdown })))
+const Markdown = (props: React.ComponentProps<typeof MarkdownLazy>) => <LazyBoundary><MarkdownLazy {...props} /></LazyBoundary>
+import { RelativeDate } from '@wadeck-app/dsl-ui/dist/components/display/text/RelativeDate.js'
+import { Text } from '@wadeck-app/dsl-ui/dist/components/display/text/Text.js'
+const TimeBrushLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').then(m => ({ default: m.TimeBrush })))
+const TimeBrush = (props: React.ComponentProps<typeof TimeBrushLazy>) => <LazyBoundary><TimeBrushLazy {...props} /></LazyBoundary>
+const TimeSeriesChartLazy = React.lazy(() => import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').then(m => ({ default: m.TimeSeriesChart })))
+const TimeSeriesChart = (props: React.ComponentProps<typeof TimeSeriesChartLazy>) => <LazyBoundary><TimeSeriesChartLazy {...props} /></LazyBoundary>
 import { ButtonCancel } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonCancel.js'
 import { ButtonSave } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSave.js'
 import { ButtonSubmit } from '@wadeck-app/dsl-ui/dist/components/form/actions/ButtonSubmit.js'
@@ -836,566 +836,6 @@ export const AbTestEntry: ComponentRegistryEntry = {
 		const variants = coerceProp(resolveExpressionValue(node['variants'], ctx), 'AbTest.variants', 'object', true) as import('@wadeck-app/dsl-ui/dist/components/dev/AbTest.js').AbTestProps['variants']
 		const renderNode = (n: unknown, extraCtx: Record<string, unknown>) => renderChildren([n], registry, { ...ctx, ...extraCtx })[0] ?? null
 		return <AbTest id={id} label={label} initial={initial} variants={variants} renderNode={renderNode} />
-	},
-}
-
-export const AlertCardEntry: ComponentRegistryEntry = {
-	name: 'AlertCard', category: 'disposition', tags: ["alert","card","notice","notification","progress","close"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['AlertCardNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'AlertCard.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['tone']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'AlertCard.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['title']
-		const meta = coerceProp(resolveExpressionValue(node['meta'], ctx), 'AlertCard.meta', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['meta']
-		const onClose = coerceProp(resolveExpressionValue(node['onClose'], ctx), 'AlertCard.onClose', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['onClose']
-		const closeLabel = coerceProp(resolveExpressionValue(node['closeLabel'], ctx), 'AlertCard.closeLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['closeLabel']
-		const severityLabel = coerceProp(resolveExpressionValue(node['severityLabel'], ctx), 'AlertCard.severityLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['severityLabel']
-		const progress = coerceProp(resolveExpressionValue(node['progress'], ctx), 'AlertCard.progress', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['progress']
-		const progressLabel = coerceProp(resolveExpressionValue(node['progressLabel'], ctx), 'AlertCard.progressLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/AlertCard.js').AlertCardProps['progressLabel']
-		return (
-			<AlertCard tone={tone} title={title} meta={meta} onClose={onClose} closeLabel={closeLabel} severityLabel={severityLabel} progress={progress} progressLabel={progressLabel}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</AlertCard>
-		)
-	},
-}
-
-export const AvatarEntry: ComponentRegistryEntry = {
-	name: 'Avatar', category: 'atomic', tags: ["avatar","user","profile","image"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['AvatarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const src = coerceProp(resolveExpressionValue(node['src'], ctx), 'Avatar.src', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Avatar.js').AvatarProps['src']
-		const alt = coerceProp(resolveExpressionValue(node['alt'], ctx), 'Avatar.alt', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Avatar.js').AvatarProps['alt']
-		const fallback = coerceProp(resolveExpressionValue(node['fallback'], ctx), 'Avatar.fallback', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Avatar.js').AvatarProps['fallback']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Avatar.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Avatar.js').AvatarProps['size']
-		return <Avatar src={src} alt={alt} fallback={fallback} size={size} />
-	},
-}
-
-export const BadgeEntry: ComponentRegistryEntry = {
-	name: 'Badge', category: 'atomic', tags: ["badge","status"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['BadgeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Badge.label', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['label']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Badge.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['variant']
-		const hue = (resolveExpressionValue(node['hue'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['hue']
-		const dashed = coerceProp(resolveExpressionValue(node['dashed'], ctx), 'Badge.dashed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['dashed']
-		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx), 'Badge.loading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['loading']
-		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'Badge.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['loadingStyle']
-		const icon = coerceProp(resolveExpressionValue(node['icon'], ctx), 'Badge.icon', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['icon']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Badge.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['ariaLabel']
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Badge.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['data']
-		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'Badge.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['tone']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Badge.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['size']
-		const href = coerceProp(resolveExpressionValue(node['href'], ctx), 'Badge.href', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['href']
-		const external = coerceProp(resolveExpressionValue(node['external'], ctx), 'Badge.external', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['external']
-		const onRemove = coerceProp(resolveExpressionValue(node['onRemove'], ctx), 'Badge.onRemove', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['onRemove']
-		const removeLabel = coerceProp(resolveExpressionValue(node['removeLabel'], ctx), 'Badge.removeLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['removeLabel']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Badge.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['title']
-		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'Badge.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps['focusable']
-		return <Badge label={label} variant={variant} hue={hue} dashed={dashed} loading={loading} loadingStyle={loadingStyle} icon={icon} ariaLabel={ariaLabel} data={data} tone={tone} size={size} href={href} external={external} onRemove={onRemove} removeLabel={removeLabel} title={title} focusable={focusable} />
-	},
-}
-
-export const BannerEntry: ComponentRegistryEntry = {
-	name: 'Banner', category: 'composite', tags: ["banner","message","feedback","alert","action"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['BannerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Banner.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['variant']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Banner.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['ariaLabel']
-		const announce = coerceProp(resolveExpressionValue(node['announce'], ctx), 'Banner.announce', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['announce']
-		const action = node['action'] as unknown[] | undefined
-		const details = node['details'] as unknown[] | undefined
-		const detailsLabel = coerceProp(resolveExpressionValue(node['detailsLabel'], ctx), 'Banner.detailsLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['detailsLabel']
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Banner.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['data']
-		const overlay = coerceProp(resolveExpressionValue(node['overlay'], ctx), 'Banner.overlay', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Banner.js').BannerProps['overlay']
-		return (
-			<Banner variant={variant} ariaLabel={ariaLabel} announce={announce} action={action ? renderChildren(action, registry, ctx) : null} details={details ? renderChildren(details, registry, ctx) : null} detailsLabel={detailsLabel} data={data} overlay={overlay}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</Banner>
-		)
-	},
-}
-
-export const ChartEntry: ComponentRegistryEntry = {
-	name: 'Chart', category: 'composite', tags: ["chart"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ChartNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Chart.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['data']
-		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'Chart.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['error']
-		const emptyMessage = coerceProp(resolveExpressionValue(node['emptyMessage'], ctx), 'Chart.emptyMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['emptyMessage']
-		const xAxisKey = coerceProp(resolveExpressionValue(node['xAxisKey'], ctx), 'Chart.xAxisKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['xAxisKey']
-		const xAxisType = coerceProp(resolveExpressionValue(node['xAxisType'], ctx), 'Chart.xAxisType', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['xAxisType']
-		const xFormat = coerceProp(resolveExpressionValue(node['xFormat'], ctx), 'Chart.xFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['xFormat']
-		const yFormat = coerceProp(resolveExpressionValue(node['yFormat'], ctx), 'Chart.yFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['yFormat']
-		const yUnit = coerceProp(resolveExpressionValue(node['yUnit'], ctx), 'Chart.yUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['yUnit']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Chart.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['variant']
-		const showLegend = coerceProp(resolveExpressionValue(node['showLegend'], ctx), 'Chart.showLegend', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['showLegend']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Chart.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['height']
-		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Chart.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['fill']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Chart.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['ariaLabel']
-		const xLabelKey = coerceProp(resolveExpressionValue(node['xLabelKey'], ctx), 'Chart.xLabelKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['xLabelKey']
-		const tooltipTitleKey = coerceProp(resolveExpressionValue(node['tooltipTitleKey'], ctx), 'Chart.tooltipTitleKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['tooltipTitleKey']
-		const tooltipNoteKey = coerceProp(resolveExpressionValue(node['tooltipNoteKey'], ctx), 'Chart.tooltipNoteKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['tooltipNoteKey']
-		const showYAxis = coerceProp(resolveExpressionValue(node['showYAxis'], ctx), 'Chart.showYAxis', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['showYAxis']
-		const xTickInterval = coerceProp(resolveExpressionValue(node['xTickInterval'], ctx), 'Chart.xTickInterval', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['xTickInterval']
-		const yAllowDecimals = coerceProp(resolveExpressionValue(node['yAllowDecimals'], ctx), 'Chart.yAllowDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['yAllowDecimals']
-		const series = coerceProp(resolveExpressionValue(node['series'], ctx), 'Chart.series', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/Chart.js').ChartProps['series']
-		return <Chart data={data} error={error} emptyMessage={emptyMessage} xAxisKey={xAxisKey} xAxisType={xAxisType} xFormat={xFormat} yFormat={yFormat} yUnit={yUnit} variant={variant} showLegend={showLegend} height={height} fill={fill} ariaLabel={ariaLabel} xLabelKey={xLabelKey} tooltipTitleKey={tooltipTitleKey} tooltipNoteKey={tooltipNoteKey} showYAxis={showYAxis} xTickInterval={xTickInterval} yAllowDecimals={yAllowDecimals} series={series} />
-	},
-}
-
-export const CodeBlockEntry: ComponentRegistryEntry = {
-	name: 'CodeBlock', category: 'atomic', tags: ["code","block","text"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CodeBlockNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'CodeBlock.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['text']
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'CodeBlock.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['wrap']
-		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'CodeBlock.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['copyable']
-		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'CodeBlock.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['maxHeight']
-		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'CodeBlock.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['maxChars']
-		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'CodeBlock.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['maxLines']
-		const copyLabel = coerceProp(resolveExpressionValue(node['copyLabel'], ctx), 'CodeBlock.copyLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['copyLabel']
-		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'CodeBlock.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['tone']
-		const copyPlacement = coerceProp(resolveExpressionValue(node['copyPlacement'], ctx), 'CodeBlock.copyPlacement', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['copyPlacement']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'CodeBlock.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/CodeBlock.js').CodeBlockProps['ariaLabel']
-		return <CodeBlock text={text} wrap={wrap} copyable={copyable} maxHeight={maxHeight} maxChars={maxChars} maxLines={maxLines} copyLabel={copyLabel} tone={tone} copyPlacement={copyPlacement} ariaLabel={ariaLabel} />
-	},
-}
-
-export const DateTextEntry: ComponentRegistryEntry = {
-	name: 'DateText', category: 'atomic', tags: ["date","time","text"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DateTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const value = (resolveExpressionValue(node['value'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['value']
-		const dateStyle = (resolveExpressionValue(node['dateStyle'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['dateStyle']
-		const part = (resolveExpressionValue(node['part'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['part']
-		const relative = coerceProp(resolveExpressionValue(node['relative'], ctx), 'DateText.relative', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['relative']
-		const milliseconds = coerceProp(resolveExpressionValue(node['milliseconds'], ctx), 'DateText.milliseconds', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['milliseconds']
-		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'DateText.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['tone']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'DateText.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/DateText.js').DateTextProps['size']
-		return <DateText value={value} dateStyle={dateStyle} part={part} relative={relative} milliseconds={milliseconds} tone={tone} size={size} />
-	},
-}
-
-export const FetchSpinnerEntry: ComponentRegistryEntry = {
-	name: 'FetchSpinner', category: 'atomic', tags: ["loading","spinner"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FetchSpinnerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx), 'FetchSpinner.loading', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/FetchSpinner.js').FetchSpinnerProps['loading']
-		return <FetchSpinner loading={loading} />
-	},
-}
-
-export const FigureRowEntry: ComponentRegistryEntry = {
-	name: 'FigureRow', category: 'composite', tags: ["figures","kpi","metrics","stats","row","sparkline","trend","dashboard"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FigureRowNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const items = coerceProp(resolveExpressionValue(node['items'], ctx), 'FigureRow.items', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/FigureRow.js').FigureRowProps['items']
-		return <FigureRow items={items} />
-	},
-}
-
-export const HighlightedTextEntry: ComponentRegistryEntry = {
-	name: 'HighlightedText', category: 'atomic', tags: ["highlight","search","match"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['HighlightedTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'HighlightedText.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/HighlightedText.js').HighlightedTextProps['text']
-		const query = coerceProp(resolveExpressionValue(node['query'], ctx), 'HighlightedText.query', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/HighlightedText.js').HighlightedTextProps['query']
-		const caseSensitive = coerceProp(resolveExpressionValue(node['caseSensitive'], ctx), 'HighlightedText.caseSensitive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/HighlightedText.js').HighlightedTextProps['caseSensitive']
-		const activeMatch = coerceProp(resolveExpressionValue(node['activeMatch'], ctx), 'HighlightedText.activeMatch', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/HighlightedText.js').HighlightedTextProps['activeMatch']
-		return <HighlightedText text={text} query={query} caseSensitive={caseSensitive} activeMatch={activeMatch} />
-	},
-}
-
-export const IconEntry: ComponentRegistryEntry = {
-	name: 'Icon', category: 'atomic', tags: ["icon"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['IconNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'Icon.name', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['name']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Icon.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['size']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Icon.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['label']
-		const invisible = coerceProp(resolveExpressionValue(node['invisible'], ctx), 'Icon.invisible', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['invisible']
-		const tone = (resolveExpressionValue(node['tone'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['tone']
-		const spin = coerceProp(resolveExpressionValue(node['spin'], ctx), 'Icon.spin', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Icon.js').IconProps['spin']
-		return <Icon name={name} size={size} label={label} invisible={invisible} tone={tone} spin={spin} />
-	},
-}
-
-export const ImageEntry: ComponentRegistryEntry = {
-	name: 'Image', category: 'atomic', tags: ["image","picture","photo","attachment"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ImageNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const src = coerceProp(resolveExpressionValue(node['src'], ctx), 'Image.src', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Image.js').ImageProps['src']
-		const alt = coerceProp(resolveExpressionValue(node['alt'], ctx), 'Image.alt', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Image.js').ImageProps['alt']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Image.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Image.js').ImageProps['height']
-		const fit = coerceProp(resolveExpressionValue(node['fit'], ctx), 'Image.fit', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Image.js').ImageProps['fit']
-		const enlargeable = coerceProp(resolveExpressionValue(node['enlargeable'], ctx), 'Image.enlargeable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Image.js').ImageProps['enlargeable']
-		return <Image src={src} alt={alt} height={height} fit={fit} enlargeable={enlargeable} />
-	},
-}
-
-export const ImageGalleryEntry: ComponentRegistryEntry = {
-	name: 'ImageGallery', category: 'atomic', tags: ["image","gallery","pictures","attachments","lightbox"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ImageGalleryNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ImageGallery.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['label']
-		const items = coerceProp(resolveExpressionValue(node['items'], ctx), 'ImageGallery.items', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['items']
-		const thumbnailHeight = coerceProp(resolveExpressionValue(node['thumbnailHeight'], ctx), 'ImageGallery.thumbnailHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['thumbnailHeight']
-		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'ImageGallery.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ImageGallery.js').ImageGalleryProps['urlParam']
-		return <ImageGallery label={label} items={items} thumbnailHeight={thumbnailHeight} urlParam={urlParam} />
-	},
-}
-
-export const JsonViewerEntry: ComponentRegistryEntry = {
-	name: 'JsonViewer', category: 'atomic', tags: ["json","viewer","code"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['JsonViewerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const row = coerceProp(resolveExpressionValue(node['row'], ctx), 'JsonViewer.row', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['row']
-		const field = coerceProp(resolveExpressionValue(node['field'], ctx), 'JsonViewer.field', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['field']
-		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'JsonViewer.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['maxHeight']
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'JsonViewer.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['wrap']
-		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'JsonViewer.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['copyable']
-		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'JsonViewer.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['maxChars']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'JsonViewer.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/JsonViewer.js').JsonViewerProps['ariaLabel']
-		return <JsonViewer row={row} field={field} maxHeight={maxHeight} wrap={wrap} copyable={copyable} maxChars={maxChars} ariaLabel={ariaLabel} />
-	},
-}
-
-export const KeyValueListEntry: ComponentRegistryEntry = {
-	name: 'KeyValueList', category: 'atomic', tags: ["list","key-value","details"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['KeyValueListNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const itemsRaw = coerceProp(resolveExpressionValue(node['items'], ctx), 'KeyValueList.items', 'array', true)
-		const items = (Array.isArray(itemsRaw) ? itemsRaw.map((entry: unknown) => { if (entry === null || typeof entry !== 'object') return entry; const e = entry as Record<string, unknown>; return { ...e, node: Array.isArray(e['node']) ? renderChildren(e['node'] as unknown[], registry, ctx) : e['node'] } }) : itemsRaw) as import('@wadeck-app/dsl-ui/dist/components/display/KeyValueList.js').KeyValueListProps['items']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'KeyValueList.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/KeyValueList.js').KeyValueListProps['ariaLabel']
-		return <KeyValueList items={items} ariaLabel={ariaLabel} />
-	},
-}
-
-export const LogPaneEntry: ComponentRegistryEntry = {
-	name: 'LogPane', category: 'composite', tags: ["log","console","lines","follow","search","tail"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['LogPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const lines = coerceProp(resolveExpressionValue(node['lines'], ctx), 'LogPane.lines', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['lines']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'LogPane.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLabel']
-		const ariaLive = coerceProp(resolveExpressionValue(node['ariaLive'], ctx), 'LogPane.ariaLive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ariaLive']
-		const follow = coerceProp(resolveExpressionValue(node['follow'], ctx), 'LogPane.follow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['follow']
-		const defaultFollow = coerceProp(resolveExpressionValue(node['defaultFollow'], ctx), 'LogPane.defaultFollow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['defaultFollow']
-		const onFollowChange = coerceProp(resolveExpressionValue(node['onFollowChange'], ctx), 'LogPane.onFollowChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onFollowChange']
-		const showFollowToggle = coerceProp(resolveExpressionValue(node['showFollowToggle'], ctx), 'LogPane.showFollowToggle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['showFollowToggle']
-		const search = coerceProp(resolveExpressionValue(node['search'], ctx), 'LogPane.search', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['search']
-		const searchMode = coerceProp(resolveExpressionValue(node['searchMode'], ctx), 'LogPane.searchMode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['searchMode']
-		const query = coerceProp(resolveExpressionValue(node['query'], ctx), 'LogPane.query', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['query']
-		const onQueryChange = coerceProp(resolveExpressionValue(node['onQueryChange'], ctx), 'LogPane.onQueryChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onQueryChange']
-		const onMatchCountChange = coerceProp(resolveExpressionValue(node['onMatchCountChange'], ctx), 'LogPane.onMatchCountChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onMatchCountChange']
-		const activeMatch = coerceProp(resolveExpressionValue(node['activeMatch'], ctx), 'LogPane.activeMatch', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['activeMatch']
-		const onActiveMatchChange = coerceProp(resolveExpressionValue(node['onActiveMatchChange'], ctx), 'LogPane.onActiveMatchChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['onActiveMatchChange']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'LogPane.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['variant']
-		const textClassName = coerceProp(resolveExpressionValue(node['textClassName'], ctx), 'LogPane.textClassName', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['textClassName']
-		const ink = (resolveExpressionValue(node['ink'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['ink']
-		const fillHeight = coerceProp(resolveExpressionValue(node['fillHeight'], ctx), 'LogPane.fillHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillHeight']
-		const fillOffset = coerceProp(resolveExpressionValue(node['fillOffset'], ctx), 'LogPane.fillOffset', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['fillOffset']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'LogPane.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['height']
-		const emptyText = node['emptyText'] as unknown[] | undefined
-		const scrollToLine = coerceProp(resolveExpressionValue(node['scrollToLine'], ctx), 'LogPane.scrollToLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['scrollToLine']
-		const stripAnsi = coerceProp(resolveExpressionValue(node['stripAnsi'], ctx), 'LogPane.stripAnsi', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['stripAnsi']
-		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'LogPane.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/LogPane.js').LogPaneProps['maxLines']
-		return <LogPane lines={lines} ariaLabel={ariaLabel} ariaLive={ariaLive} follow={follow} defaultFollow={defaultFollow} onFollowChange={onFollowChange} showFollowToggle={showFollowToggle} search={search} searchMode={searchMode} query={query} onQueryChange={onQueryChange} onMatchCountChange={onMatchCountChange} activeMatch={activeMatch} onActiveMatchChange={onActiveMatchChange} variant={variant} textClassName={textClassName} ink={ink} fillHeight={fillHeight} fillOffset={fillOffset} height={height} emptyText={emptyText ? renderChildren(emptyText, registry, ctx) : null} scrollToLine={scrollToLine} stripAnsi={stripAnsi} maxLines={maxLines} />
-	},
-}
-
-export const MarkdownEntry: ComponentRegistryEntry = {
-	name: 'Markdown', category: 'atomic', tags: ["markdown","text"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['MarkdownNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'Markdown.text', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['text']
-		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Markdown.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['maxHeight']
-		const collapsed = coerceProp(resolveExpressionValue(node['collapsed'], ctx), 'Markdown.collapsed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['collapsed']
-		const allowImages = coerceProp(resolveExpressionValue(node['allowImages'], ctx), 'Markdown.allowImages', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['allowImages']
-		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'Markdown.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['maxChars']
-		const breaks = coerceProp(resolveExpressionValue(node['breaks'], ctx), 'Markdown.breaks', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Markdown.js').MarkdownProps['breaks']
-		return <Markdown text={text} maxHeight={maxHeight} collapsed={collapsed} allowImages={allowImages} maxChars={maxChars} breaks={breaks} />
-	},
-}
-
-export const NoticeEntry: ComponentRegistryEntry = {
-	name: 'Notice', category: 'atomic', tags: ["notice","message","feedback","alert","banner"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NoticeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Notice.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['label']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Notice.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['variant']
-		const showMoreLabel = coerceProp(resolveExpressionValue(node['showMoreLabel'], ctx), 'Notice.showMoreLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['showMoreLabel']
-		const showLessLabel = coerceProp(resolveExpressionValue(node['showLessLabel'], ctx), 'Notice.showLessLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['showLessLabel']
-		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'Notice.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Notice.js').NoticeProps['maxLines']
-		return <Notice label={label} variant={variant} showMoreLabel={showMoreLabel} showLessLabel={showLessLabel} maxLines={maxLines} />
-	},
-}
-
-export const NoticeRowEntry: ComponentRegistryEntry = {
-	name: 'NoticeRow', category: 'disposition', tags: ["notice-row","notice","row","severity"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NoticeRowNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'NoticeRow.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['variant']
-		const summary = coerceProp(resolveExpressionValue(node['summary'], ctx), 'NoticeRow.summary', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['summary']
-		const details = coerceProp(resolveExpressionValue(node['details'], ctx), 'NoticeRow.details', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['details']
-		const command = coerceProp(resolveExpressionValue(node['command'], ctx), 'NoticeRow.command', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['command']
-		const copyLabel = coerceProp(resolveExpressionValue(node['copyLabel'], ctx), 'NoticeRow.copyLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['copyLabel']
-		const copiedLabel = coerceProp(resolveExpressionValue(node['copiedLabel'], ctx), 'NoticeRow.copiedLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['copiedLabel']
-		const failureLabel = coerceProp(resolveExpressionValue(node['failureLabel'], ctx), 'NoticeRow.failureLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['failureLabel']
-		const action = coerceProp(resolveExpressionValue(node['action'], ctx), 'NoticeRow.action', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['action']
-		const onDismiss = coerceProp(resolveExpressionValue(node['onDismiss'], ctx), 'NoticeRow.onDismiss', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['onDismiss']
-		const dismissLabel = coerceProp(resolveExpressionValue(node['dismissLabel'], ctx), 'NoticeRow.dismissLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeRowProps['dismissLabel']
-		return <NoticeRow variant={variant} summary={summary} details={details} command={command} copyLabel={copyLabel} copiedLabel={copiedLabel} failureLabel={failureLabel} action={action} onDismiss={onDismiss} dismissLabel={dismissLabel} />
-	},
-}
-
-export const NoticeListEntry: ComponentRegistryEntry = {
-	name: 'NoticeList', category: 'disposition', tags: ["notice-list","notices","list"],
-	nodeSchema: null as never,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'NoticeList.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/NoticeRow.js').NoticeListProps['ariaLabel']
-		return (
-			<NoticeList ariaLabel={ariaLabel}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</NoticeList>
-		)
-	},
-}
-
-export const PageHeaderEntry: ComponentRegistryEntry = {
-	name: 'PageHeader', category: 'composite', tags: ["header"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageHeaderNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'PageHeader.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['title']
-		const subtitle = coerceProp(resolveExpressionValue(node['subtitle'], ctx), 'PageHeader.subtitle', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['subtitle']
-		const icon = (resolveExpressionValue(node['icon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['icon']
-		const headerActions = node['headerActions'] as unknown[] | undefined
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'PageHeader.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['size']
-		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'PageHeader.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['level']
-		const placement = coerceProp(resolveExpressionValue(node['placement'], ctx), 'PageHeader.placement', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/PageHeader.js').PageHeaderProps['placement']
-		return <PageHeader title={title} subtitle={subtitle} icon={icon} headerActions={headerActions ? renderChildren(headerActions, registry, ctx) : null} size={size} level={level} placement={placement} />
-	},
-}
-
-export const ProgressEntry: ComponentRegistryEntry = {
-	name: 'Progress', category: 'atomic', tags: ["progress","bar","loading"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ProgressNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'Progress.value', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['value']
-		const max = coerceProp(resolveExpressionValue(node['max'], ctx), 'Progress.max', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['max']
-		const from = coerceProp(resolveExpressionValue(node['from'], ctx), 'Progress.from', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['from']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Progress.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['variant']
-		const hue = coerceProp(resolveExpressionValue(node['hue'], ctx), 'Progress.hue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['hue']
-		const segments = coerceProp(resolveExpressionValue(node['segments'], ctx), 'Progress.segments', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['segments']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Progress.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['label']
-		const showValue = coerceProp(resolveExpressionValue(node['showValue'], ctx), 'Progress.showValue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['showValue']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Progress.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['size']
-		const layout = coerceProp(resolveExpressionValue(node['layout'], ctx), 'Progress.layout', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['layout']
-		const valueLabel = coerceProp(resolveExpressionValue(node['valueLabel'], ctx), 'Progress.valueLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Progress.js').ProgressProps['valueLabel']
-		return <Progress value={value} max={max} from={from} variant={variant} hue={hue} segments={segments} label={label} showValue={showValue} size={size} layout={layout} valueLabel={valueLabel} />
-	},
-}
-
-export const RelativeDateEntry: ComponentRegistryEntry = {
-	name: 'RelativeDate', category: 'atomic', tags: ["date","relative","time"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['RelativeDateNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const date = (resolveExpressionValue(node['date'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/RelativeDate.js').RelativeDateProps['date']
-		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'RelativeDate.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/RelativeDate.js').RelativeDateProps['live']
-		const tooltip = coerceProp(resolveExpressionValue(node['tooltip'], ctx), 'RelativeDate.tooltip', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/RelativeDate.js').RelativeDateProps['tooltip']
-		const format = coerceProp(resolveExpressionValue(node['format'], ctx), 'RelativeDate.format', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/RelativeDate.js').RelativeDateProps['format']
-		return <RelativeDate date={date} live={live} tooltip={tooltip} format={format} />
-	},
-}
-
-export const SkeletonEntry: ComponentRegistryEntry = {
-	name: 'Skeleton', category: 'atomic', tags: ["skeleton","loading","placeholder"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SkeletonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const width = coerceProp(resolveExpressionValue(node['width'], ctx), 'Skeleton.width', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Skeleton.js').SkeletonProps['width']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Skeleton.height', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Skeleton.js').SkeletonProps['height']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Skeleton.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Skeleton.js').SkeletonProps['variant']
-		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'Skeleton.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Skeleton.js').SkeletonProps['count']
-		const decorative = coerceProp(resolveExpressionValue(node['decorative'], ctx), 'Skeleton.decorative', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Skeleton.js').SkeletonProps['decorative']
-		return <Skeleton width={width} height={height} variant={variant} count={count} decorative={decorative} />
-	},
-}
-
-export const SparklineViewEntry: ComponentRegistryEntry = {
-	name: 'SparklineView', category: 'atomic', tags: ["sparkline","trend","inline","chart"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SparklineViewNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const points = coerceProp(resolveExpressionValue(node['points'], ctx), 'SparklineView.points', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/SparklineView.js').SparklineViewProps['points']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'SparklineView.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/SparklineView.js').SparklineViewProps['ariaLabel']
-		return <SparklineView points={points} ariaLabel={ariaLabel} />
-	},
-}
-
-export const SpinnerEntry: ComponentRegistryEntry = {
-	name: 'Spinner', category: 'atomic', tags: ["loading","spinner"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SpinnerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Spinner.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Spinner.js').SpinnerProps['size']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Spinner.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Spinner.js').SpinnerProps['label']
-		return <Spinner size={size} label={label} />
-	},
-}
-
-export const TagEntry: ComponentRegistryEntry = {
-	name: 'Tag', category: 'atomic', tags: ["tag","chip","label"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TagNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Tag.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Tag.js').TagProps['label']
-		const color = coerceProp(resolveExpressionValue(node['color'], ctx), 'Tag.color', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Tag.js').TagProps['color']
-		const onRemove = coerceProp(resolveExpressionValue(node['onRemove'], ctx), 'Tag.onRemove', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/Tag.js').TagProps['onRemove']
-		const hue = coerceProp(resolveExpressionValue(node['hue'], ctx), 'Tag.hue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Tag.js').TagProps['hue']
-		const dashed = coerceProp(resolveExpressionValue(node['dashed'], ctx), 'Tag.dashed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Tag.js').TagProps['dashed']
-		return <Tag label={label} color={color} onRemove={onRemove} hue={hue} dashed={dashed} />
-	},
-}
-
-export const TextEntry: ComponentRegistryEntry = {
-	name: 'Text', category: 'atomic', tags: ["text","muted","mono","code","inline","inline-text"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, registry, ctx }: RegistryRenderProps) => {
-		const items = node['items'] as unknown[] | undefined
-		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'Text.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['text']
-		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'Text.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['tone']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Text.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['size']
-		const weight = coerceProp(resolveExpressionValue(node['weight'], ctx), 'Text.weight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['weight']
-		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'Text.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['wrap']
-		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'Text.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['aria-describedby']
-		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'Text.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['mono']
-		const italic = coerceProp(resolveExpressionValue(node['italic'], ctx), 'Text.italic', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['italic']
-		const inlineCode = coerceProp(resolveExpressionValue(node['inlineCode'], ctx), 'Text.inlineCode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['inlineCode']
-		const truncate = coerceProp(resolveExpressionValue(node['truncate'], ctx), 'Text.truncate', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['truncate']
-		const tooltip = coerceProp(resolveExpressionValue(node['tooltip'], ctx), 'Text.tooltip', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['tooltip']
-		const maxWidth = coerceProp(resolveExpressionValue(node['maxWidth'], ctx), 'Text.maxWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['maxWidth']
-		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'Text.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['live']
-		const heading = coerceProp(resolveExpressionValue(node['heading'], ctx), 'Text.heading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['heading']
-		const visuallyHidden = coerceProp(resolveExpressionValue(node['visuallyHidden'], ctx), 'Text.visuallyHidden', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['visuallyHidden']
-		const tabular = coerceProp(resolveExpressionValue(node['tabular'], ctx), 'Text.tabular', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['tabular']
-		const reserve = coerceProp(resolveExpressionValue(node['reserve'], ctx), 'Text.reserve', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['reserve']
-		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'Text.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['focusable']
-		const block = coerceProp(resolveExpressionValue(node['block'], ctx), 'Text.block', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['block']
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Text.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/Text.js').TextProps['data']
-		return (
-			<Text text={text} tone={tone} size={size} weight={weight} wrap={wrap} aria-describedby={ariaDescribedby} mono={mono} italic={italic} inlineCode={inlineCode} truncate={truncate} tooltip={tooltip} maxWidth={maxWidth} live={live} heading={heading} visuallyHidden={visuallyHidden} tabular={tabular} reserve={reserve} focusable={focusable} block={block} data={data}>
-				{items ? renderChildren(items, registry, ctx) : null}
-			</Text>
-		)
-	},
-}
-
-export const ThresholdValueEntry: ComponentRegistryEntry = {
-	name: 'ThresholdValue', category: 'atomic', tags: ["threshold","value","limit","exceeded","warning","figure"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ThresholdValueNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'ThresholdValue.value', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['value']
-		const format = coerceProp(resolveExpressionValue(node['format'], ctx), 'ThresholdValue.format', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['format']
-		const limit = coerceProp(resolveExpressionValue(node['limit'], ctx), 'ThresholdValue.limit', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['limit']
-		const exceeded = coerceProp(resolveExpressionValue(node['exceeded'], ctx), 'ThresholdValue.exceeded', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['exceeded']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ThresholdValue.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['label']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'ThresholdValue.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/ThresholdValue.js').ThresholdValueProps['title']
-		return <ThresholdValue value={value} format={format} limit={limit} exceeded={exceeded} label={label} title={title} />
-	},
-}
-
-export const TimeBrushEntry: ComponentRegistryEntry = {
-	name: 'TimeBrush', category: 'composite', tags: ["chart","timeseries","brush"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimeBrushNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TimeBrush.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['data']
-		const xKey = coerceProp(resolveExpressionValue(node['xKey'], ctx), 'TimeBrush.xKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['xKey']
-		const valueKey = coerceProp(resolveExpressionValue(node['valueKey'], ctx), 'TimeBrush.valueKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['valueKey']
-		const kind = coerceProp(resolveExpressionValue(node['kind'], ctx), 'TimeBrush.kind', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['kind']
-		const domain = coerceProp(resolveExpressionValue(node['domain'], ctx), 'TimeBrush.domain', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['domain']
-		const initialWindow = coerceProp(resolveExpressionValue(node['initialWindow'], ctx), 'TimeBrush.initialWindow', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['initialWindow']
-		const syncGroup = coerceProp(resolveExpressionValue(node['syncGroup'], ctx), 'TimeBrush.syncGroup', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['syncGroup']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'TimeBrush.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['height']
-		const yAxisWidth = coerceProp(resolveExpressionValue(node['yAxisWidth'], ctx), 'TimeBrush.yAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['yAxisWidth']
-		const marginRight = coerceProp(resolveExpressionValue(node['marginRight'], ctx), 'TimeBrush.marginRight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeBrush.js').TimeBrushProps['marginRight']
-		return <TimeBrush data={data} xKey={xKey} valueKey={valueKey} kind={kind} domain={domain} initialWindow={initialWindow} syncGroup={syncGroup} height={height} yAxisWidth={yAxisWidth} marginRight={marginRight} />
-	},
-}
-
-export const TimeSeriesChartEntry: ComponentRegistryEntry = {
-	name: 'TimeSeriesChart', category: 'composite', tags: ["chart","timeseries"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimeSeriesChartNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TimeSeriesChart.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['data']
-		const xKey = coerceProp(resolveExpressionValue(node['xKey'], ctx), 'TimeSeriesChart.xKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['xKey']
-		const domain = coerceProp(resolveExpressionValue(node['domain'], ctx), 'TimeSeriesChart.domain', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['domain']
-		const initialWindow = coerceProp(resolveExpressionValue(node['initialWindow'], ctx), 'TimeSeriesChart.initialWindow', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['initialWindow']
-		const series = coerceProp(resolveExpressionsDeep(node['series'], ctx), 'TimeSeriesChart.series', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['series']
-		const bands = coerceProp(resolveExpressionsDeep(node['bands'], ctx), 'TimeSeriesChart.bands', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['bands']
-		const rangeAreas = coerceProp(resolveExpressionsDeep(node['rangeAreas'], ctx), 'TimeSeriesChart.rangeAreas', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['rangeAreas']
-		const legendItems = coerceProp(resolveExpressionsDeep(node['legendItems'], ctx), 'TimeSeriesChart.legendItems', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['legendItems']
-		const gapDashAfterDays = coerceProp(resolveExpressionValue(node['gapDashAfterDays'], ctx), 'TimeSeriesChart.gapDashAfterDays', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['gapDashAfterDays']
-		const syncGroup = coerceProp(resolveExpressionValue(node['syncGroup'], ctx), 'TimeSeriesChart.syncGroup', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['syncGroup']
-		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'TimeSeriesChart.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['title']
-		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'TimeSeriesChart.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['height']
-		const yUnit = coerceProp(resolveExpressionValue(node['yUnit'], ctx), 'TimeSeriesChart.yUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yUnit']
-		const yFormat = coerceProp(resolveExpressionValue(node['yFormat'], ctx), 'TimeSeriesChart.yFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yFormat']
-		const yDecimals = coerceProp(resolveExpressionValue(node['yDecimals'], ctx), 'TimeSeriesChart.yDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yDecimals']
-		const yIncludeZero = coerceProp(resolveExpressionValue(node['yIncludeZero'], ctx), 'TimeSeriesChart.yIncludeZero', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yIncludeZero']
-		const yAxisWidth = coerceProp(resolveExpressionValue(node['yAxisWidth'], ctx), 'TimeSeriesChart.yAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yAxisWidth']
-		const marginRight = coerceProp(resolveExpressionValue(node['marginRight'], ctx), 'TimeSeriesChart.marginRight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['marginRight']
-		const emptyMessage = coerceProp(resolveExpressionValue(node['emptyMessage'], ctx), 'TimeSeriesChart.emptyMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['emptyMessage']
-		const xFormat = coerceProp(resolveExpressionValue(node['xFormat'], ctx), 'TimeSeriesChart.xFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['xFormat']
-		const yRightFormat = coerceProp(resolveExpressionValue(node['yRightFormat'], ctx), 'TimeSeriesChart.yRightFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightFormat']
-		const yRightUnit = coerceProp(resolveExpressionValue(node['yRightUnit'], ctx), 'TimeSeriesChart.yRightUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightUnit']
-		const yRightDecimals = coerceProp(resolveExpressionValue(node['yRightDecimals'], ctx), 'TimeSeriesChart.yRightDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightDecimals']
-		const yRightIncludeZero = coerceProp(resolveExpressionValue(node['yRightIncludeZero'], ctx), 'TimeSeriesChart.yRightIncludeZero', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightIncludeZero']
-		const yRightAxisWidth = coerceProp(resolveExpressionValue(node['yRightAxisWidth'], ctx), 'TimeSeriesChart.yRightAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/TimeSeriesChart.js').TimeSeriesChartProps['yRightAxisWidth']
-		return <TimeSeriesChart data={data} xKey={xKey} domain={domain} initialWindow={initialWindow} series={series} bands={bands} rangeAreas={rangeAreas} legendItems={legendItems} gapDashAfterDays={gapDashAfterDays} syncGroup={syncGroup} title={title} height={height} yUnit={yUnit} yFormat={yFormat} yDecimals={yDecimals} yIncludeZero={yIncludeZero} yAxisWidth={yAxisWidth} marginRight={marginRight} emptyMessage={emptyMessage} xFormat={xFormat} yRightFormat={yRightFormat} yRightUnit={yRightUnit} yRightDecimals={yRightDecimals} yRightIncludeZero={yRightIncludeZero} yRightAxisWidth={yRightAxisWidth} />
-	},
-}
-
-export const VerticalTimelineEntry: ComponentRegistryEntry = {
-	name: 'VerticalTimeline', category: 'atomic', tags: ["timeline","steps","progress"],
-	nodeSchema: null as never,
-	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['VerticalTimelineNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
-	render: ({ node, ctx }: RegistryRenderProps) => {
-		const steps = coerceProp(resolveExpressionValue(node['steps'], ctx), 'VerticalTimeline.steps', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['steps']
-		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'VerticalTimeline.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['ariaLabel']
-		const statusLabels = coerceProp(resolveExpressionValue(node['statusLabels'], ctx), 'VerticalTimeline.statusLabels', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['statusLabels']
-		const infoLabel = coerceProp(resolveExpressionValue(node['infoLabel'], ctx), 'VerticalTimeline.infoLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['infoLabel']
-		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'VerticalTimeline.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/VerticalTimeline.js').VerticalTimelineProps['live']
-		return <VerticalTimeline steps={steps} ariaLabel={ariaLabel} statusLabels={statusLabels} infoLabel={infoLabel} live={live} />
 	},
 }
 
@@ -2238,6 +1678,566 @@ export const SwitchEntry: ComponentRegistryEntry = {
 	render: (props: RegistryRenderProps) => <SwitchWithContext {...props} />,
 }
 
+export const ChartEntry: ComponentRegistryEntry = {
+	name: 'Chart', category: 'composite', tags: ["chart"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ChartNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Chart.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['data']
+		const error = coerceProp(resolveExpressionValue(node['error'], ctx), 'Chart.error', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['error']
+		const emptyMessage = coerceProp(resolveExpressionValue(node['emptyMessage'], ctx), 'Chart.emptyMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['emptyMessage']
+		const xAxisKey = coerceProp(resolveExpressionValue(node['xAxisKey'], ctx), 'Chart.xAxisKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['xAxisKey']
+		const xAxisType = coerceProp(resolveExpressionValue(node['xAxisType'], ctx), 'Chart.xAxisType', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['xAxisType']
+		const xFormat = coerceProp(resolveExpressionValue(node['xFormat'], ctx), 'Chart.xFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['xFormat']
+		const yFormat = coerceProp(resolveExpressionValue(node['yFormat'], ctx), 'Chart.yFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['yFormat']
+		const yUnit = coerceProp(resolveExpressionValue(node['yUnit'], ctx), 'Chart.yUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['yUnit']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Chart.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['variant']
+		const showLegend = coerceProp(resolveExpressionValue(node['showLegend'], ctx), 'Chart.showLegend', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['showLegend']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Chart.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['height']
+		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Chart.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['fill']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Chart.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['ariaLabel']
+		const xLabelKey = coerceProp(resolveExpressionValue(node['xLabelKey'], ctx), 'Chart.xLabelKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['xLabelKey']
+		const tooltipTitleKey = coerceProp(resolveExpressionValue(node['tooltipTitleKey'], ctx), 'Chart.tooltipTitleKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['tooltipTitleKey']
+		const tooltipNoteKey = coerceProp(resolveExpressionValue(node['tooltipNoteKey'], ctx), 'Chart.tooltipNoteKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['tooltipNoteKey']
+		const showYAxis = coerceProp(resolveExpressionValue(node['showYAxis'], ctx), 'Chart.showYAxis', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['showYAxis']
+		const xTickInterval = coerceProp(resolveExpressionValue(node['xTickInterval'], ctx), 'Chart.xTickInterval', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['xTickInterval']
+		const yAllowDecimals = coerceProp(resolveExpressionValue(node['yAllowDecimals'], ctx), 'Chart.yAllowDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['yAllowDecimals']
+		const series = coerceProp(resolveExpressionValue(node['series'], ctx), 'Chart.series', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/charts/Chart.js').ChartProps['series']
+		return <Chart data={data} error={error} emptyMessage={emptyMessage} xAxisKey={xAxisKey} xAxisType={xAxisType} xFormat={xFormat} yFormat={yFormat} yUnit={yUnit} variant={variant} showLegend={showLegend} height={height} fill={fill} ariaLabel={ariaLabel} xLabelKey={xLabelKey} tooltipTitleKey={tooltipTitleKey} tooltipNoteKey={tooltipNoteKey} showYAxis={showYAxis} xTickInterval={xTickInterval} yAllowDecimals={yAllowDecimals} series={series} />
+	},
+}
+
+export const SparklineViewEntry: ComponentRegistryEntry = {
+	name: 'SparklineView', category: 'atomic', tags: ["sparkline","trend","inline","chart"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SparklineViewNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const points = coerceProp(resolveExpressionValue(node['points'], ctx), 'SparklineView.points', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/charts/SparklineView.js').SparklineViewProps['points']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'SparklineView.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/charts/SparklineView.js').SparklineViewProps['ariaLabel']
+		return <SparklineView points={points} ariaLabel={ariaLabel} />
+	},
+}
+
+export const AlertCardEntry: ComponentRegistryEntry = {
+	name: 'AlertCard', category: 'disposition', tags: ["alert","card","notice","notification","progress","close"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['AlertCardNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'AlertCard.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['tone']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'AlertCard.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['title']
+		const meta = coerceProp(resolveExpressionValue(node['meta'], ctx), 'AlertCard.meta', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['meta']
+		const onClose = coerceProp(resolveExpressionValue(node['onClose'], ctx), 'AlertCard.onClose', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['onClose']
+		const closeLabel = coerceProp(resolveExpressionValue(node['closeLabel'], ctx), 'AlertCard.closeLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['closeLabel']
+		const severityLabel = coerceProp(resolveExpressionValue(node['severityLabel'], ctx), 'AlertCard.severityLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['severityLabel']
+		const progress = coerceProp(resolveExpressionValue(node['progress'], ctx), 'AlertCard.progress', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['progress']
+		const progressLabel = coerceProp(resolveExpressionValue(node['progressLabel'], ctx), 'AlertCard.progressLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/AlertCard.js').AlertCardProps['progressLabel']
+		return (
+			<AlertCard tone={tone} title={title} meta={meta} onClose={onClose} closeLabel={closeLabel} severityLabel={severityLabel} progress={progress} progressLabel={progressLabel}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</AlertCard>
+		)
+	},
+}
+
+export const BannerEntry: ComponentRegistryEntry = {
+	name: 'Banner', category: 'composite', tags: ["banner","message","feedback","alert","action"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['BannerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Banner.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['variant']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Banner.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['ariaLabel']
+		const announce = coerceProp(resolveExpressionValue(node['announce'], ctx), 'Banner.announce', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['announce']
+		const action = node['action'] as unknown[] | undefined
+		const details = node['details'] as unknown[] | undefined
+		const detailsLabel = coerceProp(resolveExpressionValue(node['detailsLabel'], ctx), 'Banner.detailsLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['detailsLabel']
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Banner.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['data']
+		const overlay = coerceProp(resolveExpressionValue(node['overlay'], ctx), 'Banner.overlay', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Banner.js').BannerProps['overlay']
+		return (
+			<Banner variant={variant} ariaLabel={ariaLabel} announce={announce} action={action ? renderChildren(action, registry, ctx) : null} details={details ? renderChildren(details, registry, ctx) : null} detailsLabel={detailsLabel} data={data} overlay={overlay}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</Banner>
+		)
+	},
+}
+
+export const FetchSpinnerEntry: ComponentRegistryEntry = {
+	name: 'FetchSpinner', category: 'atomic', tags: ["loading","spinner"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FetchSpinnerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx), 'FetchSpinner.loading', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/FetchSpinner.js').FetchSpinnerProps['loading']
+		return <FetchSpinner loading={loading} />
+	},
+}
+
+export const NoticeEntry: ComponentRegistryEntry = {
+	name: 'Notice', category: 'atomic', tags: ["notice","message","feedback","alert","banner"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NoticeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Notice.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js').NoticeProps['label']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Notice.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js').NoticeProps['variant']
+		const showMoreLabel = coerceProp(resolveExpressionValue(node['showMoreLabel'], ctx), 'Notice.showMoreLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js').NoticeProps['showMoreLabel']
+		const showLessLabel = coerceProp(resolveExpressionValue(node['showLessLabel'], ctx), 'Notice.showLessLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js').NoticeProps['showLessLabel']
+		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'Notice.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Notice.js').NoticeProps['maxLines']
+		return <Notice label={label} variant={variant} showMoreLabel={showMoreLabel} showLessLabel={showLessLabel} maxLines={maxLines} />
+	},
+}
+
+export const NoticeRowEntry: ComponentRegistryEntry = {
+	name: 'NoticeRow', category: 'disposition', tags: ["notice-row","notice","row","severity"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['NoticeRowNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'NoticeRow.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['variant']
+		const summary = coerceProp(resolveExpressionValue(node['summary'], ctx), 'NoticeRow.summary', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['summary']
+		const details = coerceProp(resolveExpressionValue(node['details'], ctx), 'NoticeRow.details', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['details']
+		const command = coerceProp(resolveExpressionValue(node['command'], ctx), 'NoticeRow.command', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['command']
+		const copyLabel = coerceProp(resolveExpressionValue(node['copyLabel'], ctx), 'NoticeRow.copyLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['copyLabel']
+		const copiedLabel = coerceProp(resolveExpressionValue(node['copiedLabel'], ctx), 'NoticeRow.copiedLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['copiedLabel']
+		const failureLabel = coerceProp(resolveExpressionValue(node['failureLabel'], ctx), 'NoticeRow.failureLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['failureLabel']
+		const action = coerceProp(resolveExpressionValue(node['action'], ctx), 'NoticeRow.action', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['action']
+		const onDismiss = coerceProp(resolveExpressionValue(node['onDismiss'], ctx), 'NoticeRow.onDismiss', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['onDismiss']
+		const dismissLabel = coerceProp(resolveExpressionValue(node['dismissLabel'], ctx), 'NoticeRow.dismissLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeRowProps['dismissLabel']
+		return <NoticeRow variant={variant} summary={summary} details={details} command={command} copyLabel={copyLabel} copiedLabel={copiedLabel} failureLabel={failureLabel} action={action} onDismiss={onDismiss} dismissLabel={dismissLabel} />
+	},
+}
+
+export const NoticeListEntry: ComponentRegistryEntry = {
+	name: 'NoticeList', category: 'disposition', tags: ["notice-list","notices","list"],
+	nodeSchema: null as never,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'NoticeList.ariaLabel', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/NoticeRow.js').NoticeListProps['ariaLabel']
+		return (
+			<NoticeList ariaLabel={ariaLabel}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</NoticeList>
+		)
+	},
+}
+
+export const ProgressEntry: ComponentRegistryEntry = {
+	name: 'Progress', category: 'atomic', tags: ["progress","bar","loading"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ProgressNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'Progress.value', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['value']
+		const max = coerceProp(resolveExpressionValue(node['max'], ctx), 'Progress.max', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['max']
+		const from = coerceProp(resolveExpressionValue(node['from'], ctx), 'Progress.from', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['from']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Progress.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['variant']
+		const hue = coerceProp(resolveExpressionValue(node['hue'], ctx), 'Progress.hue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['hue']
+		const segments = coerceProp(resolveExpressionValue(node['segments'], ctx), 'Progress.segments', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['segments']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Progress.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['label']
+		const showValue = coerceProp(resolveExpressionValue(node['showValue'], ctx), 'Progress.showValue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['showValue']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Progress.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['size']
+		const layout = coerceProp(resolveExpressionValue(node['layout'], ctx), 'Progress.layout', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['layout']
+		const valueLabel = coerceProp(resolveExpressionValue(node['valueLabel'], ctx), 'Progress.valueLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Progress.js').ProgressProps['valueLabel']
+		return <Progress value={value} max={max} from={from} variant={variant} hue={hue} segments={segments} label={label} showValue={showValue} size={size} layout={layout} valueLabel={valueLabel} />
+	},
+}
+
+export const SkeletonEntry: ComponentRegistryEntry = {
+	name: 'Skeleton', category: 'atomic', tags: ["skeleton","loading","placeholder"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SkeletonNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const width = coerceProp(resolveExpressionValue(node['width'], ctx), 'Skeleton.width', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js').SkeletonProps['width']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Skeleton.height', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js').SkeletonProps['height']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Skeleton.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js').SkeletonProps['variant']
+		const count = coerceProp(resolveExpressionValue(node['count'], ctx), 'Skeleton.count', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js').SkeletonProps['count']
+		const decorative = coerceProp(resolveExpressionValue(node['decorative'], ctx), 'Skeleton.decorative', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Skeleton.js').SkeletonProps['decorative']
+		return <Skeleton width={width} height={height} variant={variant} count={count} decorative={decorative} />
+	},
+}
+
+export const SpinnerEntry: ComponentRegistryEntry = {
+	name: 'Spinner', category: 'atomic', tags: ["loading","spinner"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['SpinnerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Spinner.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Spinner.js').SpinnerProps['size']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Spinner.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/feedback/Spinner.js').SpinnerProps['label']
+		return <Spinner size={size} label={label} />
+	},
+}
+
+export const PageHeaderEntry: ComponentRegistryEntry = {
+	name: 'PageHeader', category: 'composite', tags: ["header"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['PageHeaderNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'PageHeader.title', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['title']
+		const subtitle = coerceProp(resolveExpressionValue(node['subtitle'], ctx), 'PageHeader.subtitle', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['subtitle']
+		const icon = (resolveExpressionValue(node['icon'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['icon']
+		const headerActions = node['headerActions'] as unknown[] | undefined
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'PageHeader.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['size']
+		const level = coerceProp(resolveExpressionValue(node['level'], ctx), 'PageHeader.level', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['level']
+		const placement = coerceProp(resolveExpressionValue(node['placement'], ctx), 'PageHeader.placement', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/header/PageHeader.js').PageHeaderProps['placement']
+		return <PageHeader title={title} subtitle={subtitle} icon={icon} headerActions={headerActions ? renderChildren(headerActions, registry, ctx) : null} size={size} level={level} placement={placement} />
+	},
+}
+
+export const IconEntry: ComponentRegistryEntry = {
+	name: 'Icon', category: 'atomic', tags: ["icon"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['IconNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const name = coerceProp(resolveExpressionValue(node['name'], ctx), 'Icon.name', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['name']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Icon.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['size']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Icon.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['label']
+		const invisible = coerceProp(resolveExpressionValue(node['invisible'], ctx), 'Icon.invisible', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['invisible']
+		const tone = (resolveExpressionValue(node['tone'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['tone']
+		const spin = coerceProp(resolveExpressionValue(node['spin'], ctx), 'Icon.spin', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/icons/Icon.js').IconProps['spin']
+		return <Icon name={name} size={size} label={label} invisible={invisible} tone={tone} spin={spin} />
+	},
+}
+
+export const AvatarEntry: ComponentRegistryEntry = {
+	name: 'Avatar', category: 'atomic', tags: ["avatar","user","profile","image"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['AvatarNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const src = coerceProp(resolveExpressionValue(node['src'], ctx), 'Avatar.src', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Avatar.js').AvatarProps['src']
+		const alt = coerceProp(resolveExpressionValue(node['alt'], ctx), 'Avatar.alt', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Avatar.js').AvatarProps['alt']
+		const fallback = coerceProp(resolveExpressionValue(node['fallback'], ctx), 'Avatar.fallback', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Avatar.js').AvatarProps['fallback']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Avatar.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Avatar.js').AvatarProps['size']
+		return <Avatar src={src} alt={alt} fallback={fallback} size={size} />
+	},
+}
+
+export const ImageEntry: ComponentRegistryEntry = {
+	name: 'Image', category: 'atomic', tags: ["image","picture","photo","attachment"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ImageNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const src = coerceProp(resolveExpressionValue(node['src'], ctx), 'Image.src', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/images/Image.js').ImageProps['src']
+		const alt = coerceProp(resolveExpressionValue(node['alt'], ctx), 'Image.alt', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/images/Image.js').ImageProps['alt']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'Image.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Image.js').ImageProps['height']
+		const fit = coerceProp(resolveExpressionValue(node['fit'], ctx), 'Image.fit', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Image.js').ImageProps['fit']
+		const enlargeable = coerceProp(resolveExpressionValue(node['enlargeable'], ctx), 'Image.enlargeable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/Image.js').ImageProps['enlargeable']
+		return <Image src={src} alt={alt} height={height} fit={fit} enlargeable={enlargeable} />
+	},
+}
+
+export const ImageGalleryEntry: ComponentRegistryEntry = {
+	name: 'ImageGallery', category: 'atomic', tags: ["image","gallery","pictures","attachments","lightbox"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ImageGalleryNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ImageGallery.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/images/ImageGallery.js').ImageGalleryProps['label']
+		const items = coerceProp(resolveExpressionValue(node['items'], ctx), 'ImageGallery.items', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/images/ImageGallery.js').ImageGalleryProps['items']
+		const thumbnailHeight = coerceProp(resolveExpressionValue(node['thumbnailHeight'], ctx), 'ImageGallery.thumbnailHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/ImageGallery.js').ImageGalleryProps['thumbnailHeight']
+		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'ImageGallery.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/images/ImageGallery.js').ImageGalleryProps['urlParam']
+		return <ImageGallery label={label} items={items} thumbnailHeight={thumbnailHeight} urlParam={urlParam} />
+	},
+}
+
+export const BadgeEntry: ComponentRegistryEntry = {
+	name: 'Badge', category: 'atomic', tags: ["badge","status"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['BadgeNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Badge.label', 'primitive', true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['label']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'Badge.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['variant']
+		const hue = (resolveExpressionValue(node['hue'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['hue']
+		const dashed = coerceProp(resolveExpressionValue(node['dashed'], ctx), 'Badge.dashed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['dashed']
+		const loading = coerceProp(resolveExpressionValue(node['loading'], ctx), 'Badge.loading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['loading']
+		const loadingStyle = coerceProp(resolveExpressionValue(node['loadingStyle'], ctx), 'Badge.loadingStyle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['loadingStyle']
+		const icon = coerceProp(resolveExpressionValue(node['icon'], ctx), 'Badge.icon', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['icon']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Badge.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['ariaLabel']
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Badge.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['data']
+		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'Badge.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['tone']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Badge.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['size']
+		const href = coerceProp(resolveExpressionValue(node['href'], ctx), 'Badge.href', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['href']
+		const external = coerceProp(resolveExpressionValue(node['external'], ctx), 'Badge.external', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['external']
+		const onRemove = coerceProp(resolveExpressionValue(node['onRemove'], ctx), 'Badge.onRemove', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['onRemove']
+		const removeLabel = coerceProp(resolveExpressionValue(node['removeLabel'], ctx), 'Badge.removeLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['removeLabel']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'Badge.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['title']
+		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'Badge.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps['focusable']
+		return <Badge label={label} variant={variant} hue={hue} dashed={dashed} loading={loading} loadingStyle={loadingStyle} icon={icon} ariaLabel={ariaLabel} data={data} tone={tone} size={size} href={href} external={external} onRemove={onRemove} removeLabel={removeLabel} title={title} focusable={focusable} />
+	},
+}
+
+export const FigureRowEntry: ComponentRegistryEntry = {
+	name: 'FigureRow', category: 'composite', tags: ["figures","kpi","metrics","stats","row","sparkline","trend","dashboard"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['FigureRowNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const items = coerceProp(resolveExpressionValue(node['items'], ctx), 'FigureRow.items', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/FigureRow.js').FigureRowProps['items']
+		return <FigureRow items={items} />
+	},
+}
+
+export const TagEntry: ComponentRegistryEntry = {
+	name: 'Tag', category: 'atomic', tags: ["tag","chip","label"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TagNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'Tag.label', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js').TagProps['label']
+		const color = coerceProp(resolveExpressionValue(node['color'], ctx), 'Tag.color', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js').TagProps['color']
+		const onRemove = coerceProp(resolveExpressionValue(node['onRemove'], ctx), 'Tag.onRemove', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js').TagProps['onRemove']
+		const hue = coerceProp(resolveExpressionValue(node['hue'], ctx), 'Tag.hue', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js').TagProps['hue']
+		const dashed = coerceProp(resolveExpressionValue(node['dashed'], ctx), 'Tag.dashed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/Tag.js').TagProps['dashed']
+		return <Tag label={label} color={color} onRemove={onRemove} hue={hue} dashed={dashed} />
+	},
+}
+
+export const ThresholdValueEntry: ComponentRegistryEntry = {
+	name: 'ThresholdValue', category: 'atomic', tags: ["threshold","value","limit","exceeded","warning","figure"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['ThresholdValueNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'ThresholdValue.value', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['value']
+		const format = coerceProp(resolveExpressionValue(node['format'], ctx), 'ThresholdValue.format', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['format']
+		const limit = coerceProp(resolveExpressionValue(node['limit'], ctx), 'ThresholdValue.limit', 'primitive', false, true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['limit']
+		const exceeded = coerceProp(resolveExpressionValue(node['exceeded'], ctx), 'ThresholdValue.exceeded', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['exceeded']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ThresholdValue.label', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['label']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'ThresholdValue.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/ThresholdValue.js').ThresholdValueProps['title']
+		return <ThresholdValue value={value} format={format} limit={limit} exceeded={exceeded} label={label} title={title} />
+	},
+}
+
+export const VerticalTimelineEntry: ComponentRegistryEntry = {
+	name: 'VerticalTimeline', category: 'atomic', tags: ["timeline","steps","progress"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['VerticalTimelineNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const steps = coerceProp(resolveExpressionValue(node['steps'], ctx), 'VerticalTimeline.steps', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js').VerticalTimelineProps['steps']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'VerticalTimeline.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js').VerticalTimelineProps['ariaLabel']
+		const statusLabels = coerceProp(resolveExpressionValue(node['statusLabels'], ctx), 'VerticalTimeline.statusLabels', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js').VerticalTimelineProps['statusLabels']
+		const infoLabel = coerceProp(resolveExpressionValue(node['infoLabel'], ctx), 'VerticalTimeline.infoLabel', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js').VerticalTimelineProps['infoLabel']
+		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'VerticalTimeline.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/labels/VerticalTimeline.js').VerticalTimelineProps['live']
+		return <VerticalTimeline steps={steps} ariaLabel={ariaLabel} statusLabels={statusLabels} infoLabel={infoLabel} live={live} />
+	},
+}
+
+export const CodeBlockEntry: ComponentRegistryEntry = {
+	name: 'CodeBlock', category: 'atomic', tags: ["code","block","text"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['CodeBlockNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'CodeBlock.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['text']
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'CodeBlock.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['wrap']
+		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'CodeBlock.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['copyable']
+		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'CodeBlock.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['maxHeight']
+		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'CodeBlock.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['maxChars']
+		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'CodeBlock.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['maxLines']
+		const copyLabel = coerceProp(resolveExpressionValue(node['copyLabel'], ctx), 'CodeBlock.copyLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['copyLabel']
+		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'CodeBlock.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['tone']
+		const copyPlacement = coerceProp(resolveExpressionValue(node['copyPlacement'], ctx), 'CodeBlock.copyPlacement', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['copyPlacement']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'CodeBlock.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/CodeBlock.js').CodeBlockProps['ariaLabel']
+		return <CodeBlock text={text} wrap={wrap} copyable={copyable} maxHeight={maxHeight} maxChars={maxChars} maxLines={maxLines} copyLabel={copyLabel} tone={tone} copyPlacement={copyPlacement} ariaLabel={ariaLabel} />
+	},
+}
+
+export const DateTextEntry: ComponentRegistryEntry = {
+	name: 'DateText', category: 'atomic', tags: ["date","time","text"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['DateTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const value = (resolveExpressionValue(node['value'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['value']
+		const dateStyle = (resolveExpressionValue(node['dateStyle'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['dateStyle']
+		const part = (resolveExpressionValue(node['part'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['part']
+		const relative = coerceProp(resolveExpressionValue(node['relative'], ctx), 'DateText.relative', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['relative']
+		const milliseconds = coerceProp(resolveExpressionValue(node['milliseconds'], ctx), 'DateText.milliseconds', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['milliseconds']
+		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'DateText.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['tone']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'DateText.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/DateText.js').DateTextProps['size']
+		return <DateText value={value} dateStyle={dateStyle} part={part} relative={relative} milliseconds={milliseconds} tone={tone} size={size} />
+	},
+}
+
+export const HighlightedTextEntry: ComponentRegistryEntry = {
+	name: 'HighlightedText', category: 'atomic', tags: ["highlight","search","match"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['HighlightedTextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'HighlightedText.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/text/HighlightedText.js').HighlightedTextProps['text']
+		const query = coerceProp(resolveExpressionValue(node['query'], ctx), 'HighlightedText.query', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/HighlightedText.js').HighlightedTextProps['query']
+		const caseSensitive = coerceProp(resolveExpressionValue(node['caseSensitive'], ctx), 'HighlightedText.caseSensitive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/HighlightedText.js').HighlightedTextProps['caseSensitive']
+		const activeMatch = coerceProp(resolveExpressionValue(node['activeMatch'], ctx), 'HighlightedText.activeMatch', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/HighlightedText.js').HighlightedTextProps['activeMatch']
+		return <HighlightedText text={text} query={query} caseSensitive={caseSensitive} activeMatch={activeMatch} />
+	},
+}
+
+export const JsonViewerEntry: ComponentRegistryEntry = {
+	name: 'JsonViewer', category: 'atomic', tags: ["json","viewer","code"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['JsonViewerNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const row = coerceProp(resolveExpressionValue(node['row'], ctx), 'JsonViewer.row', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['row']
+		const field = coerceProp(resolveExpressionValue(node['field'], ctx), 'JsonViewer.field', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['field']
+		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'JsonViewer.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['maxHeight']
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'JsonViewer.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['wrap']
+		const copyable = coerceProp(resolveExpressionValue(node['copyable'], ctx), 'JsonViewer.copyable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['copyable']
+		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'JsonViewer.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['maxChars']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'JsonViewer.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/JsonViewer.js').JsonViewerProps['ariaLabel']
+		return <JsonViewer row={row} field={field} maxHeight={maxHeight} wrap={wrap} copyable={copyable} maxChars={maxChars} ariaLabel={ariaLabel} />
+	},
+}
+
+export const KeyValueListEntry: ComponentRegistryEntry = {
+	name: 'KeyValueList', category: 'atomic', tags: ["list","key-value","details"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['KeyValueListNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const itemsRaw = coerceProp(resolveExpressionValue(node['items'], ctx), 'KeyValueList.items', 'array', true)
+		const items = (Array.isArray(itemsRaw) ? itemsRaw.map((entry: unknown) => { if (entry === null || typeof entry !== 'object') return entry; const e = entry as Record<string, unknown>; return { ...e, node: Array.isArray(e['node']) ? renderChildren(e['node'] as unknown[], registry, ctx) : e['node'] } }) : itemsRaw) as import('@wadeck-app/dsl-ui/dist/components/display/text/KeyValueList.js').KeyValueListProps['items']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'KeyValueList.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/KeyValueList.js').KeyValueListProps['ariaLabel']
+		return <KeyValueList items={items} ariaLabel={ariaLabel} />
+	},
+}
+
+export const LogPaneEntry: ComponentRegistryEntry = {
+	name: 'LogPane', category: 'composite', tags: ["log","console","lines","follow","search","tail"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['LogPaneNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const lines = coerceProp(resolveExpressionValue(node['lines'], ctx), 'LogPane.lines', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['lines']
+		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'LogPane.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['ariaLabel']
+		const ariaLive = coerceProp(resolveExpressionValue(node['ariaLive'], ctx), 'LogPane.ariaLive', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['ariaLive']
+		const follow = coerceProp(resolveExpressionValue(node['follow'], ctx), 'LogPane.follow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['follow']
+		const defaultFollow = coerceProp(resolveExpressionValue(node['defaultFollow'], ctx), 'LogPane.defaultFollow', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['defaultFollow']
+		const onFollowChange = coerceProp(resolveExpressionValue(node['onFollowChange'], ctx), 'LogPane.onFollowChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['onFollowChange']
+		const showFollowToggle = coerceProp(resolveExpressionValue(node['showFollowToggle'], ctx), 'LogPane.showFollowToggle', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['showFollowToggle']
+		const search = coerceProp(resolveExpressionValue(node['search'], ctx), 'LogPane.search', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['search']
+		const searchMode = coerceProp(resolveExpressionValue(node['searchMode'], ctx), 'LogPane.searchMode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['searchMode']
+		const query = coerceProp(resolveExpressionValue(node['query'], ctx), 'LogPane.query', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['query']
+		const onQueryChange = coerceProp(resolveExpressionValue(node['onQueryChange'], ctx), 'LogPane.onQueryChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['onQueryChange']
+		const onMatchCountChange = coerceProp(resolveExpressionValue(node['onMatchCountChange'], ctx), 'LogPane.onMatchCountChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['onMatchCountChange']
+		const activeMatch = coerceProp(resolveExpressionValue(node['activeMatch'], ctx), 'LogPane.activeMatch', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['activeMatch']
+		const onActiveMatchChange = coerceProp(resolveExpressionValue(node['onActiveMatchChange'], ctx), 'LogPane.onActiveMatchChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['onActiveMatchChange']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'LogPane.variant', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['variant']
+		const textClassName = coerceProp(resolveExpressionValue(node['textClassName'], ctx), 'LogPane.textClassName', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['textClassName']
+		const ink = (resolveExpressionValue(node['ink'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['ink']
+		const fillHeight = coerceProp(resolveExpressionValue(node['fillHeight'], ctx), 'LogPane.fillHeight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['fillHeight']
+		const fillOffset = coerceProp(resolveExpressionValue(node['fillOffset'], ctx), 'LogPane.fillOffset', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['fillOffset']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'LogPane.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['height']
+		const emptyText = node['emptyText'] as unknown[] | undefined
+		const scrollToLine = coerceProp(resolveExpressionValue(node['scrollToLine'], ctx), 'LogPane.scrollToLine', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['scrollToLine']
+		const stripAnsi = coerceProp(resolveExpressionValue(node['stripAnsi'], ctx), 'LogPane.stripAnsi', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['stripAnsi']
+		const maxLines = coerceProp(resolveExpressionValue(node['maxLines'], ctx), 'LogPane.maxLines', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/LogPane.js').LogPaneProps['maxLines']
+		return <LogPane lines={lines} ariaLabel={ariaLabel} ariaLive={ariaLive} follow={follow} defaultFollow={defaultFollow} onFollowChange={onFollowChange} showFollowToggle={showFollowToggle} search={search} searchMode={searchMode} query={query} onQueryChange={onQueryChange} onMatchCountChange={onMatchCountChange} activeMatch={activeMatch} onActiveMatchChange={onActiveMatchChange} variant={variant} textClassName={textClassName} ink={ink} fillHeight={fillHeight} fillOffset={fillOffset} height={height} emptyText={emptyText ? renderChildren(emptyText, registry, ctx) : null} scrollToLine={scrollToLine} stripAnsi={stripAnsi} maxLines={maxLines} />
+	},
+}
+
+export const MarkdownEntry: ComponentRegistryEntry = {
+	name: 'Markdown', category: 'atomic', tags: ["markdown","text"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['MarkdownNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'Markdown.text', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['text']
+		const maxHeight = coerceProp(resolveExpressionValue(node['maxHeight'], ctx), 'Markdown.maxHeight', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['maxHeight']
+		const collapsed = coerceProp(resolveExpressionValue(node['collapsed'], ctx), 'Markdown.collapsed', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['collapsed']
+		const allowImages = coerceProp(resolveExpressionValue(node['allowImages'], ctx), 'Markdown.allowImages', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['allowImages']
+		const maxChars = coerceProp(resolveExpressionValue(node['maxChars'], ctx), 'Markdown.maxChars', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['maxChars']
+		const breaks = coerceProp(resolveExpressionValue(node['breaks'], ctx), 'Markdown.breaks', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Markdown.js').MarkdownProps['breaks']
+		return <Markdown text={text} maxHeight={maxHeight} collapsed={collapsed} allowImages={allowImages} maxChars={maxChars} breaks={breaks} />
+	},
+}
+
+export const RelativeDateEntry: ComponentRegistryEntry = {
+	name: 'RelativeDate', category: 'atomic', tags: ["date","relative","time"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['RelativeDateNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const date = (resolveExpressionValue(node['date'], ctx)) as import('@wadeck-app/dsl-ui/dist/components/display/text/RelativeDate.js').RelativeDateProps['date']
+		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'RelativeDate.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/RelativeDate.js').RelativeDateProps['live']
+		const tooltip = coerceProp(resolveExpressionValue(node['tooltip'], ctx), 'RelativeDate.tooltip', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/RelativeDate.js').RelativeDateProps['tooltip']
+		const format = coerceProp(resolveExpressionValue(node['format'], ctx), 'RelativeDate.format', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/RelativeDate.js').RelativeDateProps['format']
+		return <RelativeDate date={date} live={live} tooltip={tooltip} format={format} />
+	},
+}
+
+export const TextEntry: ComponentRegistryEntry = {
+	name: 'Text', category: 'atomic', tags: ["text","muted","mono","code","inline","inline-text"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TextNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, registry, ctx }: RegistryRenderProps) => {
+		const items = node['items'] as unknown[] | undefined
+		const text = coerceProp(resolveExpressionValue(node['text'], ctx), 'Text.text', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['text']
+		const tone = coerceProp(resolveExpressionValue(node['tone'], ctx), 'Text.tone', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['tone']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Text.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['size']
+		const weight = coerceProp(resolveExpressionValue(node['weight'], ctx), 'Text.weight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['weight']
+		const wrap = coerceProp(resolveExpressionValue(node['wrap'], ctx), 'Text.wrap', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['wrap']
+		const ariaDescribedby = coerceProp(resolveExpressionValue(node['aria-describedby'], ctx), 'Text.aria-describedby', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['aria-describedby']
+		const mono = coerceProp(resolveExpressionValue(node['mono'], ctx), 'Text.mono', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['mono']
+		const italic = coerceProp(resolveExpressionValue(node['italic'], ctx), 'Text.italic', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['italic']
+		const inlineCode = coerceProp(resolveExpressionValue(node['inlineCode'], ctx), 'Text.inlineCode', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['inlineCode']
+		const truncate = coerceProp(resolveExpressionValue(node['truncate'], ctx), 'Text.truncate', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['truncate']
+		const tooltip = coerceProp(resolveExpressionValue(node['tooltip'], ctx), 'Text.tooltip', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['tooltip']
+		const maxWidth = coerceProp(resolveExpressionValue(node['maxWidth'], ctx), 'Text.maxWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['maxWidth']
+		const live = coerceProp(resolveExpressionValue(node['live'], ctx), 'Text.live', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['live']
+		const heading = coerceProp(resolveExpressionValue(node['heading'], ctx), 'Text.heading', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['heading']
+		const visuallyHidden = coerceProp(resolveExpressionValue(node['visuallyHidden'], ctx), 'Text.visuallyHidden', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['visuallyHidden']
+		const tabular = coerceProp(resolveExpressionValue(node['tabular'], ctx), 'Text.tabular', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['tabular']
+		const reserve = coerceProp(resolveExpressionValue(node['reserve'], ctx), 'Text.reserve', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['reserve']
+		const focusable = coerceProp(resolveExpressionValue(node['focusable'], ctx), 'Text.focusable', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['focusable']
+		const block = coerceProp(resolveExpressionValue(node['block'], ctx), 'Text.block', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['block']
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'Text.data', 'object', false) as import('@wadeck-app/dsl-ui/dist/components/display/text/Text.js').TextProps['data']
+		return (
+			<Text text={text} tone={tone} size={size} weight={weight} wrap={wrap} aria-describedby={ariaDescribedby} mono={mono} italic={italic} inlineCode={inlineCode} truncate={truncate} tooltip={tooltip} maxWidth={maxWidth} live={live} heading={heading} visuallyHidden={visuallyHidden} tabular={tabular} reserve={reserve} focusable={focusable} block={block} data={data}>
+				{items ? renderChildren(items, registry, ctx) : null}
+			</Text>
+		)
+	},
+}
+
+export const TimeBrushEntry: ComponentRegistryEntry = {
+	name: 'TimeBrush', category: 'composite', tags: ["chart","timeseries","brush"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimeBrushNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TimeBrush.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['data']
+		const xKey = coerceProp(resolveExpressionValue(node['xKey'], ctx), 'TimeBrush.xKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['xKey']
+		const valueKey = coerceProp(resolveExpressionValue(node['valueKey'], ctx), 'TimeBrush.valueKey', 'string', true) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['valueKey']
+		const kind = coerceProp(resolveExpressionValue(node['kind'], ctx), 'TimeBrush.kind', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['kind']
+		const domain = coerceProp(resolveExpressionValue(node['domain'], ctx), 'TimeBrush.domain', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['domain']
+		const initialWindow = coerceProp(resolveExpressionValue(node['initialWindow'], ctx), 'TimeBrush.initialWindow', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['initialWindow']
+		const syncGroup = coerceProp(resolveExpressionValue(node['syncGroup'], ctx), 'TimeBrush.syncGroup', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['syncGroup']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'TimeBrush.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['height']
+		const yAxisWidth = coerceProp(resolveExpressionValue(node['yAxisWidth'], ctx), 'TimeBrush.yAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['yAxisWidth']
+		const marginRight = coerceProp(resolveExpressionValue(node['marginRight'], ctx), 'TimeBrush.marginRight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeBrush.js').TimeBrushProps['marginRight']
+		return <TimeBrush data={data} xKey={xKey} valueKey={valueKey} kind={kind} domain={domain} initialWindow={initialWindow} syncGroup={syncGroup} height={height} yAxisWidth={yAxisWidth} marginRight={marginRight} />
+	},
+}
+
+export const TimeSeriesChartEntry: ComponentRegistryEntry = {
+	name: 'TimeSeriesChart', category: 'composite', tags: ["chart","timeseries"],
+	nodeSchema: null as never,
+	propSchema: process.env.NODE_ENV !== 'production' ? (nodeSchemas0 as Record<string, unknown>)['TimeSeriesChartNodeSchema'] as ComponentRegistryEntry['propSchema'] : undefined,
+	render: ({ node, ctx }: RegistryRenderProps) => {
+		const data = coerceProp(resolveExpressionValue(node['data'], ctx), 'TimeSeriesChart.data', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['data']
+		const xKey = coerceProp(resolveExpressionValue(node['xKey'], ctx), 'TimeSeriesChart.xKey', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['xKey']
+		const domain = coerceProp(resolveExpressionValue(node['domain'], ctx), 'TimeSeriesChart.domain', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['domain']
+		const initialWindow = coerceProp(resolveExpressionValue(node['initialWindow'], ctx), 'TimeSeriesChart.initialWindow', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['initialWindow']
+		const series = coerceProp(resolveExpressionsDeep(node['series'], ctx), 'TimeSeriesChart.series', 'array', true) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['series']
+		const bands = coerceProp(resolveExpressionsDeep(node['bands'], ctx), 'TimeSeriesChart.bands', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['bands']
+		const rangeAreas = coerceProp(resolveExpressionsDeep(node['rangeAreas'], ctx), 'TimeSeriesChart.rangeAreas', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['rangeAreas']
+		const legendItems = coerceProp(resolveExpressionsDeep(node['legendItems'], ctx), 'TimeSeriesChart.legendItems', 'array', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['legendItems']
+		const gapDashAfterDays = coerceProp(resolveExpressionValue(node['gapDashAfterDays'], ctx), 'TimeSeriesChart.gapDashAfterDays', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['gapDashAfterDays']
+		const syncGroup = coerceProp(resolveExpressionValue(node['syncGroup'], ctx), 'TimeSeriesChart.syncGroup', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['syncGroup']
+		const title = coerceProp(resolveExpressionValue(node['title'], ctx), 'TimeSeriesChart.title', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['title']
+		const height = coerceProp(resolveExpressionValue(node['height'], ctx), 'TimeSeriesChart.height', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['height']
+		const yUnit = coerceProp(resolveExpressionValue(node['yUnit'], ctx), 'TimeSeriesChart.yUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yUnit']
+		const yFormat = coerceProp(resolveExpressionValue(node['yFormat'], ctx), 'TimeSeriesChart.yFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yFormat']
+		const yDecimals = coerceProp(resolveExpressionValue(node['yDecimals'], ctx), 'TimeSeriesChart.yDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yDecimals']
+		const yIncludeZero = coerceProp(resolveExpressionValue(node['yIncludeZero'], ctx), 'TimeSeriesChart.yIncludeZero', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yIncludeZero']
+		const yAxisWidth = coerceProp(resolveExpressionValue(node['yAxisWidth'], ctx), 'TimeSeriesChart.yAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yAxisWidth']
+		const marginRight = coerceProp(resolveExpressionValue(node['marginRight'], ctx), 'TimeSeriesChart.marginRight', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['marginRight']
+		const emptyMessage = coerceProp(resolveExpressionValue(node['emptyMessage'], ctx), 'TimeSeriesChart.emptyMessage', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['emptyMessage']
+		const xFormat = coerceProp(resolveExpressionValue(node['xFormat'], ctx), 'TimeSeriesChart.xFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['xFormat']
+		const yRightFormat = coerceProp(resolveExpressionValue(node['yRightFormat'], ctx), 'TimeSeriesChart.yRightFormat', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yRightFormat']
+		const yRightUnit = coerceProp(resolveExpressionValue(node['yRightUnit'], ctx), 'TimeSeriesChart.yRightUnit', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yRightUnit']
+		const yRightDecimals = coerceProp(resolveExpressionValue(node['yRightDecimals'], ctx), 'TimeSeriesChart.yRightDecimals', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yRightDecimals']
+		const yRightIncludeZero = coerceProp(resolveExpressionValue(node['yRightIncludeZero'], ctx), 'TimeSeriesChart.yRightIncludeZero', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yRightIncludeZero']
+		const yRightAxisWidth = coerceProp(resolveExpressionValue(node['yRightAxisWidth'], ctx), 'TimeSeriesChart.yRightAxisWidth', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/display/timeseries/TimeSeriesChart.js').TimeSeriesChartProps['yRightAxisWidth']
+		return <TimeSeriesChart data={data} xKey={xKey} domain={domain} initialWindow={initialWindow} series={series} bands={bands} rangeAreas={rangeAreas} legendItems={legendItems} gapDashAfterDays={gapDashAfterDays} syncGroup={syncGroup} title={title} height={height} yUnit={yUnit} yFormat={yFormat} yDecimals={yDecimals} yIncludeZero={yIncludeZero} yAxisWidth={yAxisWidth} marginRight={marginRight} emptyMessage={emptyMessage} xFormat={xFormat} yRightFormat={yRightFormat} yRightUnit={yRightUnit} yRightDecimals={yRightDecimals} yRightIncludeZero={yRightIncludeZero} yRightAxisWidth={yRightAxisWidth} />
+	},
+}
+
 export const ButtonCancelEntry: ComponentRegistryEntry = {
 	name: 'ButtonCancel', category: 'atomic', tags: ["button","form-specific","action-bar-item"],
 	nodeSchema: null as never,
@@ -2843,38 +2843,6 @@ export const VerticalStackEntry: ComponentRegistryEntry = {
 
 export const allEntries: ComponentRegistryEntry[] = [
 	AbTestEntry,
-	AlertCardEntry,
-	AvatarEntry,
-	BadgeEntry,
-	BannerEntry,
-	ChartEntry,
-	CodeBlockEntry,
-	DateTextEntry,
-	FetchSpinnerEntry,
-	FigureRowEntry,
-	HighlightedTextEntry,
-	IconEntry,
-	ImageEntry,
-	ImageGalleryEntry,
-	JsonViewerEntry,
-	KeyValueListEntry,
-	LogPaneEntry,
-	MarkdownEntry,
-	NoticeEntry,
-	NoticeRowEntry,
-	NoticeListEntry,
-	PageHeaderEntry,
-	ProgressEntry,
-	RelativeDateEntry,
-	SkeletonEntry,
-	SparklineViewEntry,
-	SpinnerEntry,
-	TagEntry,
-	TextEntry,
-	ThresholdValueEntry,
-	TimeBrushEntry,
-	TimeSeriesChartEntry,
-	VerticalTimelineEntry,
 	FormEntry,
 	FormMessagesEntry,
 	UnsavedBadgeEntry,
@@ -2928,6 +2896,38 @@ export const allEntries: ComponentRegistryEntry[] = [
 	RadioEntry,
 	RadioGroupEntry,
 	SwitchEntry,
+	ChartEntry,
+	SparklineViewEntry,
+	AlertCardEntry,
+	BannerEntry,
+	FetchSpinnerEntry,
+	NoticeEntry,
+	NoticeRowEntry,
+	NoticeListEntry,
+	ProgressEntry,
+	SkeletonEntry,
+	SpinnerEntry,
+	PageHeaderEntry,
+	IconEntry,
+	AvatarEntry,
+	ImageEntry,
+	ImageGalleryEntry,
+	BadgeEntry,
+	FigureRowEntry,
+	TagEntry,
+	ThresholdValueEntry,
+	VerticalTimelineEntry,
+	CodeBlockEntry,
+	DateTextEntry,
+	HighlightedTextEntry,
+	JsonViewerEntry,
+	KeyValueListEntry,
+	LogPaneEntry,
+	MarkdownEntry,
+	RelativeDateEntry,
+	TextEntry,
+	TimeBrushEntry,
+	TimeSeriesChartEntry,
 	ButtonCancelEntry,
 	ButtonSaveEntry,
 	ButtonSubmitEntry,
@@ -2977,46 +2977,6 @@ AbTestEntry.mapSlots = {"variants":{"keys":["label","hint","view"],"nodeKey":"vi
 AbTestEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["id","initial","label","variants"] : [];
 AbTestEntry.providesContext = ["AbParentContext"];
 AbTestEntry.requiresContext = ["AbParentContext","AbExperimentsContext"];
-AlertCardEntry.allowedChildren = {"items":["atomic","composite","disposition","button"]};
-AlertCardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["closeLabel","items","meta","onClose","progress","progressLabel","severityLabel","title","tone"] : [];
-AvatarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["alt","fallback","size","src"] : [];
-BadgeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","dashed","data","external","focusable","href","hue","icon","label","loading","loadingStyle","onRemove","removeLabel","size","title","tone","variant"] : [];
-BannerEntry.allowedChildren = {"items":["atomic","composite"],"action":["button"],"details":["atomic","composite"]};
-BannerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","announce","ariaLabel","data","details","detailsLabel","items","overlay","variant"] : [];
-ChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","data","emptyMessage","error","fill","height","series","showLegend","showYAxis","tooltipNoteKey","tooltipTitleKey","variant","xAxisKey","xAxisType","xFormat","xLabelKey","xTickInterval","yAllowDecimals","yFormat","yUnit"] : [];
-CodeBlockEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","copyLabel","copyPlacement","copyable","maxChars","maxHeight","maxLines","text","tone","wrap"] : [];
-DateTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["dateStyle","milliseconds","part","relative","size","tone","value"] : [];
-FetchSpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["loading"] : [];
-FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
-HighlightedTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","caseSensitive","query","text"] : [];
-IconEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["invisible","label","name","size","spin","tone"] : [];
-ImageEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["alt","enlargeable","fit","height","src"] : [];
-ImageGalleryEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","label","thumbnailHeight","urlParam"] : [];
-ImageGalleryEntry.requiresContext = ["UrlParamContext"];
-JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","copyable","field","maxChars","maxHeight","row","wrap"] : [];
-KeyValueListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","items"] : [];
-LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","ariaLabel","ariaLive","defaultFollow","emptyText","fillHeight","fillOffset","follow","height","ink","lines","maxLines","onActiveMatchChange","onFollowChange","onMatchCountChange","onQueryChange","query","scrollToLine","search","searchMode","showFollowToggle","stripAnsi","textClassName","variant"] : [];
-MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","breaks","collapsed","maxChars","maxHeight","text"] : [];
-NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","maxLines","showLessLabel","showMoreLabel","variant"] : [];
-NoticeRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","command","copiedLabel","copyLabel","details","dismissLabel","failureLabel","onDismiss","summary","variant"] : [];
-NoticeListEntry.allowedChildren = {"items":["notice-row"]};
-NoticeListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","items"] : [];
-PageHeaderEntry.allowedChildren = {"headerActions":["button","action"]};
-PageHeaderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["headerActions","icon","level","placement","size","subtitle","title"] : [];
-PageHeaderEntry.requiresContextWhen = [{"context":"HeaderActionsContext","prop":"placement","value":"trail"}];
-ProgressEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["from","hue","label","layout","max","segments","showValue","size","value","valueLabel","variant"] : [];
-RelativeDateEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["date","format","live","tooltip"] : [];
-SkeletonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["count","decorative","height","variant","width"] : [];
-SparklineViewEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","points"] : [];
-SpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","size"] : [];
-TagEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["color","dashed","hue","label","onRemove"] : [];
-TextEntry.allowedChildren = {"items":["inline-text"]};
-TextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","block","data","focusable","heading","inlineCode","italic","items","live","maxWidth","mono","reserve","size","tabular","text","tone","tooltip","truncate","visuallyHidden","weight","wrap"] : [];
-ThresholdValueEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["exceeded","format","label","limit","title","value"] : [];
-TimeBrushEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["data","domain","height","initialWindow","kind","marginRight","syncGroup","valueKey","xKey","yAxisWidth"] : [];
-TimeSeriesChartEntry.itemKeys = {"series":{"keys":["key","name","color","width","dots","pointColorKey","detailKey","gapDash","legend","kind","fromKey","decimals","showValue","axis"]},"bands":{"keys":["from","to","color","opacity","label"]},"rangeAreas":{"keys":["lowKey","highKey","name","color","opacity","legend"]},"legendItems":{"keys":["label","color"]}};
-TimeSeriesChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bands","data","domain","emptyMessage","gapDashAfterDays","height","initialWindow","legendItems","marginRight","rangeAreas","series","syncGroup","title","xFormat","xKey","yAxisWidth","yDecimals","yFormat","yIncludeZero","yRightAxisWidth","yRightDecimals","yRightFormat","yRightIncludeZero","yRightUnit","yUnit"] : [];
-VerticalTimelineEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","infoLabel","live","statusLabels","steps"] : [];
 FormEntry.allowedChildren = {"fields":["field"],"actions":["action-bar","form-specific","button"]};
 FormEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["actions","fields","initialData","messages","onSubmit","stickyActions","validate"] : [];
 FormEntry.providesContext = ["FormContext"];
@@ -3099,6 +3059,46 @@ LiveToggleEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["live","onC
 RadioEntry.knownKeys = [];
 RadioGroupEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bind","hideLabel","label","options","orientation"] : [];
 SwitchEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","bind","disabled","label","size"] : [];
+ChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","data","emptyMessage","error","fill","height","series","showLegend","showYAxis","tooltipNoteKey","tooltipTitleKey","variant","xAxisKey","xAxisType","xFormat","xLabelKey","xTickInterval","yAllowDecimals","yFormat","yUnit"] : [];
+SparklineViewEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","points"] : [];
+AlertCardEntry.allowedChildren = {"items":["atomic","composite","disposition","button"]};
+AlertCardEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["closeLabel","items","meta","onClose","progress","progressLabel","severityLabel","title","tone"] : [];
+BannerEntry.allowedChildren = {"items":["atomic","composite"],"action":["button"],"details":["atomic","composite"]};
+BannerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","announce","ariaLabel","data","details","detailsLabel","items","overlay","variant"] : [];
+FetchSpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["loading"] : [];
+NoticeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","maxLines","showLessLabel","showMoreLabel","variant"] : [];
+NoticeRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","command","copiedLabel","copyLabel","details","dismissLabel","failureLabel","onDismiss","summary","variant"] : [];
+NoticeListEntry.allowedChildren = {"items":["notice-row"]};
+NoticeListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","items"] : [];
+ProgressEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["from","hue","label","layout","max","segments","showValue","size","value","valueLabel","variant"] : [];
+SkeletonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["count","decorative","height","variant","width"] : [];
+SpinnerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["label","size"] : [];
+PageHeaderEntry.allowedChildren = {"headerActions":["button","action"]};
+PageHeaderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["headerActions","icon","level","placement","size","subtitle","title"] : [];
+PageHeaderEntry.requiresContextWhen = [{"context":"HeaderActionsContext","prop":"placement","value":"trail"}];
+IconEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["invisible","label","name","size","spin","tone"] : [];
+AvatarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["alt","fallback","size","src"] : [];
+ImageEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["alt","enlargeable","fit","height","src"] : [];
+ImageGalleryEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items","label","thumbnailHeight","urlParam"] : [];
+ImageGalleryEntry.requiresContext = ["UrlParamContext"];
+BadgeEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","dashed","data","external","focusable","href","hue","icon","label","loading","loadingStyle","onRemove","removeLabel","size","title","tone","variant"] : [];
+FigureRowEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
+TagEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["color","dashed","hue","label","onRemove"] : [];
+ThresholdValueEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["exceeded","format","label","limit","title","value"] : [];
+VerticalTimelineEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","infoLabel","live","statusLabels","steps"] : [];
+CodeBlockEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","copyLabel","copyPlacement","copyable","maxChars","maxHeight","maxLines","text","tone","wrap"] : [];
+DateTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["dateStyle","milliseconds","part","relative","size","tone","value"] : [];
+HighlightedTextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","caseSensitive","query","text"] : [];
+JsonViewerEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","copyable","field","maxChars","maxHeight","row","wrap"] : [];
+KeyValueListEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","items"] : [];
+LogPaneEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeMatch","ariaLabel","ariaLive","defaultFollow","emptyText","fillHeight","fillOffset","follow","height","ink","lines","maxLines","onActiveMatchChange","onFollowChange","onMatchCountChange","onQueryChange","query","scrollToLine","search","searchMode","showFollowToggle","stripAnsi","textClassName","variant"] : [];
+MarkdownEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["allowImages","breaks","collapsed","maxChars","maxHeight","text"] : [];
+RelativeDateEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["date","format","live","tooltip"] : [];
+TextEntry.allowedChildren = {"items":["inline-text"]};
+TextEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["aria-describedby","block","data","focusable","heading","inlineCode","italic","items","live","maxWidth","mono","reserve","size","tabular","text","tone","tooltip","truncate","visuallyHidden","weight","wrap"] : [];
+TimeBrushEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["data","domain","height","initialWindow","kind","marginRight","syncGroup","valueKey","xKey","yAxisWidth"] : [];
+TimeSeriesChartEntry.itemKeys = {"series":{"keys":["key","name","color","width","dots","pointColorKey","detailKey","gapDash","legend","kind","fromKey","decimals","showValue","axis"]},"bands":{"keys":["from","to","color","opacity","label"]},"rangeAreas":{"keys":["lowKey","highKey","name","color","opacity","legend"]},"legendItems":{"keys":["label","color"]}};
+TimeSeriesChartEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["bands","data","domain","emptyMessage","gapDashAfterDays","height","initialWindow","legendItems","marginRight","rangeAreas","series","syncGroup","title","xFormat","xKey","yAxisWidth","yDecimals","yFormat","yIncludeZero","yRightAxisWidth","yRightDecimals","yRightFormat","yRightIncludeZero","yRightUnit","yUnit"] : [];
 ButtonCancelEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","label","onCancel"] : [];
 ButtonSaveEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabledReason","hasChanges","isPending","label","loadingStyle","onClick"] : [];
 ButtonSaveEntry.requiresContext = ["FormContext"];

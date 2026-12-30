@@ -8,9 +8,9 @@ const LINE = (name: string, prop: string, file: string, type: string): string =>
 
 describe('componentPropTypes: the props type of each component, read from the generated entries', () => {
   it('maps a component name to the type expression of its props', () => {
-    const map = componentPropTypes(LINE('SearchBar', 'urlParam', 'table/SearchBar', 'SearchBarProps') + LINE('SearchBar', 'placeholder', 'table/SearchBar', 'SearchBarProps') + LINE('Badge', 'label', 'display/Badge', 'BadgeProps'));
+    const map = componentPropTypes(LINE('SearchBar', 'urlParam', 'table/SearchBar', 'SearchBarProps') + LINE('SearchBar', 'placeholder', 'table/SearchBar', 'SearchBarProps') + LINE('Badge', 'label', 'display/labels/Badge', 'BadgeProps'));
     expect(map).toEqual({
-      Badge: "import('@wadeck-app/dsl-ui/dist/components/display/Badge.js').BadgeProps",
+      Badge: "import('@wadeck-app/dsl-ui/dist/components/display/labels/Badge.js').BadgeProps",
       SearchBar: "import('@wadeck-app/dsl-ui/dist/components/table/SearchBar.js').SearchBarProps",
     });
   });
