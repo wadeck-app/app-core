@@ -251,7 +251,7 @@ async function main(): Promise<void> {
         console.error(`${handle.startupFailure}\nThe next successful rebuild replaces it.`);
       }
       if (handle.watch !== undefined) {
-        console.log(`  ${handle.watch.description}; dependencies are not watched. Ctrl+C to stop.`);
+        console.log(`  ${handle.watch.description}. Ctrl+C to stop.`);
       }
       let tray: Awaited<ReturnType<typeof startTray>> | null = null;
       const shutdown = (): void => {

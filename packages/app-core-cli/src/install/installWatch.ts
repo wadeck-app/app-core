@@ -65,6 +65,7 @@ export function watchAndInstall(options: InstallWatchOptions): Promise<void> {
         clearTimeout(debounce);
         debounce = setTimeout(() => {
           takeoverReported = false;
+          stdout.write('install-local --watch: change detected, rebuilding...\n');
           void run();
         }, options.debounceMs ?? DEBOUNCE_MS);
       },
@@ -94,7 +95,7 @@ export function watchAndInstall(options: InstallWatchOptions): Promise<void> {
       }
     }, options.registryCheckMs ?? REGISTRY_CHECK_MS);
 
-    stdout.write(`${watcher.description}; dependencies are not watched. Ctrl+C to stop (the local build stays registered; go back with: ${options.revertCommand}).\n`);
+    stdout.write(`${watcher.description}. Ctrl+C to stop (the local build stays registered; go back with: ${options.revertCommand}).\n`);
     signal.addEventListener('abort', stop, { once: true });
     if (signal.aborted) {
       stop();

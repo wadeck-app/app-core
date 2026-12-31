@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { getErrorMessage } from '@wadeck-app/app-core-server/errors';
+import { linkedSources } from './linkedSources.js';
 
 export const POLL_INTERVAL_MS = 500;
 const MANIFEST = 'manifest.json';
@@ -21,7 +22,7 @@ export interface WatchOptions {
   onError: (message: string) => void;
 }
 
-// A snapshot "file -> mtime:size" of src/ and manifest.json, to detect changes by polling.
+// A snapshot "file -> mtime:size" of src/, of the linked dependencies' src/ and of manifest.json, to detect changes by polling.
 function snapshot(moduleDir: string): Map<string, string> {
   const files = new Map<string, string>();
   const add = (file: string): void => {
@@ -36,8 +37,10 @@ function snapshot(moduleDir: string): Map<string, string> {
     }
   };
   add(path.join(moduleDir, MANIFEST));
-  const src = path.join(moduleDir, 'src');
-  if (fs.existsSync(src)) {
+  for (const src of [path.join(moduleDir, 'src'), ...linkedSources(moduleDir).map((dependency) => dependency.dir)]) {
+    if (!fs.existsSync(src)) {
+      continue;
+    }
     for (const entry of fs.readdirSync(src, { recursive: true, withFileTypes: true })) {
       if (entry.isFile()) {
         add(path.join(entry.parentPath, entry.name));
@@ -46,6 +49,12 @@ function snapshot(moduleDir: string): Map<string, string> {
   }
   return files;
 }
+
+// Said in the banner: which dependencies are followed.
+const dependencyNote = (moduleDir: string): string => {
+  const names = linkedSources(moduleDir).map((dependency) => dependency.name);
+  return names.length === 0 ? 'no linked dependency to watch' : `and src/ of the linked dependencies ${names.join(', ')}`;
+};
 
 function sameSnapshot(a: Map<string, string>, b: Map<string, string>): boolean {
   return a.size === b.size && [...a].every(([file, stamp]) => b.get(file) === stamp);
@@ -66,7 +75,7 @@ function startPolling(moduleDir: string, options: WatchOptions, why: string): So
   }, POLL_INTERVAL_MS);
   return {
     mode: 'polling',
-    description: `polling the mtimes of src/ and manifest.json every ${POLL_INTERVAL_MS} ms (${why})`,
+    description: `polling the mtimes of src/ and manifest.json every ${POLL_INTERVAL_MS} ms (${why}), ${dependencyNote(moduleDir)}`,
     close: () => clearInterval(timer),
   };
 }
@@ -83,6 +92,9 @@ export function watchSources(moduleDir: string, options: WatchOptions): SourceWa
     options.onError(`the ${what} watcher failed: ${getErrorMessage(err)}. Restart dev, or use --poll if this keeps happening.`);
   try {
     watchers.push(fs.watch(path.join(moduleDir, 'src'), { recursive: true }, () => options.onChange()).on('error', fail('src/')));
+    for (const dependency of linkedSources(moduleDir)) {
+      watchers.push(fs.watch(dependency.dir, { recursive: true }, () => options.onChange()).on('error', fail(`${dependency.name} src/`)));
+    }
     // The root is watched without recursion and filtered, so dist-module/ (rewritten on every rebuild) never triggers.
     watchers.push(
       fs
@@ -99,7 +111,7 @@ export function watchSources(moduleDir: string, options: WatchOptions): SourceWa
   }
   return {
     mode: 'fs.watch',
-    description: 'watching src/ (fs.watch, recursive) and manifest.json',
+    description: `watching src/ (fs.watch, recursive) and manifest.json, ${dependencyNote(moduleDir)}`,
     close,
   };
 }
