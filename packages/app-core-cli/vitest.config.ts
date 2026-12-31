@@ -1,12 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  // `#<folder>/*.js` imports of package.json: the sources (condition "source"), not dist. Both keys: with only resolve.conditions, `#` imports resolve to dist and modules are duplicated.
+  // The `#<folder>` imports of package.json: the sources (condition "source"), not dist. Both keys: with only resolve.conditions, `#` imports resolve to dist and modules are duplicated.
   resolve: { conditions: ['source'] },
   ssr: { resolve: { conditions: ['source'] } },
   test: {
-    // At most 4 test workers: more slows the whole desktop (user order, 2026-12-11).
-    maxWorkers: 4,
+    // At most 2 local test workers: more slows the whole desktop (user order 2026-12-11; rule shared/test-workers-capped).
+    maxWorkers: process.env.CI ? undefined : 2,
     exclude: ['**/node_modules/**'],
     // Subprocess and real-server tests run in parallel files, next to the other sessions of this desktop: the 5 s default, then 30 s, timed out (a different test each run, each passing alone).
     testTimeout: 60_000,
