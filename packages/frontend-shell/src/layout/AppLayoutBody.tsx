@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppShell, IconButton, useRootAccent, type ShellItem, type ShellLinkProps, type ShellMenu } from '@wadeck-app/dsl-ui';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useCrumbLabels } from './trail/useCrumbLabels.js';
 import { TrailRow } from './trail/TrailRow.js';
 import { InstanceBrand } from '../instance/brand/InstanceBrand.js';
 import { useMenuCollapsed } from './menu/useMenuCollapsed.js';
@@ -64,7 +65,8 @@ export function AppLayoutBody({ modules, navModules, failed = [], standalone, ch
   const tabsOn = tertiary.items.length > 0;
   const currentPage = menuModule.pages.find((p) => isPageCurrent(pathname, p));
   const pageTitle = currentPage === undefined ? menuModule.title : trimModulePrefix(currentPage.label, menuModule.title);
-  const crumbs = trimmedTrail(breadcrumbFor(pathname, navModules, modules));
+  // The names the modules give are applied after the trim: a thing called like its module keeps its name.
+  const crumbs = useCrumbLabels(trimmedTrail(breadcrumbFor(pathname, navModules, modules)), pathname);
   // A page may let the user hide the side menu (manifest `navigation: "collapsible"`): the choice is kept per page in this browser.
   const collapsible = currentPage?.navigation === 'collapsible';
   const menuState = useMenuCollapsed(collapsible ? currentPage?.entryId : undefined);

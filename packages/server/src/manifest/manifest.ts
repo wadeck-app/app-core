@@ -51,6 +51,18 @@ const CountSchema = z
     }
   });
 
+// The name of the thing a page shows, for the trail: on a page whose path ends with a ":param", `GET /api/modules/<id><route>` answers JSON with a
+// non-empty text at `field` (default "label"), shown in place of "Task 3439d44b". The route may use the ":params" of the page.
+const CrumbSchema = z
+  .object({
+    route: z.string().regex(PAGE_PATH_PATTERN, 'crumb.route must look like "/projects/:id/name": segments of letters, digits, "_" or "-", or ":param"'),
+    field: z
+      .string()
+      .regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/, 'crumb.field must be a path of names separated by ".", for example "name" or "project.title"')
+      .optional(),
+  })
+  .strict();
+
 const TAB_GROUP_PATTERN = /^(?:[A-Za-z0-9][A-Za-z0-9_-]*:)?[a-z][a-z0-9-]*$/;
 
 export function splitTabGroup(group: string): { providerId: string | undefined; name: string } {
@@ -118,6 +130,8 @@ const ExtensionPointSchema = z
     groupLabel: z.string().trim().min(1, 'groupLabel must not be empty').optional(),
     // A figure next to this page's entry in the side menu (see CountSchema); the route has no ":params", the entry has none.
     count: CountSchema.optional(),
+    // The label of this page's crumb, read from the module (see CrumbSchema).
+    crumb: CrumbSchema.optional(),
     // This page is a tab of the third level of navigation: the pages of the module that share a `group` are shown as tabs under the
     // trail, on each of them. `label` is the text of the tab (`History`, not the page label `Task history`), `order` sorts the tabs
     // (declaration order when absent).
@@ -177,6 +191,22 @@ const ExtensionPointSchema = z
         if (!own.includes(param)) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['tab', 'count', 'route'], message: `tab.count.route "${ep.tab.count.route}" uses ":${param}" but the page "${ep.path}" has no such parameter (it has [${own.join(', ')}]).` });
         }
+      }
+    }
+  })
+  // `crumb` names what the last ":param" of a page's address stands for, so the page needs one, and the route only the page's own ":params".
+  .superRefine((ep, ctx) => {
+    if (ep.crumb === undefined) {
+      return;
+    }
+    if (ep.kind !== 'page' || ep.path === undefined || !(ep.path.split('/').at(-1) ?? '').startsWith(':')) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['crumb'], message: '"crumb" names what a page shows: it needs a page whose "path" ends with a ":param" (for example "/tasks/:id"). Remove it, or move it to that page.' });
+      return;
+    }
+    const own = paramsOfPath(ep.path);
+    for (const param of paramsOfPath(ep.crumb.route)) {
+      if (!own.includes(param)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['crumb', 'route'], message: `crumb.route "${ep.crumb.route}" uses ":${param}" but the page "${ep.path}" has no such parameter (it has [${own.join(', ')}]).` });
       }
     }
   })

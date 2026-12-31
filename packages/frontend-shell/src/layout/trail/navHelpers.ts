@@ -1,6 +1,7 @@
 import { matchPath } from 'react-router-dom';
 import { modulePagePath } from '#src/modules/modulePaths.js';
 import type { LoadedModuleSummary } from '#src/modules/types.js';
+import { indicatorUrl } from '../indicators/useIndicators.js';
 import { activeNavModule, activeNavPage, type NavModule } from '../menu/navModel.js';
 
 // "Flow Executions" under the Flow tab says "Flow" twice: the label without the module name in front ("Executions").
@@ -18,6 +19,8 @@ export interface Crumb {
   label: string;
   // Absent on the last crumb: it is where the user is.
   href?: string;
+  // Where the module gives the real name of what the page shows (manifest `crumb`); `label` stands until it answers.
+  source?: { url: string; field: string };
 }
 
 const segmentsOf = (path: string): string[] => path.split('/').filter((s) => s !== '');
@@ -42,6 +45,7 @@ interface RouteCandidate {
   depth: number;
   params: number;
   href: string;
+  source?: Crumb['source'];
 }
 
 // The pages of a module on the way to the URL, from the outermost to the page shown: every page whose address is the
@@ -71,6 +75,9 @@ function routeChain(ownerId: string, modules: LoadedModuleSummary[], pathname: s
       depth: segments.length,
       params: segments.filter(isParam).length,
       href: match.pathnameBase,
+      ...(ep.crumb === undefined
+        ? {}
+        : { source: { url: indicatorUrl(ownerId, ep.crumb.route, Object.fromEntries(Object.entries(match.params).map(([k, v]) => [k, v === undefined ? v : decodeURIComponent(v)]))), field: ep.crumb.field ?? 'label' } }),
     });
   }
   const bestAtDepth = new Map<number, RouteCandidate>();
@@ -101,7 +108,7 @@ export function breadcrumbFor(pathname: string, navModules: NavModule[], modules
   for (const route of routeChain(owner, modules, pathname, page === undefined)) {
     // The menu page is already in the trail under the same address (the module crumb, which may link to the same address, does not count).
     if (!trail.slice(1).some((c) => c.href === route.href)) {
-      trail.push({ label: route.label, href: route.href });
+      trail.push({ label: route.label, href: route.href, ...(route.source === undefined ? {} : { source: route.source }) });
     }
   }
   // The last crumb is the current place, not a link.

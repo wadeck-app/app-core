@@ -496,6 +496,7 @@ export class ModuleManager {
       groupLabel: ep.groupLabel,
       tab: ep.tab,
       count: ep.count,
+      crumb: ep.crumb,
       navigation: ep.navigation,
     }));
 

@@ -850,6 +850,16 @@ When a page opens something (a task from a list, a job) and that thing has sever
 - A tab that makes no sense for the item shown (no "Preferences" for a robot): the manifest keeps declaring it, the page hides it with `useEntryHidden("user/users/p/:id/preferences", isRobot)` from `@wadeck-app/app-core-sdk/indicators` (or `setEntryHidden(id, hidden)`). Use it in a component that lives on every tab of the group (the header of the item), because the tab comes back as soon as that component goes away. The tab you are on stays visible, so the page it hides says why in its own body; when only one tab is left, the row disappears. Tabs only, not menu entries.
 - The tooltip of a figure is the `label` you give (`3 failures`); without one it is the name of the entry and the figure (`Executions: 3`).
 
+### Names in the breadcrumb (`crumb`)
+
+On a page whose `path` ends with a `:param`, the trail shows the value of the address ("Project 3439d44b"). `crumb` makes it show the name instead:
+
+```json
+{ "kind": "page", "slot": "route", "path": "/projects/:id", "crumb": { "route": "/projects/:id/name", "field": "name" }, "view": { "type": "path", "value": "src/dsl-views/project.yaml" } }
+```
+
+`GET /api/modules/<id><route>` answers JSON with a non-empty text at `field` (default `label`). It is read at each page change. When it cannot be read, the trail keeps the value of the address and the console says why. Needs an app-core-cli that knows the key: an older one refuses the manifest.
+
 ### Indicators next to entries (`count`)
 
 A number, or an icon in place of it, next to a side-menu entry or a tab: open items, entries in the dead-letter queue, a daemon that is down. It can be colored. Read from a route of your own module, or set by a component of the page.
