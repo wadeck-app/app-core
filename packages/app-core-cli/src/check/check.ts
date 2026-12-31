@@ -11,7 +11,7 @@ import { menuSlotProvider, splitCustomSlot } from '@wadeck-app/app-core-server/s
 import { OUTPUT_DIR } from '#common/outputDir.js';
 import { findProvider, type Links } from '#providers/providers.js';
 import { validateSourceManifestFile } from '#common/validate.js';
-import { checkDslUiVersion } from './dsl/dslVersion.js';
+import { checkDslUiVersion, compareDslVersions, installedDslUiVersion } from './dsl/dslVersion.js';
 import { loadIconCheck } from './views/iconNames.js';
 import { checkDslUiImports } from './dsl/dslUiImports.js';
 import { unusedStylesheetWarning } from './views/unusedStylesheet.js';
@@ -900,7 +900,21 @@ async function bindingWarnings(moduleDir: string, manifest: { id: string; extens
   }
   const found = await checkTypedBindings(moduleDir, files, viewCheck.componentTypes, { id: manifest.id });
   const grace = `a warning until ${BINDING_CHECK_ERRORS_FROM}, then an error`;
-  return [...contributed, ...found.problems.map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
+  return [...contributed, ...explainOlderDslUi(moduleDir, found.problems, viewCheck.dslUi).map((p) => `typed binding check (${grace}): ${p}`), ...found.unchecked.map((u) => `typed binding check, not judged: ${u}`)];
+}
+
+// The types of the shell's components point at files of the shell's dsl-ui: with an older one in the module they are not found (TS2307), once per
+// component. Said once, with what to install. Any other finding is kept as it is.
+export function explainOlderDslUi(moduleDir: string, problems: string[], shellDslUi: string | undefined): string[] {
+  const missing = problems.filter((p) => p.includes('TS2307') && p.includes('@wadeck-app/dsl-ui/'));
+  const installed = missing.length === 0 ? undefined : installedDslUiVersion(moduleDir);
+  if (shellDslUi === undefined || installed === undefined || (compareDslVersions(installed.version, shellDslUi) ?? 0) >= 0) {
+    return problems;
+  }
+  return [
+    `the @wadeck-app/dsl-ui of the module (${installed.version}) is older than the shell's (${shellDslUi}): the types of ${missing.length} binding(s) are not found (tsc TS2307). Fix: npm install @wadeck-app/dsl-ui@${shellDslUi}`,
+    ...problems.filter((p) => !missing.includes(p)),
+  ];
 }
 
 export function formatCheckIssues(moduleDir: string, issues: CheckIssue[]): string {
