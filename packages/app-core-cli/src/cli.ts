@@ -8,6 +8,7 @@ import { validateManifestFile } from './common/validate.js';
 import { DEV_USAGE, parseDevArgs, runDev } from './dev/dev.js';
 import { runServe } from './serve/serve.js';
 import { parseStartupArgs, runStartup } from './install/startup.js';
+import { dropInheritedNpmPrefix } from './update/npmEnv.js';
 import { wantsBackgroundUpdate } from './update/backgroundUpdate.js';
 import { startPeriodicUpdate } from './update/periodicUpdate.js';
 import { startRestartOnUpdate } from './update/restart/restartOnUpdate.js';
@@ -479,6 +480,8 @@ async function main(): Promise<void> {
   }
 
   if (command === 'update') {
+    // The update and its rollback run `npm install -g`.
+    dropInheritedNpmPrefix(process.env);
     if (!isReleaseVersion(VERSION)) {
       process.stderr.write(`[fail] ${devBuildRefusalMessage('app-core-cli', VERSION, 'app-core-cli update')}\n`);
       process.exitCode = 1;

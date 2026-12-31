@@ -6,6 +6,7 @@ import { runUpdater, execNpm } from '@wadeck-app/shared-updater';
 import { ConfigDir } from '@wadeck-app/shared-cli/ConfigDir';
 import { devBuildRefusalMessage, isReleaseVersion } from '@wadeck-app/shared-cli/ReleaseVersion';
 import { join } from 'node:path';
+import { dropInheritedNpmPrefix } from './update/npmEnv.js';
 import { stagedServerHealthCheck } from './update/stagedHealth.js';
 
 // Injected by esbuild at bundle time via define; falls back to dev placeholder.
@@ -20,6 +21,9 @@ if (!isReleaseVersion(currentVersion)) {
   process.stderr.write(`[app-core-cli-updater] ${devBuildRefusalMessage('app-core-cli', currentVersion, 'app-core-cli update')}\n`);
   process.exit(1);
 }
+
+// Before any npm call: `npm root -g` and `npm install -g` must not follow the prefix of an npm script.
+dropInheritedNpmPrefix(process.env);
 
 // Compute self-check command so shared-updater can verify the install after upgrade.
 try {
