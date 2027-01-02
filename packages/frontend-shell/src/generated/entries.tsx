@@ -949,7 +949,8 @@ export const PageTabsEntry: ComponentRegistryEntry = {
 		const activeTab = coerceProp(resolveExpressionValue(node['activeTab'], ctx), 'PageTabs.activeTab', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/PageTabs.js').PageTabsProps['activeTab']
 		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'PageTabs.onChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/PageTabs.js').PageTabsProps['onChange']
 		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'PageTabs.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/PageTabs.js').PageTabsProps['urlParam']
-		return <PageTabs tabs={tabs} activeTab={activeTab} onChange={onChange} urlParam={urlParam} />
+		const urlState = coerceProp(resolveExpressionValue(node['urlState'], ctx), 'PageTabs.urlState', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/PageTabs.js').PageTabsProps['urlState']
+		return <PageTabs tabs={tabs} activeTab={activeTab} onChange={onChange} urlParam={urlParam} urlState={urlState} />
 	},
 }
 
@@ -985,6 +986,8 @@ export const TabsEntry: ComponentRegistryEntry = {
 		const tabs = (Array.isArray(tabsRaw) ? tabsRaw.map((entry: unknown) => { if (entry === null || typeof entry !== 'object') return entry; const e = entry as Record<string, unknown>; return { ...e, children: Array.isArray(e['children']) ? renderChildren(e['children'] as unknown[], registry, ctx) : e['children'] } }) : tabsRaw) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['tabs']
 		const defaultTab = coerceProp(resolveExpressionValue(node['defaultTab'], ctx), 'Tabs.defaultTab', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['defaultTab']
 		const value = coerceProp(resolveExpressionValue(node['value'], ctx), 'Tabs.value', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['value']
+		const urlParam = coerceProp(resolveExpressionValue(node['urlParam'], ctx), 'Tabs.urlParam', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['urlParam']
+		const urlState = coerceProp(resolveExpressionValue(node['urlState'], ctx), 'Tabs.urlState', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['urlState']
 		const onChange = coerceProp(resolveExpressionValue(node['onChange'], ctx), 'Tabs.onChange', 'function', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['onChange']
 		const ariaLabel = coerceProp(resolveExpressionValue(node['ariaLabel'], ctx), 'Tabs.ariaLabel', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['ariaLabel']
 		const fill = coerceProp(resolveExpressionValue(node['fill'], ctx), 'Tabs.fill', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['fill']
@@ -992,7 +995,7 @@ export const TabsEntry: ComponentRegistryEntry = {
 		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'Tabs.size', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['size']
 		const padding = coerceProp(resolveExpressionValue(node['padding'], ctx), 'Tabs.padding', 'primitive', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['padding']
 		const panelId = coerceProp(resolveExpressionValue(node['panelId'], ctx), 'Tabs.panelId', 'string', false) as import('@wadeck-app/dsl-ui/dist/components/navigation/Tabs.js').TabsProps['panelId']
-		return <Tabs tabs={tabs} defaultTab={defaultTab} value={value} onChange={onChange} ariaLabel={ariaLabel} fill={fill} wrap={wrap} size={size} padding={padding} panelId={panelId} />
+		return <Tabs tabs={tabs} defaultTab={defaultTab} value={value} urlParam={urlParam} urlState={urlState} onChange={onChange} ariaLabel={ariaLabel} fill={fill} wrap={wrap} size={size} padding={padding} panelId={panelId} />
 	},
 }
 
@@ -2990,11 +2993,11 @@ BreadcrumbEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["currentPat
 ButtonLinkEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["disabled","disabledReason","icon","label","size","to","underline","variant"] : [];
 LinkEntry.allowedChildren = {"items":["atomic"]};
 LinkEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["external","externalIcon","href","items","label","sameTab","size","variant"] : [];
-PageTabsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeTab","onChange","tabs","urlParam"] : [];
+PageTabsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["activeTab","onChange","tabs","urlParam","urlState"] : [];
 RouterProviderEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["items"] : [];
 RouterProviderEntry.providesContext = ["RouterContext","UrlParamContext"];
 StepperEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["completedLabel","onCancel","onComplete","steps"] : [];
-TabsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","defaultTab","fill","onChange","padding","panelId","size","tabs","value","wrap"] : [];
+TabsEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaLabel","defaultTab","fill","onChange","padding","panelId","size","tabs","urlParam","urlState","value","wrap"] : [];
 TreeViewEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["defaultExpandedIds","expandedIds","nodes","onExpandChange","onSelect","selectedId"] : [];
 ConfirmDialogEntry.allowedChildren = {"message":["content"]};
 ConfirmDialogEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["busy","confirmLabel","confirmVariant","error","initialFocus","message","onCancel","onConfirm","onOpenChange","open","title"] : [];
